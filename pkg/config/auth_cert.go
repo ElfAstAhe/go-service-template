@@ -11,8 +11,8 @@ import (
 //
 //nolint:gosec // G101 : это флаги (параметры)
 const (
-	TemplateFlagAuthCertEnabled string = "%s-auth-cert"         // CLI-флаг включения аутентификации по клиентским сертификатам
-	TemplateFlagAuthCertCAPath  string = "%s-auth-cert-ca-path" // CLI-флаг пути к корневому CA-сертификату проверки клиентов
+	TemplateFlagAuthCertEnabled string = "%s-cert"         // CLI-флаг включения аутентификации по клиентским сертификатам
+	TemplateFlagAuthCertCAPath  string = "%s-cert-ca-path" // CLI-флаг пути к корневому CA-сертификату проверки клиентов
 
 	//TemplateFlagAuthCertAllowedCNs string = "%s-auth-cert-allowed-cns" // CLI-флаг списка разрешённых Common Name (CN)
 
@@ -97,9 +97,15 @@ func (acc *AuthCertConfig) Validate() error {
 	return nil
 }
 
-// DefaultAuthCertSettingsBuilder default Auth Cert SettingsBuilder
+// DefaultAuthCertSettingsBuilder Auth Cert settings with defaults SettingsBuilder
 func DefaultAuthCertSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
 	return NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyAuthCertEnabled, TemplateFlagAuthCertEnabled, DefaultAuthCertEnabled, "%s use cert auth").
 		WithTemplated(TemplateKeyAuthCertRequired, TemplateFlagAuthCertRequired, DefaultAuthCertRequired, "%s require client certificate")
+}
+
+// FullAuthCertSettingsBuilder Auth Cert all settings SettingsBuilder
+func FullAuthCertSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultAuthCertSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyAuthCertCAPath, TemplateFlagAuthCertCAPath, "", "%s CA cert path")
 }

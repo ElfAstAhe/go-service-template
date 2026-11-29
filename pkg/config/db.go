@@ -8,12 +8,12 @@ import (
 
 // CLI-флаги низкоуровневых параметров подключения и тюнинга пула реляционной СУБД.
 const (
-	FlagDBDriver          string = "db-driver"            // CLI-флаг типа SQL-драйвера (postgres, mysql, etc.)
-	FlagDBDSN             string = "db-dsn"               // CLI-флаг строки подключения Data Source Name
-	FlagDBMaxOpenConns    string = "db-max-open-conns"    // CLI-флаг жесткого верхнего лимита открытых соединений СУБД
-	FlagDBMaxIdleConns    string = "db-max-idle-conns"    // CLI-флаг жесткого лимита удерживаемых idle-сокетов пула
-	FlagDBMaxIdleLifetime string = "db-max-idle-lifetime" // CLI-флаг лимита времени жизни idle-сессий СУБД
-	FlagDBConnTimeout     string = "db-conn-timeout"      // CLI-флаг таймаута установки первичной сетевой сессии
+	TemplateFlagDBDriver          string = "%s-db-driver"            // CLI-флаг типа SQL-драйвера (postgres, mysql, etc.)
+	TemplateFlagDBDSN             string = "%s-db-dsn"               // CLI-флаг строки подключения Data Source Name
+	TemplateFlagDBMaxOpenConns    string = "%s-db-max-open-conns"    // CLI-флаг жесткого верхнего лимита открытых соединений СУБД
+	TemplateFlagDBMaxIdleConns    string = "%s-db-max-idle-conns"    // CLI-флаг жесткого лимита удерживаемых idle-сокетов пула
+	TemplateFlagDBMaxIdleLifetime string = "%s-db-max-idle-lifetime" // CLI-флаг лимита времени жизни idle-сессий СУБД
+	TemplateFlagDBConnTimeout     string = "%s-db-conn-timeout"      // CLI-флаг таймаута установки первичной сетевой сессии
 )
 
 // ====================================================================
@@ -21,12 +21,12 @@ const (
 // ====================================================================
 // Строковые ключи Viper-маппинга для иерархического связывания параметров реляционной СУБД.
 const (
-	KeyDBDriver          string = "db.driver"
-	KeyDBDSN             string = "db.dsn"
-	KeyDBMaxOpenConns    string = "db.max_open_conns"
-	KeyDBMaxIdleConns    string = "db.max_idle_conns"
-	KeyDBMaxIdleLifetime string = "db.conn_max_idle_lifetime"
-	KeyDBConnTimeout     string = "db.conn_timeout"
+	TemplateKeyDBDriver          string = "%s.driver"
+	TemplateKeyDBDSN             string = "%s.dsn"
+	TemplateKeyDBMaxOpenConns    string = "%s.max_open_conns"
+	TemplateKeyDBMaxIdleConns    string = "%s.max_idle_conns"
+	TemplateKeyDBMaxIdleLifetime string = "%s.conn_max_idle_lifetime"
+	TemplateKeyDBConnTimeout     string = "%s.conn_timeout"
 )
 
 // ====================================================================
@@ -34,7 +34,7 @@ const (
 // ====================================================================
 // Конфигурация по умолчанию для пула соединений реляционной базы данных (Prod-Ready конфигурация).
 const (
-	DefaultDBDriver          string        = "pgx/v5"         // Инициализируется пустым, требуя явного переопределения (postgres/mysql)
+	DefaultDBDriver          string        = "postgres"       // Инициализируется пустым, требуя явного переопределения (postgres/mysql)
 	DefaultDBMaxOpenConns    int           = 32               // Верхний лимит одновременно открытых сетевых сокетов к СУБД
 	DefaultDBMaxIdleConns    int           = 4                // Жесткий лимит удерживаемых простаивающих сокетов в пуле
 	DefaultDBMaxIdleLifetime time.Duration = 60 * time.Second // Лимит жизненного цикла idle-сессий для защиты от закрытия балансировщиком
@@ -104,20 +104,18 @@ func (dbc *DBConfig) Validate() error {
 	return nil
 }
 
-// BuildDefaultDBSettings DB settings builder
-//
-// # ВНИМАНИЕ!!!
-//
-// Сюда не входят:
-//
-//	KeyDBDSN FlagDBDSN
-func BuildDefaultDBSettings() Settings {
-	return Settings{
-		NewSetting(KeyDBDriver, FlagDBDriver, DefaultDBDriver, "DB driver name (pgx, pgx/v5, postgres, mysql, etc."),
-		//NewSetting(KeyDBDSN, FlagDBDSN, "", "DB connection string"),
-		NewSetting(KeyDBMaxOpenConns, FlagDBMaxOpenConns, DefaultDBMaxOpenConns, "DB max open connections"),
-		NewSetting(KeyDBMaxIdleConns, FlagDBMaxIdleConns, DefaultDBMaxIdleConns, "DB max idle connections"),
-		NewSetting(KeyDBMaxIdleLifetime, FlagDBMaxIdleLifetime, DefaultDBMaxIdleLifetime, "DB max idle connection lifetime"),
-		NewSetting(KeyDBConnTimeout, FlagDBConnTimeout, DefaultDBConnTimeout, "DB connection timeout"),
-	}
+// DefaultDBSettingsBuilder db settings with defaults SettingsBuilder
+func DefaultDBSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyDBDriver, TemplateFlagDBDriver, DefaultDBDriver, "%s DB driver name (pgx, postgres, mysql, etc.").
+		WithTemplated(TemplateKeyDBMaxOpenConns, TemplateFlagDBMaxOpenConns, DefaultDBMaxOpenConns, "%s DB max open connections").
+		WithTemplated(TemplateKeyDBMaxIdleConns, TemplateFlagDBMaxIdleConns, DefaultDBMaxIdleConns, "%s DB max idle connections").
+		WithTemplated(TemplateKeyDBMaxIdleLifetime, TemplateFlagDBMaxIdleLifetime, DefaultDBMaxIdleLifetime, "%s DB max idle connection lifetime").
+		WithTemplated(TemplateKeyDBConnTimeout, TemplateFlagDBConnTimeout, DefaultDBConnTimeout, "%s DB connection timeout")
+}
+
+// FullDBSettingsBuilder db all settings SettingsBuilder
+func FullDBSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultDBSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyDBDSN, TemplateFlagDBDSN, "", "%s DB DSN")
 }

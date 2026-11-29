@@ -10,14 +10,14 @@ import (
 // flags templates
 const (
 	// TemplateFlagAMQPReceiverTargetName имя очереди брокера, которую слушает текущий воркер
-	TemplateFlagAMQPReceiverTargetName string = "%s-amqp-receiver-target-name"
+	TemplateFlagAMQPReceiverTargetName string = "%s-arec-target-name"
 	// TemplateFlagAMQPReceiverConnectTimeout лимит времени на установку логического канала
-	TemplateFlagAMQPReceiverConnectTimeout string = "%s-amqp-receiver-connect-timeout"
+	TemplateFlagAMQPReceiverConnectTimeout string = "%s-arec-connect-timeout"
 	// TemplateFlagAMQPReceiverShutdownTimeout лимит времени на мягкую остановку и коммит offset-ов
-	TemplateFlagAMQPReceiverShutdownTimeout string = "%s-amqp-receiver-shutdown-timeout"
+	TemplateFlagAMQPReceiverShutdownTimeout string = "%s-arec-shutdown-timeout"
 	// TemplateFlagAMQPReceiverPrefetchCredit лимит QoS Prefetch: сколько сообщений воркер может удерживать в памяти без Ack
 	//nolint:gosec // G101 : это флаги (параметры)
-	TemplateFlagAMQPReceiverPrefetchCredit string = "%s-amqp-receiver-prefetch-credit"
+	TemplateFlagAMQPReceiverPrefetchCredit string = "%s-arec-prefetch-credit"
 )
 
 // keys templates
@@ -111,10 +111,16 @@ func (rc *AMQPReceiverConfig) Validate() error {
 	return nil
 }
 
-// DefaultAMQPReceiverSettingsBuilder default AMQP Receiver SettingsBuilder
+// DefaultAMQPReceiverSettingsBuilder AMQP Receiver settings with defaults SettingsBuilder
 func DefaultAMQPReceiverSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
 	return NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyAMQPReceiverConnectTimeout, TemplateFlagAMQPReceiverConnectTimeout, DefaultAMQPReceiverConnectTimeout, "%s AMQP connect timeout").
 		WithTemplated(TemplateKeyAMQPReceiverShutdownTimeout, TemplateFlagAMQPReceiverShutdownTimeout, DefaultAMQPReceiverShutdownTimeout, "%s AMQP shutdown timeout").
 		WithTemplated(TemplateKeyAMQPReceiverPrefetchCredit, TemplateFlagAMQPReceiverPrefetchCredit, DefaultAMQPReceiverPrefetchCredit, "%s AMQP prefetch credit")
+}
+
+// FullAMQPReceiverSettingsBuilder AMQP Receiver all settings SettingsBuilder
+func FullAMQPReceiverSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultAMQPReceiverSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyAMQPReceiverTargetName, TemplateFlagAMQPReceiverTargetName, "", "% AMQP receiver target name")
 }

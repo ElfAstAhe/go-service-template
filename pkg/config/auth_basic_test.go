@@ -62,10 +62,3 @@ func TestAuthBasicConfig_Validate(t *testing.T) {
 		})
 	}
 }
-
-func TestBuildDefaultAuthBasicSettings(t *testing.T) {
-	settings := BuildDefaultAuthBasicSettings("auth.basic", "svc")
-
-	require.NotEmpty(t, settings)
-	assert.Len(t, settings, 2)
-}

@@ -10,8 +10,8 @@ import (
 //
 //nolint:gosec // G101 : это флаги (параметры)
 const (
-	TemplateFlagAuthBasicEnabled string = "%s-auth-basic"       // CLI-флаг включения Basic-аутентификации
-	TemplateFlagAuthBasicRealm   string = "%s-auth-basic-realm" // CLI-флаг наименования защищаемой зоны (Realm)
+	TemplateFlagAuthBasicEnabled string = "%s-basic"       // CLI-флаг включения Basic-аутентификации
+	TemplateFlagAuthBasicRealm   string = "%s-basic-realm" // CLI-флаг наименования защищаемой зоны (Realm)
 )
 
 // Строковые ключи Viper-маппинга для иерархического связывания параметров Basic Auth.
@@ -87,9 +87,14 @@ func (abc *AuthBasicConfig) Validate() error {
 	return nil
 }
 
-// DefaultAuthBasicSettingsBuilder default Auth Basic SettingsBuilder
+// DefaultAuthBasicSettingsBuilder Auth Basic settings with defaults SettingsBuilder
 func DefaultAuthBasicSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
 	return NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyAuthBasicEnabled, TemplateFlagAuthBasicEnabled, DefaultAuthBasicEnabled, "%s use basic auth").
 		WithTemplated(TemplateKeyAuthBasicRealm, TemplateFlagAuthBasicRealm, DefaultAuthBasicRealm, "%s basic auth realm")
+}
+
+// FullAuthBasicSettingsBuilder auth basic all settings SettingsBuilder (for backward compatibility)
+func FullAuthBasicSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultAuthBasicSettingsBuilder(keyPrefix, flagPrefix)
 }

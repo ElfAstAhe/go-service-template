@@ -1,7 +1,6 @@
 package config
 
 import (
-	"fmt"
 	"strings"
 	"time"
 
@@ -10,21 +9,21 @@ import (
 
 // flags templates
 const (
-	TemplateFlagKafkaSenderBrokers               string = "%s-brokers"
-	TemplateFlagKafkaSenderTargetName            string = "%s-target-name"
-	TemplateFlagKafkaSenderConnectTimeout        string = "%s-connect-timeout"
-	TemplateFlagKafkaSenderIdleTimeout           string = "%s-idle-timeout"
-	TemplateFlagKafkaSenderShutdownTimeout       string = "%s-shutdown-timeout"
-	TemplateFlagKafkaSenderPublishMaxTryAttempts string = "%s-publish-max-try-attempts"
-	TemplateFlagKafkaSenderPublishBaseRetryDelay string = "%s-publish-base-retry-delay"
-	TemplateFlagKafkaSenderPublishMaxRetryDelay  string = "%s-publish-max-retry-delay"
-	TemplateFlagKafkaSenderUsername              string = "%s-username"
-	TemplateFlagKafkaSenderPassword              string = "%s-password"
-	TemplateFlagKafkaSenderBatchSize             string = "%s-batch-size"
-	TemplateFlagKafkaSenderBatchBytes            string = "%s-batch-bytes"
-	TemplateFlagKafkaSenderBatchTimeout          string = "%s-batch-timeout"
-	TemplateFlagKafkaSenderWriteTimeout          string = "%s-write-timeout"
-	TemplateFlagKafkaSenderRequiredAcks          string = "%s-required-acks"
+	TemplateFlagKafkaSenderBrokers               string = "%s-ksen-brokers"
+	TemplateFlagKafkaSenderTargetName            string = "%s-ksen-target-name"
+	TemplateFlagKafkaSenderConnectTimeout        string = "%s-ksen-connect-timeout"
+	TemplateFlagKafkaSenderIdleTimeout           string = "%s-ksen-idle-timeout"
+	TemplateFlagKafkaSenderShutdownTimeout       string = "%s-ksen-shutdown-timeout"
+	TemplateFlagKafkaSenderPublishMaxTryAttempts string = "%s-ksen-publish-max-try-attempts"
+	TemplateFlagKafkaSenderPublishBaseRetryDelay string = "%s-ksen-publish-base-retry-delay"
+	TemplateFlagKafkaSenderPublishMaxRetryDelay  string = "%s-ksen-publish-max-retry-delay"
+	TemplateFlagKafkaSenderUsername              string = "%s-ksen-username"
+	TemplateFlagKafkaSenderPassword              string = "%s-ksen-password"
+	TemplateFlagKafkaSenderBatchSize             string = "%s-ksen-batch-size"
+	TemplateFlagKafkaSenderBatchBytes            string = "%s-ksen-batch-bytes"
+	TemplateFlagKafkaSenderBatchTimeout          string = "%s-ksen-batch-timeout"
+	TemplateFlagKafkaSenderWriteTimeout          string = "%s-ksen-write-timeout"
+	TemplateFlagKafkaSenderRequiredAcks          string = "%s-ksen-required-acks"
 )
 
 // keys templates
@@ -37,8 +36,6 @@ const (
 	TemplateKeyKafkaSenderPublishMaxTryAttempts string = "%s.publish_max_try_attempts"
 	TemplateKeyKafkaSenderPublishBaseRetryDelay string = "%s.publish_base_retry_delay"
 	TemplateKeyKafkaSenderPublishMaxRetryDelay  string = "%s.publish_max_retry_delay"
-	TemplateKeyKafkaSenderUsername              string = "%s.username"
-	TemplateKeyKafkaSenderPassword              string = "%s.password"
 	TemplateKeyKafkaSenderBatchSize             string = "%s.batch_size"
 	TemplateKeyKafkaSenderBatchBytes            string = "%s.batch_bytes"
 	TemplateKeyKafkaSenderBatchTimeout          string = "%s.batch_timeout"
@@ -120,8 +117,9 @@ type KafkaSenderConfig struct {
 	PublishMaxRetryDelay time.Duration `mapstructure:"publish_max_retry_delay" json:"publish_max_retry_delay" yaml:"publish_max_retry_delay" toml:"publish_max_retry_delay,omitempty"`
 
 	// Безопасность и Аутентификация (SASL/PLAIN + TLS контур)
-	Username string `mapstructure:"username" json:"username,omitempty" yaml:"username,omitempty" toml:"username,omitempty"`
-	Password string `mapstructure:"password" json:"password,omitempty" yaml:"password,omitempty" toml:"password,omitempty"`
+
+	// Creds basic auth credentials
+	Creds *BasicCredentialConfig `mapstructure:"creds" json:"creds,omitempty" yaml:"creds,omitempty" toml:"creds,omitempty"`
 
 	// Тонкие настройки асинхронного пакетирования (Батчинга) рантайма библиотеки kafka-go
 
@@ -147,8 +145,7 @@ func NewKafkaSenderConfig(
 	publishMaxTryAttempts int,
 	publishBaseRetryDelay time.Duration,
 	publishMaxRetryDelay time.Duration,
-	username string,
-	password string,
+	creds *BasicCredentialConfig,
 	batchSize int,
 	batchBytes int,
 	batchTimeout time.Duration,
@@ -164,8 +161,7 @@ func NewKafkaSenderConfig(
 		PublishMaxTryAttempts: publishMaxTryAttempts,
 		PublishBaseRetryDelay: publishBaseRetryDelay,
 		PublishMaxRetryDelay:  publishMaxRetryDelay,
-		Username:              username,
-		Password:              password,
+		Creds:                 creds,
 		BatchSize:             batchSize,
 		BatchBytes:            batchBytes,
 		BatchTimeout:          batchTimeout,
@@ -185,8 +181,7 @@ func NewDefaultKafkaSenderConfig() *KafkaSenderConfig {
 		DefaultKafkaSenderPublishMaxTryAttempts,
 		DefaultKafkaSenderPublishBaseRetryDelay,
 		DefaultKafkaSenderPublishMaxRetryDelay,
-		"",
-		"",
+		NewDefaultBasicCredentialConfig(),
 		DefaultKafkaSenderBatchSize,
 		DefaultKafkaSenderBatchBytes,
 		DefaultKafkaSenderBatchTimeout,
@@ -230,31 +225,28 @@ func (ksc *KafkaSenderConfig) Validate() error {
 	return nil
 }
 
-// BuildDefaultKafkaSenderSettings kafka sender settings builder
-//
-// # ВНИМАНИЕ!!!
-//
-// Сюда не входят:
-//
-// TemplateKeyKafkaSenderTargetName TemplateFlagKafkaSenderTargetName
-// TemplateKeyKafkaSenderUsername TemplateFlagKafkaSenderUsername
-// TemplateKeyKafkaSenderPassword TemplateFlagKafkaSenderPassword
-func BuildDefaultKafkaSenderSettings(keyPrefix, flagPrefix string) Settings {
-	return Settings{
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaSenderBrokers, keyPrefix), fmt.Sprintf(TemplateFlagKafkaSenderBrokers, flagPrefix), DefaultKafkaBrokers, fmt.Sprintf("%s kafka brokers, separated by comma, like: localhost:9092,localhost:9093", flagPrefix)),
-		//NewSetting(fmt.Sprintf(TemplateKeyKafkaSenderTargetName, keyPrefix), fmt.Sprintf(TemplateFlagKafkaSenderTargetName, flagPrefix), "", fmt.Sprintf("%s kafka queue/topic name", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaSenderConnectTimeout, keyPrefix), fmt.Sprintf(TemplateFlagKafkaSenderConnectTimeout, flagPrefix), DefaultKafkaSenderConnectTimeout, fmt.Sprintf("%s kafka connect timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaSenderIdleTimeout, keyPrefix), fmt.Sprintf(TemplateFlagKafkaSenderIdleTimeout, flagPrefix), DefaultKafkaSenderIdleTimeout, fmt.Sprintf("%s kafka idle timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaSenderShutdownTimeout, keyPrefix), fmt.Sprintf(TemplateFlagKafkaSenderShutdownTimeout, flagPrefix), DefaultKafkaSenderShutdownTimeout, fmt.Sprintf("%s kafka shutdown timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaSenderPublishMaxTryAttempts, keyPrefix), fmt.Sprintf(TemplateFlagKafkaSenderPublishMaxTryAttempts, flagPrefix), DefaultKafkaSenderPublishMaxTryAttempts, fmt.Sprintf("%s kafka publish max try attempts", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaSenderPublishBaseRetryDelay, keyPrefix), fmt.Sprintf(TemplateFlagKafkaSenderPublishBaseRetryDelay, flagPrefix), DefaultKafkaSenderPublishMaxTryAttempts, fmt.Sprintf("%s kafka publish base retry delay", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaSenderPublishMaxRetryDelay, keyPrefix), fmt.Sprintf(TemplateFlagKafkaSenderPublishMaxRetryDelay, flagPrefix), DefaultKafkaSenderPublishMaxRetryDelay, fmt.Sprintf("%s kafka publish max retry delay", flagPrefix)),
-		//NewSetting(fmt.Sprintf(TemplateKeyKafkaSenderUsername, keyPrefix), fmt.Sprintf(TemplateFlagKafkaSenderUsername, flagPrefix), "", fmt.Sprintf("%s kafka username", flagPrefix)),
-		//NewSetting(fmt.Sprintf(TemplateKeyKafkaSenderPassword, keyPrefix), fmt.Sprintf(TemplateFlagKafkaSenderPassword, flagPrefix), "", fmt.Sprintf("%s kafka password", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaSenderBatchSize, keyPrefix), fmt.Sprintf(TemplateFlagKafkaSenderBatchSize, flagPrefix), DefaultKafkaSenderBatchSize, fmt.Sprintf("%s kafka batch size", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaSenderBatchBytes, keyPrefix), fmt.Sprintf(TemplateFlagKafkaSenderBatchBytes, flagPrefix), DefaultKafkaSenderBatchBytes, fmt.Sprintf("%s kafka batch bytes", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaSenderBatchTimeout, keyPrefix), fmt.Sprintf(TemplateFlagKafkaSenderBatchTimeout, flagPrefix), DefaultKafkaSenderBatchTimeout, fmt.Sprintf("%s kafka batch timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaSenderWriteTimeout, keyPrefix), fmt.Sprintf(TemplateFlagKafkaSenderWriteTimeout, flagPrefix), DefaultKafkaSenderWriteTimeout, fmt.Sprintf("%s kafka write timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaSenderRequiredAcks, keyPrefix), fmt.Sprintf(TemplateFlagKafkaSenderRequiredAcks, flagPrefix), DefaultKafkaSenderRequiredAcks, fmt.Sprintf("%s kafka required acks", flagPrefix)),
-	}
+// DefaultKafkaSenderSettingsBuilder kafka sender settings with defaults SettingsBuilder
+func DefaultKafkaSenderSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyKafkaSenderBrokers, TemplateFlagKafkaSenderBrokers, DefaultKafkaBrokers, "%s kafka brokers, separated by comma, like: localhost:9092,localhost:9093").
+		WithTemplated(TemplateKeyKafkaSenderConnectTimeout, TemplateFlagKafkaSenderConnectTimeout, DefaultKafkaSenderConnectTimeout, "%s kafka connect timeout").
+		WithTemplated(TemplateKeyKafkaSenderIdleTimeout, TemplateFlagKafkaSenderIdleTimeout, DefaultKafkaSenderIdleTimeout, "%s kafka idle timeout").
+		WithTemplated(TemplateKeyKafkaSenderShutdownTimeout, TemplateFlagKafkaSenderShutdownTimeout, DefaultKafkaSenderShutdownTimeout, "%s kafka shutdown timeout").
+		WithTemplated(TemplateKeyKafkaSenderPublishMaxTryAttempts, TemplateFlagKafkaSenderPublishMaxTryAttempts, DefaultKafkaSenderPublishMaxTryAttempts, "%s kafka publish max try attempts").
+		WithTemplated(TemplateKeyKafkaSenderPublishBaseRetryDelay, TemplateFlagKafkaSenderPublishBaseRetryDelay, DefaultKafkaSenderPublishBaseRetryDelay, "%s kafka publish base retry delay").
+		WithTemplated(TemplateKeyKafkaSenderPublishMaxRetryDelay, TemplateFlagKafkaSenderPublishMaxRetryDelay, DefaultKafkaSenderPublishMaxRetryDelay, "%s kafka publish max retry delay").
+		WithTemplated(TemplateKeyKafkaSenderBatchSize, TemplateFlagKafkaSenderBatchSize, DefaultKafkaSenderBatchSize, "%s kafka batch size").
+		WithTemplated(TemplateKeyKafkaSenderBatchBytes, TemplateFlagKafkaSenderBatchBytes, DefaultKafkaSenderBatchBytes, "%s kafka batch bytes").
+		WithTemplated(TemplateKeyKafkaSenderBatchTimeout, TemplateFlagKafkaSenderBatchTimeout, DefaultKafkaSenderBatchTimeout, "%s kafka batch timeout").
+		WithTemplated(TemplateKeyKafkaSenderWriteTimeout, TemplateFlagKafkaSenderWriteTimeout, DefaultKafkaSenderWriteTimeout, "%s kafka write timeout").
+		WithTemplated(TemplateKeyKafkaSenderRequiredAcks, TemplateFlagKafkaSenderRequiredAcks, DefaultKafkaSenderRequiredAcks, "%s kafka required acks")
+}
+
+// FullKafkaSenderSettingsBuilder kafka sender all settings SettingsBuilder
+func FullKafkaSenderSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultKafkaSenderSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyKafkaSenderTargetName, TemplateFlagKafkaSenderTargetName, "", "%s kafka queue/topic name").
+		WithSubBuilder(NewSettingsBuilder("creds", "").
+			WithTemplated(TemplateKeyBasicCredsUsername, TemplateFlagKafkaSenderUsername, "", "%s kafka server username").
+			WithTemplated(TemplateKeyBasicCredsPassword, TemplateFlagKafkaSenderPassword, "", "%s kafka server password"))
 }

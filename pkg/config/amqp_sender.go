@@ -10,17 +10,17 @@ import (
 // flags templates
 const (
 	// TemplateFlagAMQPSenderTargetName Имя целевой очереди или адреса брокера
-	TemplateFlagAMQPSenderTargetName string = "%s-amqp-sender-target-name"
+	TemplateFlagAMQPSenderTargetName string = "%s-asen-target-name"
 	// TemplateFlagAMQPSenderConnectTimeout Лимит времени на логическое подключение
-	TemplateFlagAMQPSenderConnectTimeout string = "%s-amqp-sender-connect-timeout"
+	TemplateFlagAMQPSenderConnectTimeout string = "%s-asen-connect-timeout"
 	// TemplateFlagAMQPSenderShutdownTimeout Лимит времени на Flush буферов при закрытии сендера
-	TemplateFlagAMQPSenderShutdownTimeout string = "%s-amqp-sender-shutdown-timeout"
+	TemplateFlagAMQPSenderShutdownTimeout string = "%s-asen-shutdown-timeout"
 	// TemplateFlagAMQPSenderPublishMaxTryAttempts Максимальное количество попыток публикации фрейма
-	TemplateFlagAMQPSenderPublishMaxTryAttempts string = "%s-amqp-sender-publish-max-try-attempts"
+	TemplateFlagAMQPSenderPublishMaxTryAttempts string = "%s-asen-publish-max-try-attempts"
 	// TemplateFlagAMQPSenderPublishBaseRetryDelay Стартовая базовая задержка повторной попытки (Exponential Backoff)
-	TemplateFlagAMQPSenderPublishBaseRetryDelay string = "%s-amqp-sender-publish-base-retry-delay"
+	TemplateFlagAMQPSenderPublishBaseRetryDelay string = "%s-asen-publish-base-retry-delay"
 	// TemplateFlagAMQPSenderPublishMaxRetryDelay Верхний жесткий временной потолок задержки между попытками
-	TemplateFlagAMQPSenderPublishMaxRetryDelay string = "%s-amqp-sender-publish-max-retry-delay"
+	TemplateFlagAMQPSenderPublishMaxRetryDelay string = "%s-asen-publish-max-retry-delay"
 )
 
 // key templates
@@ -129,7 +129,7 @@ func (sc *AMQPSenderConfig) Validate() error {
 	return nil
 }
 
-// DefaultAMQPSenderSettingsBuilder default AMQP Sender SettingsBuilder
+// DefaultAMQPSenderSettingsBuilder AMQP Sender settings with defaults SettingsBuilder
 func DefaultAMQPSenderSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
 	return NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyAMQPSenderConnectTimeout, TemplateFlagAMQPSenderConnectTimeout, DefaultAMQPSenderConnectTimeout, "%s AMQP connect timeout").
@@ -137,4 +137,10 @@ func DefaultAMQPSenderSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBui
 		WithTemplated(TemplateKeyAMQPSenderPublishMaxTryAttempts, TemplateFlagAMQPSenderPublishMaxTryAttempts, DefaultAMQPSenderPublishMaxTryAttempts, "%s AMQP publish max send tries").
 		WithTemplated(TemplateKeyAMQPSenderPublishBaseRetryDelay, TemplateFlagAMQPSenderPublishBaseRetryDelay, DefaultAMQPSenderPublishBaseRetryDelay, "%s AMQP publish base retry delay").
 		WithTemplated(TemplateKeyAMQPSenderPublishMaxRetryDelay, TemplateFlagAMQPSenderPublishMaxRetryDelay, DefaultAMQPSenderPublishMaxRetryDelay, "%s AMQP publish max retry delay")
+}
+
+// FullAMQPSenderSettingsBuilder AMQP Sender all settings SettingsBuilder
+func FullAMQPSenderSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultAMQPSenderSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyAMQPSenderTargetName, TemplateFlagAMQPSenderTargetName, "", "%s AMQP sender target name")
 }

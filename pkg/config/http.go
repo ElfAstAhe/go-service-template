@@ -11,30 +11,30 @@ import (
 //
 //nolint:gosec // G101 : это флаги (параметры)
 const (
-	FlagHTTPAddress            string = "http-address"               // CLI-флаг сетевого адреса HTTP слушателя
-	FlagHTTPReadTimeout        string = "http-read-timeout"          // CLI-флаг лимита времени чтения заголовков и боди запроса
-	FlagHTTPWriteTimeout       string = "http-write-timeout"         // CLI-флаг лимита времени записи байт ответа клиенту
-	FlagHTTPIdleTimeout        string = "http-idle-timeout"          // CLI-флаг лимита времени простоя Keep-Alive HTTP сессий
-	FlagHTTPShutdownTimeout    string = "http-shutdown-timeout"      // CLI-флаг таймаута мягкого гашения HTTP сервера
-	FlagHTTPPrivateKeyPath     string = "http-private-key-path"      // CLI-флаг пути к приватному ключу шифрования TLS
-	FlagHTTPCertificatePath    string = "http-certificate-path"      // CLI-флаг пути к SSL/TLS сертификату веб-сервера
-	FlagHTTPSecure             string = "http-secure"                // CLI-флаг активации защищенного режима HTTPS (true/false)
-	FlagHTTPMaxRequestBodySize string = "http-max-request-body-size" // CLI-флаг ограничения размера боди (Защита от DOS)
+	TemplateFlagHTTPAddress            string = "%s-http-address"               // CLI-флаг сетевого адреса HTTP слушателя
+	TemplateFlagHTTPReadTimeout        string = "%s-http-read-timeout"          // CLI-флаг лимита времени чтения заголовков и боди запроса
+	TemplateFlagHTTPWriteTimeout       string = "%s-http-write-timeout"         // CLI-флаг лимита времени записи байт ответа клиенту
+	TemplateFlagHTTPIdleTimeout        string = "%s-http-idle-timeout"          // CLI-флаг лимита времени простоя Keep-Alive HTTP сессий
+	TemplateFlagHTTPShutdownTimeout    string = "%s-http-shutdown-timeout"      // CLI-флаг таймаута мягкого гашения HTTP сервера
+	TemplateFlagHTTPPrivateKeyPath     string = "%s-http-private-key-path"      // CLI-флаг пути к приватному ключу шифрования TLS
+	TemplateFlagHTTPCertificatePath    string = "%s-http-certificate-path"      // CLI-флаг пути к SSL/TLS сертификату веб-сервера
+	TemplateFlagHTTPSecure             string = "%s-http-secure"                // CLI-флаг активации защищенного режима HTTPS (true/false)
+	TemplateFlagHTTPMaxRequestBodySize string = "%s-http-max-request-body-size" // CLI-флаг ограничения размера боди (Защита от DOS)
 )
 
 // Строковые ключи Viper-маппинга для иерархического связывания параметров HTTP/REST сервера.
 //
 //nolint:gosec // G101 : это ключи
 const (
-	KeyHTTPAddress            string = "http.address"
-	KeyHTTPReadTimeout        string = "http.read_timeout"
-	KeyHTTPWriteTimeout       string = "http.write_timeout"
-	KeyHTTPIdleTimeout        string = "http.idle_timeout"
-	KeyHTTPShutdownTimeout    string = "http.shutdown_timeout"
-	KeyHTTPPrivateKeyPath     string = "http.private_key_path"
-	KeyHTTPCertificatePath    string = "http.certificate_path"
-	KeyHTTPSecure             string = "http.secure"
-	KeyHTTPMaxRequestBodySize string = "http.max_request_body_size"
+	TemplateKeyHTTPAddress            string = "http.address"
+	TemplateKeyHTTPReadTimeout        string = "http.read_timeout"
+	TemplateKeyHTTPWriteTimeout       string = "http.write_timeout"
+	TemplateKeyHTTPIdleTimeout        string = "http.idle_timeout"
+	TemplateKeyHTTPShutdownTimeout    string = "http.shutdown_timeout"
+	TemplateKeyHTTPPrivateKeyPath     string = "http.private_key_path"
+	TemplateKeyHTTPCertificatePath    string = "http.certificate_path"
+	TemplateKeyHTTPSecure             string = "http.secure"
+	TemplateKeyHTTPMaxRequestBodySize string = "http.max_request_body_size"
 )
 
 // Константные лимиты и дефолты HTTP/REST веб-сервера.
@@ -144,24 +144,21 @@ func (hc *HTTPConfig) Validate() error {
 	return nil
 }
 
-// BuildDefaultHTTPSettings http settings builder
-//
-// # ВНИМАНИЕ!!!
-//
-// Сюда не входят:
-//
-// KeyHTTPPrivateKeyPath FlagHTTPPrivateKeyPath
-// KeyHTTPCertificatePath FlagHTTPCertificatePath
-func BuildDefaultHTTPSettings() Settings {
-	return Settings{
-		NewSetting(KeyHTTPAddress, FlagHTTPAddress, DefaultHTTPAddress, "http address"),
-		NewSetting(KeyHTTPReadTimeout, FlagHTTPReadTimeout, DefaultHTTPReadTimeout, "http read timeout"),
-		NewSetting(KeyHTTPWriteTimeout, FlagHTTPWriteTimeout, DefaultHTTPWriteTimeout, "http write timeout"),
-		NewSetting(KeyHTTPIdleTimeout, FlagHTTPIdleTimeout, DefaultHTTPIdleTimeout, "http idle timeout"),
-		NewSetting(KeyHTTPShutdownTimeout, FlagHTTPShutdownTimeout, DefaultHTTPShutdownTimeout, "http shutdown timeout"),
-		//NewSetting(KeyHTTPPrivateKeyPath, FlagHTTPPrivateKeyPath, "", "http private key path"),
-		//NewSetting(KeyHTTPCertificatePath, FlagHTTPCertificatePath, "", "http certificate path"),
-		NewSetting(KeyHTTPSecure, FlagHTTPSecure, DefaultHTTPSecure, "http secure mode"),
-		NewSetting(KeyHTTPMaxRequestBodySize, FlagHTTPMaxRequestBodySize, DefaultHTTPMaxRequestBodySize, "http max request body size"),
-	}
+// DefaultHTTPSettingsBuilder HTTP settings with defaults SettingsBuilder
+func DefaultHTTPSettingsBuilder(keyPrefix string, flagPrefix string) *SettingsBuilder {
+	return NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyHTTPAddress, TemplateFlagHTTPAddress, DefaultHTTPAddress, "%s HTTP address").
+		WithTemplated(TemplateKeyHTTPReadTimeout, TemplateFlagHTTPReadTimeout, DefaultHTTPReadTimeout, "%s HTTP read timeout").
+		WithTemplated(TemplateKeyHTTPWriteTimeout, TemplateFlagHTTPWriteTimeout, DefaultHTTPWriteTimeout, "%s HTTP write timeout").
+		WithTemplated(TemplateKeyHTTPIdleTimeout, TemplateFlagHTTPIdleTimeout, DefaultHTTPIdleTimeout, "%s HTTP idle timeout").
+		WithTemplated(TemplateKeyHTTPSecure, TemplateFlagHTTPSecure, DefaultHTTPSecure, "%s HTTP secure mode").
+		WithTemplated(TemplateKeyHTTPMaxRequestBodySize, TemplateFlagHTTPMaxRequestBodySize, DefaultHTTPMaxRequestBodySize, "%s HTTP max request body size").
+		WithTemplated(TemplateKeyHTTPShutdownTimeout, TemplateFlagHTTPShutdownTimeout, DefaultHTTPShutdownTimeout, "%s HTTP shutdown timeout")
+}
+
+// FullHTTPSettingsBuilder HTTP all settings SettingsBuilder
+func FullHTTPSettingsBuilder(keyPrefix string, flagPrefix string) *SettingsBuilder {
+	return DefaultHTTPSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyHTTPPrivateKeyPath, TemplateFlagHTTPPrivateKeyPath, "", "%s HTTP private key path").
+		WithTemplated(TemplateKeyHTTPCertificatePath, TemplateFlagHTTPCertificatePath, "", "%s HTTP certificate path")
 }

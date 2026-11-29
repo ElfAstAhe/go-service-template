@@ -13,14 +13,14 @@ import (
 //
 //nolint:gosec // G101 : это флаги (параметры)
 const (
-	TemplateFlagAuthJWTEnabled           string = "%s-auth-jwt"
-	TemplateFlagAuthJWTSecret            string = "%s-auth-jwt-secret"         // CLI-флаг секретной соли HMAC подписи JWT токенов
-	TemplateFlagAuthJWTSigningMethod     string = "%s-auth-jwt-signing-method" // CLI-флаг алгоритма подписи JWT (например, HS256)
-	TemplateFlagAuthJWTIssuer            string = "%s-auth-jwt-issuer"
-	TemplateFlagAuthJWTLeeway            string = "%s-auth-jwt-leeway"               // CLI-флаг времени погрешности валидации токена
-	TemplateFlagAuthJWTAccessTokenTTL    string = "%s-auth-jwt-access-token-ttl"     // CLI-флаг времени жизни Access-токена
-	TemplateFlagAuthJWTRefreshTokenTTL   string = "%s-auth-jwt-refresh-token-ttl"    // CLI-флаг времени жизни Refresh-токена
-	TemplateFlagAuthJWTRSAPrivateKeyPath string = "%s-auth-jwt-rsa-private-key-path" // CLI-флаг пути к приватному RSA-ключу на диске
+	TemplateFlagAuthJWTEnabled           string = "%s-jwt"
+	TemplateFlagAuthJWTSecret            string = "%s-jwt-secret"         // CLI-флаг секретной соли HMAC подписи JWT токенов
+	TemplateFlagAuthJWTSigningMethod     string = "%s-jwt-signing-method" // CLI-флаг алгоритма подписи JWT (например, HS256)
+	TemplateFlagAuthJWTIssuer            string = "%s-jwt-issuer"
+	TemplateFlagAuthJWTLeeway            string = "%s-jwt-leeway"               // CLI-флаг времени погрешности валидации токена
+	TemplateFlagAuthJWTAccessTokenTTL    string = "%s-jwt-access-token-ttl"     // CLI-флаг времени жизни Access-токена
+	TemplateFlagAuthJWTRefreshTokenTTL   string = "%s-jwt-refresh-token-ttl"    // CLI-флаг времени жизни Refresh-токена
+	TemplateFlagAuthJWTRSAPrivateKeyPath string = "%s-jwt-rsa-private-key-path" // CLI-флаг пути к приватному RSA-ключу на диске
 )
 
 // Строковые ключи Viper-маппинга для иерархического связывания секретов подсистемы безопасности и IAM.
@@ -149,13 +149,20 @@ func (jac *AuthJWTConfig) Validate() error {
 	return nil
 }
 
-// DefaultAuthJWTSettingsBuilder default auth jwt SettingsBuilder
+// DefaultAuthJWTSettingsBuilder auth jwt settings with defaults SettingsBuilder
 func DefaultAuthJWTSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
 	return NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyAuthJWTEnabled, TemplateFlagAuthJWTEnabled, DefaultAuthJWTEnabled, "%s use jwt auth").
-		WithTemplated(TemplateKeyAuthJWTSecret, TemplateFlagAuthJWTSecret, DefaultAuthJWTSecret, "%s secret").
-		WithTemplated(TemplateKeyAuthJWTSigningMethod, TemplateFlagAuthJWTSigningMethod, DefaultAuthJWTSigningMethod, "%s signing method").
-		WithTemplated(TemplateKeyAuthJWTLeeway, TemplateFlagAuthJWTLeeway, DefaultAuthJWTLeeway, "%s leeway time interval").
-		WithTemplated(TemplateKeyAuthJWTAccessTokenTTL, TemplateFlagAuthJWTAccessTokenTTL, DefaultAuthJWTAccessTokenTTL, "%s access token TTL").
-		WithTemplated(TemplateKeyAuthJWTRefreshTokenTTL, TemplateFlagAuthJWTRefreshTokenTTL, DefaultAuthJWTRefreshTokenTTL, "%s refresh token TTL")
+		WithTemplated(TemplateKeyAuthJWTSecret, TemplateFlagAuthJWTSecret, DefaultAuthJWTSecret, "%s JWT secret").
+		WithTemplated(TemplateKeyAuthJWTSigningMethod, TemplateFlagAuthJWTSigningMethod, DefaultAuthJWTSigningMethod, "%s JWT signing method").
+		WithTemplated(TemplateKeyAuthJWTLeeway, TemplateFlagAuthJWTLeeway, DefaultAuthJWTLeeway, "%s JWT leeway time interval").
+		WithTemplated(TemplateKeyAuthJWTAccessTokenTTL, TemplateFlagAuthJWTAccessTokenTTL, DefaultAuthJWTAccessTokenTTL, "%s JWT access token TTL").
+		WithTemplated(TemplateKeyAuthJWTRefreshTokenTTL, TemplateFlagAuthJWTRefreshTokenTTL, DefaultAuthJWTRefreshTokenTTL, "%s JWT refresh token TTL")
+}
+
+// FullAuthJWTSettingsBuilder auth jwt all settings SettingsBuilder
+func FullAuthJWTSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultAuthJWTSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyAuthJWTIssuer, TemplateFlagAuthJWTIssuer, "", "%s JWT issuer").
+		WithTemplated(TemplateKeyAuthJWTRSAPrivateKeyPath, TemplateFlagAuthJWTRSAPrivateKeyPath, "", "%s JWT RSA private key path")
 }

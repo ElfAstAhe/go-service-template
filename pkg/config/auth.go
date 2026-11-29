@@ -77,3 +77,19 @@ func BuildAuthJWTPrefixes(keyPrefix, flagPrefix string) (string, string) {
 func BuildAuthCertPrefixes(keyPrefix, flagPrefix string) (string, string) {
 	return keyPrefix + ".cert", "cert"
 }
+
+// DefaultAuthSettingsBuilder auth settings with defaults SettingsBuilder
+func DefaultAuthSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithSubBuilder(DefaultAuthBasicSettingsBuilder("basic", "")).
+		WithSubBuilder(DefaultAuthCertSettingsBuilder("cert", "")).
+		WithSubBuilder(DefaultAuthJWTSettingsBuilder("jwt", ""))
+}
+
+// FullAuthSettingsBuilder auth all settings SettingsBuilder
+func FullAuthSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithSubBuilder(FullAuthBasicSettingsBuilder("basic", "")).
+		WithSubBuilder(FullAuthCertSettingsBuilder("cert", "")).
+		WithSubBuilder(FullAuthJWTSettingsBuilder("jwt", ""))
+}

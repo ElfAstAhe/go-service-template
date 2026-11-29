@@ -91,11 +91,16 @@ func (ac *AppConfig) Validate() error {
 	return nil
 }
 
-// DefaultAppSettingsBuilder default Application SettingsBuilder
+// DefaultAppSettingsBuilder Application settings with defaults SettingsBuilder
 func DefaultAppSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
 	return NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyAppEnv, TemplateFlagAppEnv, DefaultAppEnv, "%s environment (prod, dev, test)").
 		WithTemplated(TemplateKeyAppInitTimeout, TemplateFlagAppInitTimeout, DefaultAppInitTimeout, "%s init timeout").
 		WithTemplated(TemplateKeyAppStopTimeout, TemplateFlagAppStopTimeout, DefaultAppStopTimeout, "%s stop timeout").
 		WithTemplated(TemplateKeyAppCloseTimeout, TemplateFlagAppCloseTimeout, DefaultAppCloseTimeout, "%s close timeout")
+}
+
+// FullAppSettingsBuilder app all settings SettingsBuilder (for backward compatibility)
+func FullAppSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultAppSettingsBuilder(keyPrefix, flagPrefix)
 }

@@ -10,20 +10,20 @@ import (
 // flags template
 const (
 	// TemplateFlagAMQPConnectorURL Сетевой адрес брокера AMQP v1.0
-	TemplateFlagAMQPConnectorURL string = "%s-amqp-connector-url"
+	TemplateFlagAMQPConnectorURL string = "%s-acon-url"
 	// TemplateFlagAMQPConnectorUsername пользователь
-	TemplateFlagAMQPConnectorUsername string = "%s-amqp-connector-username"
+	TemplateFlagAMQPConnectorUsername string = "%s-acon-username"
 	// TemplateFlagAMQPConnectorPassword пароль
 	//nolint:gosec // G101 : это флаги (параметры)
-	TemplateFlagAMQPConnectorPassword string = "%s-amqp-connector-password"
+	TemplateFlagAMQPConnectorPassword string = "%s-acon-password"
 	// TemplateFlagAMQPConnectorConnectTimeout Лимит времени на установку TCP-сессии
-	TemplateFlagAMQPConnectorConnectTimeout string = "%s-amqp-connector-connect-timeout"
+	TemplateFlagAMQPConnectorConnectTimeout string = "%s-acon-connect-timeout"
 	// TemplateFlagAMQPConnectorIdleTimeout Лимит удержания простаивающего канала со стороны ОС
-	TemplateFlagAMQPConnectorIdleTimeout string = "%s-amqp-connector-idle-timeout"
+	TemplateFlagAMQPConnectorIdleTimeout string = "%s-acon-idle-timeout"
 	// TemplateFlagAMQPConnectorWriteTimeout Лимит времени на запись фрейма в брокер
-	TemplateFlagAMQPConnectorWriteTimeout string = "%s-amqp-connector-write-timeout"
+	TemplateFlagAMQPConnectorWriteTimeout string = "%s-acon-write-timeout"
 	// TemplateFlagAMQPConnectorShutdownTimeout Лимит времени на мягкое освобождение ресурсов канала
-	TemplateFlagAMQPConnectorShutdownTimeout string = "%s-amqp-connector-shutdown-timeout"
+	TemplateFlagAMQPConnectorShutdownTimeout string = "%s-acon-shutdown-timeout"
 )
 
 // keys template
@@ -123,15 +123,20 @@ func (cc *AMQPConnectorConfig) Validate() error {
 	return nil
 }
 
-// DefaultAMQPConnectorSettingsBuilder default AMQP Connector SettingsBuilder
+// DefaultAMQPConnectorSettingsBuilder AMQP Connector settings with defaults SettingsBuilder
 func DefaultAMQPConnectorSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
 	return NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyAMQPConnectorURL, TemplateFlagAMQPConnectorURL, DefaultAMQPConnectorURL, "%s AMQP server URL").
-		WithBuilder(NewSettingsBuilder(keyPrefix+"creds", "").
-			WithTemplated(TemplateKeyBasicCredsUsername, TemplateFlagAMQPConnectorUsername, "", "%s AMQP server username").
-			WithTemplated(TemplateKeyBasicCredsPassword, TemplateFlagAMQPConnectorPassword, "", "%s AMQP server password")).
 		WithTemplated(TemplateKeyAMQPConnectorConnectTimeout, TemplateFlagAMQPConnectorConnectTimeout, DefaultAMQPConnectorConnectTimeout, "%s AMQP connect timeout").
 		WithTemplated(TemplateKeyAMQPConnectorIdleTimeout, TemplateFlagAMQPConnectorIdleTimeout, DefaultAMQPConnectorIdleTimeout, "%s AMQP idle timeout").
 		WithTemplated(TemplateKeyAMQPConnectorWriteTimeout, TemplateFlagAMQPConnectorWriteTimeout, DefaultAMQPConnectorWriteTimeout, "%s AMQP write timeout").
 		WithTemplated(TemplateKeyAMQPConnectorShutdownTimeout, TemplateFlagAMQPConnectorShutdownTimeout, DefaultAMQPConnectorShutdownTimeout, "%s AMQP shutdown timeout")
+}
+
+// FullAMQPConnectorSettingsBuilder AMQP Connector all settings SettingsBuilder
+func FullAMQPConnectorSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultAMQPConnectorSettingsBuilder(keyPrefix, flagPrefix).
+		WithSubBuilder(NewSettingsBuilder(keyPrefix+"creds", "").
+			WithTemplated(TemplateKeyBasicCredsUsername, TemplateFlagAMQPConnectorUsername, "", "%s AMQP server username").
+			WithTemplated(TemplateKeyBasicCredsPassword, TemplateFlagAMQPConnectorPassword, "", "%s AMQP server password"))
 }

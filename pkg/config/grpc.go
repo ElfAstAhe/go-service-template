@@ -8,14 +8,14 @@ import (
 
 // CLI-флаги для настройки транспортных параметров и KeepAlive-политик gRPC-сервера.
 const (
-	FlagGRPCAddress          string = "grpc-address"            // CLI-флаг сетевого адреса gRPC слушателя
-	FlagGRPCMaxConnIdle      string = "grpc-max-conn-idle"      // CLI-флаг лимита простоя HTTP/2 соединений
-	FlagGRPCMaxConnAge       string = "grpc-max-conn-age"       // CLI-флаг лимита времени жизни коннекта (Ротация)
-	FlagGRPCMaxConnAgeGrace  string = "grpc-max-conn-age-grace" // CLI-флаг Grace-периода мягкого закрытия старых gRPC запросов
-	FlagGRPCTimeout          string = "grpc-timeout"            // CLI-флаг сетевого таймаута gRPC операций
-	FlagGRPCKeepAliveTime    string = "grpc-keep-alive-time"    // CLI-флаг интервала пинга KeepAlive со стороны сервера
-	FlagGRPCKeepAliveTimeout string = "grpc-keep-alive-timeout" // CLI-флаг таймаута ожидания ответа на KeepAlive пинг
-	FlagGRPCShutdownTimeout  string = "grpc-shutdown-timeout"   // CLI-флаг таймаута мягкого гашения gRPC сервера
+	TemplateFlagGRPCAddress          string = "%s-grpc-address"            // CLI-флаг сетевого адреса gRPC слушателя
+	TemplateFlagGRPCMaxConnIdle      string = "%s-grpc-max-conn-idle"      // CLI-флаг лимита простоя HTTP/2 соединений
+	TemplateFlagGRPCMaxConnAge       string = "%s-grpc-max-conn-age"       // CLI-флаг лимита времени жизни коннекта (Ротация)
+	TemplateFlagGRPCMaxConnAgeGrace  string = "%s-grpc-max-conn-age-grace" // CLI-флаг Grace-периода мягкого закрытия старых gRPC запросов
+	TemplateFlagGRPCTimeout          string = "%s-grpc-timeout"            // CLI-флаг сетевого таймаута gRPC операций
+	TemplateFlagGRPCKeepAliveTime    string = "%s-grpc-keep-alive-time"    // CLI-флаг интервала пинга KeepAlive со стороны сервера
+	TemplateFlagGRPCKeepAliveTimeout string = "%s-grpc-keep-alive-timeout" // CLI-флаг таймаута ожидания ответа на KeepAlive пинг
+	TemplateFlagGRPCShutdownTimeout  string = "%s-grpc-shutdown-timeout"   // CLI-флаг таймаута мягкого гашения gRPC сервера
 )
 
 // ====================================================================
@@ -23,14 +23,14 @@ const (
 // ====================================================================
 // Строковые ключи Viper-маппинга для иерархического связывания параметров gRPC сервера.
 const (
-	KeyGRPCAddress          string = "grpc.address"
-	KeyGRPCMaxConnIdle      string = "grpc.max-conn-idle"
-	KeyGRPCMaxConnAge       string = "grpc.max-conn-age"
-	KeyGRPCMaxConnAgeGrace  string = "grpc-max-conn-age-grace"
-	KeyGRPCTimeout          string = "grpc.timeout"
-	KeyGRPCKeepAliveTime    string = "grpc-keep-alive-time"
-	KeyGRPCKeepAliveTimeout string = "grpc-keep-alive-timeout"
-	KeyGRPCShutdownTimeout  string = "grpc.shutdown_timeout"
+	TemplateKeyGRPCAddress          string = "%s.address"
+	TemplateKeyGRPCMaxConnIdle      string = "%s.max_conn_idle"
+	TemplateKeyGRPCMaxConnAge       string = "%s.max_conn_age"
+	TemplateKeyGRPCMaxConnAgeGrace  string = "%s.max_conn_age_grace"
+	TemplateKeyGRPCTimeout          string = "%s.timeout"
+	TemplateKeyGRPCKeepAliveTime    string = "%s.keep_alive_time"
+	TemplateKeyGRPCKeepAliveTimeout string = "%s.keep_alive_timeout"
+	TemplateKeyGRPCShutdownTimeout  string = "%s.shutdown_timeout"
 )
 
 // ====================================================================
@@ -137,16 +137,20 @@ func (gc *GRPCConfig) Validate() error {
 	return nil
 }
 
-// BuildDefaultGRPCSettings GRPC settings builder
-func BuildDefaultGRPCSettings() Settings {
-	return Settings{
-		NewSetting(KeyGRPCAddress, FlagGRPCAddress, DefaultGRPCAddress, "gRPC address"),
-		NewSetting(KeyGRPCMaxConnIdle, FlagGRPCMaxConnIdle, DefaultGRPCMaxConnIdle, "gRPC max connection idle time"),
-		NewSetting(KeyGRPCMaxConnAge, FlagGRPCMaxConnAge, DefaultGRPCMaxConnAge, "gRPC max connection age timeout"),
-		NewSetting(KeyGRPCMaxConnAgeGrace, FlagGRPCMaxConnAgeGrace, DefaultGRPCMaxConnAgeGrace, "gRPC max connection age grace timeout"),
-		NewSetting(KeyGRPCTimeout, FlagGRPCTimeout, DefaultGRPCTimeout, "gRPC timeout"),
-		NewSetting(KeyGRPCKeepAliveTime, FlagGRPCKeepAliveTime, DefaultGRPCKeepAliveTime, "gRPC keep alive time"),
-		NewSetting(KeyGRPCKeepAliveTimeout, FlagGRPCKeepAliveTimeout, DefaultGRPCKeepAliveTimeout, "gRPC keep alive timeout"),
-		NewSetting(KeyGRPCShutdownTimeout, FlagGRPCShutdownTimeout, DefaultGRPCShutdownTimeout, "gRPC shutdown timeout"),
-	}
+// DefaultGRPCSettingsBuilder gRPC settings with defaults SettingsBuilder
+func DefaultGRPCSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyGRPCAddress, TemplateFlagGRPCAddress, DefaultGRPCAddress, "% gRPC address").
+		WithTemplated(TemplateKeyGRPCMaxConnIdle, TemplateFlagGRPCMaxConnIdle, DefaultGRPCMaxConnIdle, "%s gRPC max connection idle time").
+		WithTemplated(TemplateKeyGRPCMaxConnAge, TemplateFlagGRPCMaxConnAge, DefaultGRPCMaxConnAge, "%s gRPC max connection age timeout").
+		WithTemplated(TemplateKeyGRPCMaxConnAgeGrace, TemplateFlagGRPCMaxConnAgeGrace, DefaultGRPCMaxConnAgeGrace, "%s gRPC max connection age grace timeout").
+		WithTemplated(TemplateKeyGRPCTimeout, TemplateFlagGRPCTimeout, DefaultGRPCTimeout, "%s gRPC timeout").
+		WithTemplated(TemplateKeyGRPCKeepAliveTime, TemplateFlagGRPCKeepAliveTime, DefaultGRPCKeepAliveTime, "%s gRPC keep alive time").
+		WithTemplated(TemplateKeyGRPCKeepAliveTimeout, TemplateFlagGRPCKeepAliveTimeout, DefaultGRPCKeepAliveTimeout, "%s gRPC keepalive timeout").
+		WithTemplated(TemplateKeyGRPCShutdownTimeout, TemplateFlagGRPCShutdownTimeout, DefaultGRPCShutdownTimeout, "%s gRPC shutdown timeout")
+}
+
+// FullGRPCSettingsBuilder gRPC all settings SettingsBuilder (for backward compatibility)
+func FullGRPCSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultGRPCSettingsBuilder(keyPrefix, flagPrefix)
 }
