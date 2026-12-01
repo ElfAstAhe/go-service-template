@@ -1,36 +1,38 @@
 package zap
 
 import (
+	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	v2 "github.com/ElfAstAhe/go-service-template/pkg/logger/v2"
 )
 
 type FileFactory struct {
-	opts *v2.FileOptions
+	opts *FileOptions
 }
 
 var _ v2.SinkFactory = (*FileFactory)(nil)
 
-func NewFileFactory(opts *v2.FileOptions) *FileFactory {
-	return &FileFactory{
-		opts: opts,
-	}
-}
-
 func (ff *FileFactory) Validate() error {
-	//TODO implement me
-	panic("implement me")
+	if err := ff.opts.Validate(); err != nil {
+		return errs.NewCommonError("options validation failed", err)
+	}
+
+	return nil
 }
 
 func (ff *FileFactory) Build() (v2.Sink, error) {
-	//TODO implement me
-	panic("implement me")
+	inst, err := NewFileSink(ff.opts)
+	if err != nil {
+		return nil, errs.NewCommonError("build file sink failed", err)
+	}
+
+	return inst, nil
 }
 
-func FileFactoryBuilder(options ...v2.FileOption) *FileFactory {
-	opts := v2.NewFileOptions()
+func FileFactoryBuilder(options ...FileOption) *FileFactory {
+	opts := NewFileOptions()
 	for _, opt := range options {
 		opt(opts)
 	}
 
-	return NewFileFactory(opts)
+	return &FileFactory{opts: opts}
 }

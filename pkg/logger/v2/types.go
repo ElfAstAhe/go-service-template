@@ -15,6 +15,16 @@ func (l Level) String() string {
 	return string(l)
 }
 
+// Validate проверяет корректность значения
+func (l Level) Validate() error {
+	switch l {
+	case LevelDebug, LevelInfo, LevelWarn, LevelError, LevelFatal:
+		return nil
+	default:
+		return errs.NewCommonError(fmt.Sprintf("invalid log level [%s]", l), nil)
+	}
+}
+
 // Поддерживаемые уровни логирования в порядке возрастания критичности.
 const (
 	// LevelDebug предназначен для подробных отладочных трассировок при разработке и диагностике.
@@ -44,35 +54,6 @@ func ParseLevel(raw string) (Level, error) {
 	case "fatal":
 		return LevelFatal, nil
 	default:
-		return LevelDebug, errs.NewCommonError(fmt.Sprintf("unknown log level [%s]", raw), nil)
-	}
-}
-
-// Format определяет формат сериализации выходных записей лога.
-type Format string
-
-// String возвращает строковое представление формата сериализации.
-func (f Format) String() string {
-	return string(f)
-}
-
-// Поддерживаемые форматы вывода логов.
-const (
-	// FormatJSON сериализует каждую запись лога в структурированный JSON-объект для систем агрегации (Loki, ELK).
-	FormatJSON Format = "json"
-	// FormatConsole форматирует записи в компактный человекочитаемый текстовый вид.
-	FormatConsole Format = "console"
-)
-
-// ParseFormat преобразует произвольную строку в типизированный Format без учёта регистра.
-// Возвращает ошибку, если передано неизвестное значение формата.
-func ParseFormat(raw string) (Format, error) {
-	switch strings.TrimSpace(strings.ToLower(raw)) {
-	case "json":
-		return FormatJSON, nil
-	case "console":
-		return FormatConsole, nil
-	default:
-		return FormatJSON, errs.NewCommonError(fmt.Sprintf("unknown log format [%s]", raw), nil)
+		return "", errs.NewCommonError(fmt.Sprintf("unknown log level [%s]", raw), nil)
 	}
 }

@@ -1,6 +1,11 @@
 package v2
 
-func InitStartUp(opts ...ConsoleOption) error {
+var defaultLogger Logger
+var startUpLogger Logger
+var initializeLogger Logger
+var currentLogger Logger
+
+func InitStartUp() error {
 	// ToDo: implement
 	return nil
 }

@@ -1,10 +1,10 @@
-package v2
+package zap
 
 import (
 	"strings"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/utils"
+	"github.com/ElfAstAhe/go-service-template/pkg/logger/v2"
 )
 
 // Значения по умолчанию для конфигурации файлового стока логов и параметров ротации Lumberjack.
@@ -19,10 +19,14 @@ const (
 	DefaultFileOptionBackupLocalTime bool = true
 	// DefaultFileOptionCompress определяет необходимость сжатия ротированных файлов логов в формат gzip.
 	DefaultFileOptionCompress bool = true
-	// DefaultFileOptionFormat задаёт формат сериализации записей в файл по умолчанию.
-	DefaultFileOptionFormat Format = FormatConsole
 	// DefaultFileOptionLevel задаёт минимальный уровень логирования для файлового стока по умолчанию.
-	DefaultFileOptionLevel Level = LevelInfo
+	DefaultFileOptionLevel v2.Level = v2.LevelInfo
+	// DefaultFileOptionEncoder задаёт формат сериализации записей в файл по умолчанию.
+	DefaultFileOptionEncoder EncoderName = EncoderConsole
+	// DefaultFileOptionEnv задаёт среду окржуения по умолчанию.
+	DefaultFileOptionEnv Environment = EnvDevelopment
+	// DefaultFileOptionTimeEncoder задаёт кодировщик даты и времени (по сути формта отображения даты и врмени) по умолчанию.
+	DefaultFileOptionTimeEncoder TimeEncoderName = TimeEncoderNameISO8601
 )
 
 // FileOption представляет функциональную опцию (Functional Option) для настройки параметров FileOptions.
@@ -31,9 +35,13 @@ type FileOption func(*FileOptions)
 // FileOptions инкапсулирует конфигурацию файлового стока логов и политику его круговой ротации.
 type FileOptions struct {
 	// Level задаёт минимальный порог важности сообщений, записываемых в данный файл.
-	Level Level
-	// Format определяет формат представления записей в файле (FormatConsole или FormatJSON).
-	Format Format
+	Level v2.Level
+	// Env среда окружения (dev, test, prod)
+	Env Environment
+	// Encoder определяет формат представления записей в файле (FormatConsole или FormatJSON).
+	Encoder EncoderName
+	// TimeEncoder метод кодировки времени и даты (по сути отображаемый формат)
+	TimeEncoder TimeEncoderName
 	// FilePath задаёт полный или относительный путь к активному файлу логов.
 	FilePath string
 	// MaxSizeMb задаёт предельный размер файла в мегабайтах, при достижении которого выполняется ротация.
@@ -46,15 +54,15 @@ type FileOptions struct {
 	BackupsLocalTime bool
 	// Compress включает автоматическое gzip-сжатие ротированных файлов логов.
 	Compress bool
-	// factoryBuilder
-	factoryBuilder func() SinkFactory
 }
 
 // NewFileOptions создаёт экземпляр FileOptions, инициализированный безопасными значениями по умолчанию.
 func NewFileOptions() *FileOptions {
 	return &FileOptions{
 		Level:            DefaultFileOptionLevel,
-		Format:           DefaultFileOptionFormat,
+		Env:              DefaultFileOptionEnv,
+		Encoder:          DefaultFileOptionEncoder,
+		TimeEncoder:      DefaultFileOptionTimeEncoder,
 		MaxSizeMb:        DefaultFileOptionMaxSizeMb,
 		MaxAgeDays:       DefaultFileOptionMaxAgeDays,
 		MaxBackups:       DefaultFileOptionMaxBackups,
@@ -64,15 +72,20 @@ func NewFileOptions() *FileOptions {
 }
 
 // Validate проверяет корректность и семантическую непротиворечивость параметров файлового стока.
+//
+//goland:noinspection DuplicatedCode
 func (fo *FileOptions) Validate() error {
-	if utils.IsNil(fo.factoryBuilder) {
-		return errs.NewCommonError("factory builder is required", nil)
+	if err := fo.Level.Validate(); err != nil {
+		return errs.NewCommonError("log level validation failed", err)
 	}
-	if _, err := ParseLevel(fo.Level.String()); err != nil {
-		return errs.NewCommonError("log level parse failed", err)
+	if err := fo.Env.Validate(); err != nil {
+		return errs.NewCommonError("env validation failed", err)
 	}
-	if _, err := ParseFormat(fo.Format.String()); err != nil {
-		return errs.NewCommonError("format parse failed", err)
+	if err := fo.Encoder.Validate(); err != nil {
+		return errs.NewCommonError("encoder validation failed", err)
+	}
+	if err := fo.TimeEncoder.Validate(); err != nil {
+		return errs.NewCommonError("time encoder validation failed", err)
 	}
 	if strings.TrimSpace(fo.FilePath) == "" {
 		return errs.NewCommonError("file path is required", nil)
@@ -80,8 +93,8 @@ func (fo *FileOptions) Validate() error {
 	if fo.MaxSizeMb <= 0 {
 		return errs.NewCommonError("max file size must be greater than 0", nil)
 	}
-	if fo.MaxAgeDays <= 0 {
-		return errs.NewCommonError("max file age must be greater than 0", nil)
+	if fo.MaxAgeDays < 0 {
+		return errs.NewCommonError("max file age must be greater or equal than 0", nil)
 	}
 	if fo.MaxBackups < 0 {
 		return errs.NewCommonError("max file backup must be greater or equal 0", nil)
@@ -94,17 +107,31 @@ func (fo *FileOptions) Validate() error {
 // Fluent API
 // =====================================================
 
+// WithFileEnv устанавливает уровень среды (dev, prod, test)
+func WithFileEnv(env string) FileOption {
+	return func(fo *FileOptions) {
+		fo.Env = Environment(env)
+	}
+}
+
+// WithFileTimeEncoder устанавливает кодировку даты и времени (по сути отображаемый формат даты)
+func WithFileTimeEncoder(timeEncoder TimeEncoderName) FileOption {
+	return func(fo *FileOptions) {
+		fo.TimeEncoder = timeEncoder
+	}
+}
+
 // WithFileLevel устанавливает минимальный уровень логирования для файлового стока.
-func WithFileLevel(level Level) FileOption {
+func WithFileLevel(level v2.Level) FileOption {
 	return func(fo *FileOptions) {
 		fo.Level = level
 	}
 }
 
-// WithFileFormat устанавливает формат сериализации записей (json или console) для файлового стока.
-func WithFileFormat(format Format) FileOption {
+// WithFileEncoder устанавливает формат сериализации записей (json или console) для файлового стока.
+func WithFileEncoder(encoder EncoderName) FileOption {
 	return func(fo *FileOptions) {
-		fo.Format = format
+		fo.Encoder = encoder
 	}
 }
 
@@ -147,12 +174,5 @@ func WithFileBackupNameLocalTime(usage bool) FileOption {
 func WithFileCompress(compress bool) FileOption {
 	return func(fo *FileOptions) {
 		fo.Compress = compress
-	}
-}
-
-// WithFileFactoryBuilder определяет factory builder
-func WithFileFactoryBuilder(factoryBuilder func() SinkFactory) FileOption {
-	return func(fo *FileOptions) {
-		fo.factoryBuilder = factoryBuilder
 	}
 }
