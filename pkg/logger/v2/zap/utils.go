@@ -8,37 +8,51 @@ import (
 	"go.uber.org/zap/zapcore"
 )
 
+// mapEnvToEncoderConfig возвращает базовую конфигурацию кодировщика zapcore
+// в соответствии с заданным окружением выполнения [Environment].
 func mapEnvToEncoderConfig(env Environment) (*zapcore.EncoderConfig, error) {
-	prod := zap.NewProductionEncoderConfig()
-	dev := zap.NewDevelopmentEncoderConfig()
-
 	switch env {
 	case EnvProduction:
-		return &prod, nil
+		cfg := zap.NewProductionEncoderConfig()
+		return &cfg, nil
 	case EnvDevelopment, EnvTest:
-		return &dev, nil
+		cfg := zap.NewDevelopmentEncoderConfig()
+		return &cfg, nil
 	default:
 		return nil, errs.NewCommonError(fmt.Sprintf("unknown environment [%s]", env), nil)
 	}
 }
 
+// getTimeEncoder сопоставляет символьное имя [TimeEncoderName]
+// с соответствующей функцией сериализации времени zapcore.TimeEncoder.
 func getTimeEncoder(name TimeEncoderName) (zapcore.TimeEncoder, error) {
 	switch name {
 	case TimeEncoderNameRFC3339:
 		return zapcore.RFC3339TimeEncoder, nil
 	case TimeEncoderNameRFC3339Nano:
 		return zapcore.RFC3339NanoTimeEncoder, nil
-	case TimeEncoderNameISO8601:
-		return zapcore.RFC3339TimeEncoder, nil
+	case TimeEncoderNameISO8601, TimeEncoderNameDefault:
+		return zapcore.ISO8601TimeEncoder, nil
 	case TimeEncoderNameMillis:
 		return zapcore.EpochMillisTimeEncoder, nil
 	case TimeEncoderNameNanos:
 		return zapcore.EpochNanosTimeEncoder, nil
-	case TimeEncoderEpoch:
+	case TimeEncoderNameEpoch:
 		return zapcore.EpochTimeEncoder, nil
-	case TimeEncoderNameDefault:
-		return zapcore.ISO8601TimeEncoder, nil
 	default:
 		return nil, errs.NewCommonError(fmt.Sprintf("unknown time encoder name [%s]", name), nil)
+	}
+}
+
+// getEncoder создаёт экземпляр zapcore.Encoder на основе имени [EncoderName]
+// и переданной конфигурации кодировщика.
+func getEncoder(name EncoderName, conf zapcore.EncoderConfig) (zapcore.Encoder, error) {
+	switch name {
+	case EncoderConsole, EncoderDefault:
+		return zapcore.NewConsoleEncoder(conf), nil
+	case EncoderJSON:
+		return zapcore.NewJSONEncoder(conf), nil
+	default:
+		return nil, errs.NewCommonError(fmt.Sprintf("unknown encoder [%s]", name), nil)
 	}
 }

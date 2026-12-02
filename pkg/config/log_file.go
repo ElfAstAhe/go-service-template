@@ -35,7 +35,3 @@ func NewLogFileConfig(
 		Compress:         compress,
 	}
 }
-
-func NewDefaultLogFileConfig() *LogFileConfig {
-	return NewLogFil
-}

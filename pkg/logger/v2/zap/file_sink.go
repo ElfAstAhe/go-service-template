@@ -11,15 +11,22 @@ import (
 	"gopkg.in/natefinch/lumberjack.v2"
 )
 
+// FileSink реализует файловый приёмник логов на базе zapcore и lumberjack
+// с поддержкой ротации, сжатия и ограничения срока хранения архивов.
 type FileSink struct {
 	opts       *FileOptions
 	fileLogger *lumberjack.Logger
 	core       zapcore.Core
 }
 
-var _ v2.Sink = (*FileSink)(nil)
-var _ coreProvider = (*FileSink)(nil)
+var (
+	_ v2.Sink      = (*FileSink)(nil)
+	_ coreProvider = (*FileSink)(nil)
+)
 
+// NewFileSink создаёт новый неинициализированный экземпляр [FileSink] с заданными параметрами.
+// Для начала записи необходимо вызвать [FileSink.Initialize].
+// Возвращает ошибку, если opts равен nil.
 func NewFileSink(opts *FileOptions) (*FileSink, error) {
 	if utils.IsNil(opts) {
 		return nil, errs.NewInvalidArgumentError("opts", "is required")
@@ -30,6 +37,10 @@ func NewFileSink(opts *FileOptions) (*FileSink, error) {
 	}, nil
 }
 
+// Initialize конфигурирует уровень логирования, кодировщик, ротатор файлов lumberjack
+// и инициализирует внутреннее ядро zapcore.Core.
+//
+//goland:noinspection DuplicatedCode
 func (fs *FileSink) Initialize() error {
 	// level
 	lvl, err := zap.ParseAtomicLevel(fs.opts.Level.String())
@@ -49,7 +60,10 @@ func (fs *FileSink) Initialize() error {
 	encConf.EncodeTime = timeEncoder
 	encConf.EncodeLevel = zapcore.CapitalLevelEncoder
 	// encoder
-	enc := zapcore.NewConsoleEncoder(*encConf)
+	enc, err := getEncoder(fs.opts.Encoder, *encConf)
+	if err != nil {
+		return errs.NewCommonError("get encoder failed", err)
+	}
 	// file logger
 	fs.fileLogger = &lumberjack.Logger{
 		Filename:   fs.opts.FilePath,
@@ -67,10 +81,13 @@ func (fs *FileSink) Initialize() error {
 	return nil
 }
 
+// Core возвращает сконфигурированное ядро zapcore.Core для объединения в композитный логгер.
 func (fs *FileSink) Core() zapcore.Core {
 	return fs.core
 }
 
+// Close сбрасывает буферы записи и закрывает текущий файл журнала.
+// Безопасно для вызова на частично инициализированном или уже закрытом приёмнике.
 func (fs *FileSink) Close() error {
 	var syncErr, closeErr error
 	if !utils.IsNil(fs.core) {

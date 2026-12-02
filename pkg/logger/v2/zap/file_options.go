@@ -22,7 +22,7 @@ const (
 	// DefaultFileOptionLevel задаёт минимальный уровень логирования для файлового стока по умолчанию.
 	DefaultFileOptionLevel v2.Level = v2.LevelInfo
 	// DefaultFileOptionEncoder задаёт формат сериализации записей в файл по умолчанию.
-	DefaultFileOptionEncoder EncoderName = EncoderConsole
+	DefaultFileOptionEncoder EncoderName = EncoderDefault
 	// DefaultFileOptionEnv задаёт среду окржуения по умолчанию.
 	DefaultFileOptionEnv Environment = EnvDevelopment
 	// DefaultFileOptionTimeEncoder задаёт кодировщик даты и времени (по сути формта отображения даты и врмени) по умолчанию.

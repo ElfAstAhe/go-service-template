@@ -11,8 +11,8 @@ const (
 	DefaultConsoleOptionEnv Environment = EnvDevelopment
 	// DefaultConsoleOptionLevel задаёт минимальный уровень логирования для консольного стока по умолчанию.
 	DefaultConsoleOptionLevel v2.Level = v2.LevelInfo
-	// DefaultConsoleOptionFormat задаёт формат сериализации записей в консоль по умолчанию.
-	DefaultConsoleOptionFormat v2.Format = v2.FormatConsole
+	// DefaultConsoleOptionEncoder задаёт формат сериализации записей в консоль по умолчанию.
+	DefaultConsoleOptionEncoder EncoderName = EncoderDefault
 	// DefaultConsoleOptionColored определяет включение ANSI-цветов уровней при консольном формате вывода.
 	DefaultConsoleOptionColored bool = true
 )
@@ -22,12 +22,12 @@ type ConsoleOption func(*ConsoleOptions)
 
 // ConsoleOptions инкапсулирует конфигурацию консольного стока логов (stdout/stderr).
 type ConsoleOptions struct {
-	// Level задаёт минимальный порог важности сообщений, выводимых в консоль.
+	// Level задаёт минимальный порог важности сообщений, записываемых в данный файл.
 	Level v2.Level
-	// Format определяет формат представления записей в консоли (FormatConsole или FormatJSON).
-	Format v2.Format
-	// Env среда окружения (dev, prod, test)
+	// Env среда окружения (dev, test, prod)
 	Env Environment
+	// Encoder определяет формат представления записей в файле (FormatConsole или FormatJSON).
+	Encoder EncoderName
 	// TimeEncoder метод кодировки времени и даты (по сути отображаемый формат)
 	TimeEncoder TimeEncoderName
 	// Colored включает цветовую подсветку уровней логирования (применяется только для FormatConsole).
@@ -37,22 +37,25 @@ type ConsoleOptions struct {
 // NewConsoleOptions создаёт экземпляр ConsoleOptions, инициализированный значениями по умолчанию.
 func NewConsoleOptions() *ConsoleOptions {
 	return &ConsoleOptions{
+		Env:     DefaultConsoleOptionEnv,
 		Level:   DefaultConsoleOptionLevel,
-		Format:  DefaultConsoleOptionFormat,
+		Encoder: DefaultConsoleOptionEncoder,
 		Colored: DefaultConsoleOptionColored,
 	}
 }
 
 // Validate проверяет корректность и семантическую непротиворечивость параметров консольного стока.
+//
+//goland:noinspection DuplicatedCode
 func (co *ConsoleOptions) Validate() error {
 	if err := co.Level.Validate(); err != nil {
 		return errs.NewCommonError("log level validation failed", err)
 	}
-	if err := co.Format.Validate(); err != nil {
-		return errs.NewCommonError("format validation failed", err)
-	}
 	if err := co.Env.Validate(); err != nil {
 		return errs.NewCommonError("env validation failed", err)
+	}
+	if err := co.Encoder.Validate(); err != nil {
+		return errs.NewCommonError("encoder validation failed", err)
 	}
 	if err := co.TimeEncoder.Validate(); err != nil {
 		return errs.NewCommonError("time encoder validation failed", err)
@@ -86,10 +89,10 @@ func WithConsoleLevel(level v2.Level) ConsoleOption {
 	}
 }
 
-// WithConsoleFormat устанавливает формат сериализации записей (json или console) для консольного стока.
-func WithConsoleFormat(format v2.Format) ConsoleOption {
+// WithConsoleEncoder устанавливает формат сериализации записей (json или console) для консольного стока.
+func WithConsoleEncoder(name EncoderName) ConsoleOption {
 	return func(co *ConsoleOptions) {
-		co.Format = format
+		co.Encoder = name
 	}
 }
 

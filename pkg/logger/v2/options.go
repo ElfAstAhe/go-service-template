@@ -26,8 +26,8 @@ type Options struct {
 	StacktraceLevel Level
 	// SinkFactories содержит список абстрактных фабрик выходных стоков, объединяемых в Tee-конвейер.
 	SinkFactories []SinkFactory
-	//
-	Factory func(*Options) (Logger, error)
+	// Builder задаёт билдер логгера
+	Builder func(*Options, ...Sink) (Logger, error)
 }
 
 // NewOptions создаёт экземпляр LoggerOptions, инициализированный значениями по умолчанию.
@@ -62,8 +62,8 @@ func (lo *Options) Validate() error {
 	if err != nil {
 		return errs.NewCommonError("sink factory validation failed", err)
 	}
-	if utils.IsNil(lo.Factory) {
-		return errs.NewCommonError("factory is required", nil)
+	if utils.IsNil(lo.Builder) {
+		return errs.NewCommonError("builder is required", nil)
 	}
 
 	return nil
@@ -90,13 +90,17 @@ func WithStackTraceLevel(level Level) Option {
 // WithSinkFactory регистрирует сток в конфигурации логгера
 func WithSinkFactory(factory SinkFactory) Option {
 	return func(lo *Options) {
-		lo.SinkFactories = append(lo.SinkFactories, factory)
+		if !utils.IsNil(factory) {
+			lo.SinkFactories = append(lo.SinkFactories, factory)
+		}
 	}
 }
 
-// WithFactory регистрирует фабрику логгера
-func WithFactory(factory func(*Options) (Logger, error)) Option {
+// WithBuilder регистрирует фабрику логгера
+func WithBuilder(builder func(*Options, ...Sink) (Logger, error)) Option {
 	return func(lo *Options) {
-		lo.Factory = factory
+		if !utils.IsNil(builder) {
+			lo.Builder = builder
+		}
 	}
 }
