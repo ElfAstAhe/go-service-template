@@ -4,9 +4,27 @@ import (
 	"fmt"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	v2 "github.com/ElfAstAhe/go-service-template/pkg/logger/v2"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 )
+
+// BuildStartUpOptions формирует набор опций [v2.Option] для раннего стартового логгера
+// (вывод в консоль на уровне Info до загрузки основной конфигурации приложения).
+func BuildStartUpOptions() []v2.Option {
+	return []v2.Option{
+		v2.WithBuilder(Builder),
+		v2.WithCaller(true),
+		v2.WithStackTraceLevel(v2.LevelError),
+		v2.WithSinkFactory(ConsoleFactoryBuilder(
+			WithConsoleLevel(v2.LevelInfo),
+			WithConsoleEncoder(EncoderDefault),
+			WithConsoleTimeEncoder(TimeEncoderNameDefault),
+			WithConsoleEnv(EnvDevelopment),
+			WithConsoleColored(true),
+		)),
+	}
+}
 
 // mapEnvToEncoderConfig возвращает базовую конфигурацию кодировщика zapcore
 // в соответствии с заданным окружением выполнения [Environment].

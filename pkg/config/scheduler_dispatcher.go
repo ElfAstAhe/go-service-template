@@ -1,132 +1,108 @@
 package config
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
-// flags
+// Шаблоны CLI-флагов для разграничения таймаутов остановки пула воркеров и планировщика диспетчера.
 const (
-	TemplateFlagSchedulerDispatcherPoolWorkerCount           string = "%s-worker-count"
-	TemplateFlagSchedulerDispatcherPoolDataCapacity          string = "%s-data-capacity"
-	TemplateFlagSchedulerDispatcherCompleteProcess           string = "%s-complete-process"
-	TemplateFlagSchedulerDispatcherSchedulerStartInterval    string = "%s-start-interval"
-	TemplateFlagSchedulerDispatcherSchedulerScheduleInterval string = "%s-schedule-interval"
-	TemplateFlagSchedulerDispatcherSchedulerStopTimeout      string = "%s-stop-timeout"
+	// TemplateFlagSchedulerDispatcherPoolStopTimeout задаёт шаблон CLI-флага таймаута остановки пула воркеров диспетчера.
+	TemplateFlagSchedulerDispatcherPoolStopTimeout string = "%s-pool-stop-timeout"
+	// TemplateFlagSchedulerDispatcherSchedulerStopTimeout задаёт шаблон CLI-флага таймаута остановки планировщика диспетчера.
+	TemplateFlagSchedulerDispatcherSchedulerStopTimeout string = "%s-scheduler-stop-timeout"
 )
 
-// keys
+// Значения по умолчанию для диспетчера задач по расписанию (SchedulerDispatcher).
 const (
-	TemplateKeySchedulerDispatcherPoolWorkerCount           string = "%s.worker_count"
-	TemplateKeySchedulerDispatcherPoolDataCapacity          string = "%s.data_capacity"
-	TemplateKeySchedulerDispatcherPoolCompleteProcess       string = "%s.complete_process"
-	TemplateKeySchedulerDispatcherSchedulerStartInterval    string = "%s.start_interval"
-	TemplateKeySchedulerDispatcherSchedulerScheduleInterval string = "%s.schedule_interval"
-	TemplateKeySchedulerDispatcherSchedulerStopTimeout      string = "%s.stop_timeout"
-)
-
-// ====================================================================
-// Scheduler Dispatcher Defaults
-// ====================================================================
-// Системные параметры по умолчанию для scheduler
-const (
-	// DefaultSchedulerDispatcherPoolWorkerCount - кол-во обработчиков
-	DefaultSchedulerDispatcherPoolWorkerCount int = 2
-	// DefaultSchedulerDispatcherPoolDataCapacity - емкость внутреннего фонового буфера
-	DefaultSchedulerDispatcherPoolDataCapacity int = 100
-	// DefaultSchedulerDispatcherPoolCompleteProcess - признак завершения обработки при закрытии
-	DefaultSchedulerDispatcherPoolCompleteProcess bool = true
-	// DefaultSchedulerDispatcherSchedulerStartInterval - первичная задержка (холодное смещение) перед самым первым тиком таймера
-	DefaultSchedulerDispatcherSchedulerStartInterval time.Duration = time.Second
-	// DefaultSchedulerDispatcherSchedulerScheduleInterval - фиксированный интервал периодического повторения задач (период)
-	DefaultSchedulerDispatcherSchedulerScheduleInterval time.Duration = 5 * time.Second
-	// DefaultSchedulerDispatcherStopTimeout - Временной лимит (таймаут) на мягкое завершение активной итерации обработчика
+	// DefaultSchedulerDispatcherWorkerCount задаёт количество воркеров-обработчиков по умолчанию.
+	DefaultSchedulerDispatcherWorkerCount int = 2
+	// DefaultSchedulerDispatcherDataCapacity задаёт ёмкость внутреннего фонового буфера задач по умолчанию.
+	DefaultSchedulerDispatcherDataCapacity int = 100
+	// DefaultSchedulerDispatcherCompleteProcess определяет, завершать ли обработку накопившихся задач при остановке.
+	DefaultSchedulerDispatcherCompleteProcess bool = true
+	// DefaultSchedulerDispatcherStartInterval задаёт первичную задержку (холодное смещение) перед первым тиком таймера.
+	DefaultSchedulerDispatcherStartInterval time.Duration = time.Second
+	// DefaultSchedulerDispatcherScheduleInterval задаёт фиксированный интервал периодического повторения задач (период).
+	DefaultSchedulerDispatcherScheduleInterval time.Duration = 5 * time.Second
+	// DefaultSchedulerDispatcherStopTimeout задаёт временной лимит (таймаут) на мягкое завершение работы воркеров и планировщика.
 	DefaultSchedulerDispatcherStopTimeout time.Duration = 5 * time.Second
 )
 
-// SchedulerDispatcherConfig инкапсулирует конфигурационные параметры емкости и политик останова пула воркеров.
+// SchedulerDispatcherConfig объединяет конфигурацию пула воркеров и планировщика расписания
+// для диспетчера фоновых периодических задач.
 type SchedulerDispatcherConfig struct {
-	// WorkerCount Количество параллельно запущенных горутин-обработчиков
-	WorkerCount int `mapstructure:"worker_count" json:"worker_count,omitempty" yaml:"worker_count,omitempty" toml:"worker_count,omitempty"`
-
-	// DataCapacity Буферная емкость внутреннего канала задач (Backpressure window)
-	DataCapacity int `mapstructure:"data_capacity" json:"data_capacity,omitempty" yaml:"data_capacity,omitempty" toml:"data_capacity,omitempty"`
-
-	// CompleteProcess Флаг: вычитывать ли буфер до конца при закрытии канала (true) или тушить экстренно (false)
-	CompleteProcess bool `mapstructure:"complete_process" json:"complete_process,omitempty" yaml:"complete_process,omitempty" toml:"complete_process,omitempty"`
-
-	// StartInterval Первичная задержка (холодное смещение) перед самым первым тиком таймера
-	StartInterval time.Duration `mapstructure:"start_interval" json:"start_interval,omitempty" yaml:"start_interval,omitempty" toml:"start_interval,omitempty"`
-
-	// ScheduleInterval Фиксированный интервал периодического повторения задач (период)
-	ScheduleInterval time.Duration `mapstructure:"schedule_interval" json:"schedule_interval,omitempty" yaml:"schedule_interval,omitempty" toml:"schedule_interval,omitempty"`
-
-	// StopTimeout Временной лимит (таймаут) на мягкое завершение активной итерации обработчика
-	StopTimeout time.Duration `mapstructure:"stop_timeout" json:"stop_timeout,omitempty" yaml:"stop_timeout,omitempty" toml:"stop_timeout,omitempty"`
+	// Pool содержит параметры пула воркеров, выполняющих задачи.
+	Pool *WorkerPoolConfig `mapstructure:"pool" json:"pool,omitempty" yaml:"pool,omitempty" toml:"pool,omitempty"`
+	// Scheduler содержит параметры таймера и интервалов запуска задач.
+	Scheduler *SchedulerConfig `mapstructure:"scheduler" json:"scheduler,omitempty" yaml:"scheduler,omitempty" toml:"scheduler,omitempty"`
 }
 
-// NewSchedulerDispatcherConfig acts as a full generic factory constructor allocating composed scheduler dispatcher attributes.
+// NewSchedulerDispatcherConfig создаёт экземпляр [SchedulerDispatcherConfig] с явно заданными конфигурациями пула и планировщика.
 func NewSchedulerDispatcherConfig(
-	workerCount int,
-	dataCapacity int,
-	completeProcess bool,
-	startInterval time.Duration,
-	scheduleInterval time.Duration,
-	stopTimeout time.Duration,
+	pool *WorkerPoolConfig,
+	scheduler *SchedulerConfig,
 ) *SchedulerDispatcherConfig {
 	return &SchedulerDispatcherConfig{
-		WorkerCount:      workerCount,
-		DataCapacity:     dataCapacity,
-		CompleteProcess:  completeProcess,
-		StartInterval:    startInterval,
-		ScheduleInterval: scheduleInterval,
-		StopTimeout:      stopTimeout,
+		Pool:      pool,
+		Scheduler: scheduler,
 	}
 }
 
-// NewDefaultSchedulerDispatcherConfig compiles a new fallback configuration layout populated with explicit framework defaults keys indices.
+// NewDefaultSchedulerDispatcherConfig создаёт экземпляр [SchedulerDispatcherConfig], заполненный значениями по умолчанию.
 func NewDefaultSchedulerDispatcherConfig() *SchedulerDispatcherConfig {
 	return NewSchedulerDispatcherConfig(
-		DefaultSchedulerDispatcherPoolWorkerCount,
-		DefaultSchedulerDispatcherPoolDataCapacity,
-		DefaultSchedulerDispatcherPoolCompleteProcess,
-		DefaultSchedulerDispatcherSchedulerStartInterval,
-		DefaultSchedulerDispatcherSchedulerScheduleInterval,
-		DefaultSchedulerDispatcherStopTimeout,
+		NewWorkerPoolConfig(
+			DefaultSchedulerDispatcherWorkerCount,
+			DefaultSchedulerDispatcherDataCapacity,
+			DefaultSchedulerDispatcherCompleteProcess,
+			DefaultSchedulerDispatcherStopTimeout,
+		),
+		NewSchedulerConfig(
+			DefaultSchedulerDispatcherStartInterval,
+			DefaultSchedulerDispatcherScheduleInterval,
+			DefaultSchedulerDispatcherStopTimeout,
+		),
 	)
 }
 
-// Validate executes mathematical threshold bounds validations prior to launching async ticker routing infrastructure.
+// Validate проверяет наличие и корректность конфигураций пула воркеров и планировщика диспетчера.
 func (sdc *SchedulerDispatcherConfig) Validate() error {
-	if sdc.WorkerCount <= 0 {
-		return errs.NewConfigValidateError("scheduler dispatcher", "worker count", "must be greater than 0", nil)
+	if utils.IsNil(sdc.Pool) {
+		return errs.NewConfigValidateError("scheduler dispatcher", "pool", "is required", nil)
 	}
-	if sdc.DataCapacity <= 0 {
-		return errs.NewConfigValidateError("scheduler dispatcher", "data capacity", "must be greater than 0", nil)
+	if utils.IsNil(sdc.Scheduler) {
+		return errs.NewConfigValidateError("scheduler dispatcher", "scheduler", "is required", nil)
 	}
-	if sdc.StartInterval <= 0 {
-		return errs.NewConfigValidateError("scheduler dispatcher", "start interval", "start interval is required", nil)
+	if err := sdc.Pool.Validate(); err != nil {
+		return errs.NewConfigValidateError("scheduler dispatcher", "pool", "validation failed", err)
 	}
-	if sdc.ScheduleInterval <= 0 {
-		return errs.NewConfigValidateError("scheduler dispatcher", "schedule interval", "schedule interval is required", nil)
-	}
-	if sdc.StopTimeout <= 0 {
-		return errs.NewConfigValidateError("scheduler dispatcher", "stop timeout", "stop timeout is required", nil)
+	if err := sdc.Scheduler.Validate(); err != nil {
+		return errs.NewConfigValidateError("scheduler dispatcher", "scheduler", "validation failed", err)
 	}
 
 	return nil
 }
 
-// BuildDefaultSchedulerDispatcherSettings scheduler dispatcher settings builder
-func BuildDefaultSchedulerDispatcherSettings(keyPrefix, flagPrefix string) Settings {
-	return Settings{
-		NewSetting(fmt.Sprintf(TemplateKeySchedulerDispatcherPoolWorkerCount, keyPrefix), fmt.Sprintf(TemplateFlagSchedulerDispatcherPoolWorkerCount, flagPrefix), DefaultSchedulerDispatcherPoolWorkerCount, fmt.Sprintf("%s worker count", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeySchedulerDispatcherPoolDataCapacity, keyPrefix), fmt.Sprintf(TemplateFlagSchedulerDispatcherPoolDataCapacity, flagPrefix), DefaultSchedulerDispatcherPoolDataCapacity, fmt.Sprintf("%s data capacity", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeySchedulerDispatcherPoolCompleteProcess, keyPrefix), fmt.Sprintf(TemplateFlagSchedulerDispatcherCompleteProcess, flagPrefix), DefaultSchedulerDispatcherPoolCompleteProcess, fmt.Sprintf("%s complete process", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeySchedulerDispatcherSchedulerStartInterval, keyPrefix), fmt.Sprintf(TemplateFlagSchedulerDispatcherSchedulerStartInterval, flagPrefix), DefaultSchedulerDispatcherSchedulerStartInterval, fmt.Sprintf("%s start interval", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeySchedulerDispatcherSchedulerScheduleInterval, keyPrefix), fmt.Sprintf(TemplateFlagSchedulerDispatcherSchedulerScheduleInterval, flagPrefix), DefaultSchedulerDispatcherSchedulerScheduleInterval, fmt.Sprintf("%s schedule interval", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeySchedulerDispatcherSchedulerStopTimeout, keyPrefix), fmt.Sprintf(TemplateFlagSchedulerDispatcherSchedulerStopTimeout, flagPrefix), DefaultSchedulerDispatcherStopTimeout, fmt.Sprintf("%s stop timeout", flagPrefix)),
-	}
+// DefaultSchedulerDispatcherSettingsBuilder регистрирует базовый набор ключей и CLI-флагов
+// для конфигурации диспетчера задач (пула воркеров и планировщика) с заданными префиксами.
+func DefaultSchedulerDispatcherSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithSubBuilder(NewSettingsBuilder(keyPrefix+".pool", flagPrefix).
+			WithTemplated(TemplateKeyPoolWorkerCount, TemplateFlagPoolWorkerCount, DefaultSchedulerDispatcherWorkerCount, "%s worker count").
+			WithTemplated(TemplateKeyPoolDataCapacity, TemplateFlagPoolDataCapacity, DefaultSchedulerDispatcherDataCapacity, "%s data capacity").
+			WithTemplated(TemplateKeyPoolCompleteProcess, TemplateFlagPoolCompleteProcess, DefaultSchedulerDispatcherCompleteProcess, "%s complete processing").
+			WithTemplated(TemplateKeyPoolStopTimeout, TemplateFlagSchedulerDispatcherPoolStopTimeout, DefaultSchedulerDispatcherStopTimeout, "%s stop timeout")).
+		WithSubBuilder(NewSettingsBuilder(keyPrefix+".scheduler", flagPrefix).
+			WithTemplated(TemplateKeySchedulerStartInterval, TemplateFlagSchedulerStartInterval, DefaultSchedulerDispatcherStartInterval, "%s start interval").
+			WithTemplated(TemplateKeySchedulerScheduleInterval, TemplateFlagSchedulerScheduleInterval, DefaultSchedulerDispatcherScheduleInterval, "%s schedule interval").
+			WithTemplated(TemplateKeySchedulerStopTimeout, TemplateFlagSchedulerDispatcherSchedulerStopTimeout, DefaultSchedulerDispatcherStopTimeout, "%s stop timeout"))
+}
+
+// FullSchedulerDispatcherSettingsBuilder регистрирует полный набор ключей и CLI-флагов
+// для конфигурации диспетчера задач с заданными префиксами.
+func FullSchedulerDispatcherSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultSchedulerDispatcherSettingsBuilder(keyPrefix, flagPrefix)
 }

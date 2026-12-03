@@ -1,6 +1,7 @@
 package config
 
 import (
+	"strings"
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
@@ -8,28 +9,22 @@ import (
 
 // CLI-флаги подсистемы сквозного распределенного сбора трассировок (Telemetry / OpenTelemetry).
 const (
-	FlagTelemetryEnabled          string = "telemetry-enabled"           // CLI-флаг глобальной активации экспорта спанов телеметрии
-	FlagTelemetryServiceName      string = "telemetry-service-name"      // CLI-флаг имени сервиса для группировки в Jaeger/OpenSearch
-	FlagTelemetryExporterEndpoint string = "telemetry-exporter-endpoint" // CLI-флаг адреса OTLP коллектора телеметрии (gRPC/HTTP)
-	FlagTelemetrySampleRate       string = "telemetry-sample-rate"       // CLI-флаг коэффициента семплирования трассировок (0.0 до 1.0)
-	FlagTelemetryTimeout          string = "telemetry-timeout"           // CLI-флаг сетевого таймаута экспортера телеметрии
+	TemplateFlagTelemetryEnabled          string = "%s-telemetry"         // CLI-флаг глобальной активации экспорта спанов телеметрии
+	TemplateFlagTelemetryServiceName      string = "%s-service-name"      // CLI-флаг имени сервиса для группировки в Jaeger/OpenSearch
+	TemplateFlagTelemetryExporterEndpoint string = "%s-exporter-endpoint" // CLI-флаг адреса OTLP коллектора телеметрии (gRPC/HTTP)
+	TemplateFlagTelemetrySampleRate       string = "%s-sample-rate"       // CLI-флаг коэффициента семплирования трассировок (0.0 до 1.0)
+	TemplateFlagTelemetryTimeout          string = "%s-timeout"           // CLI-флаг сетевого таймаута экспортера телеметрии
 )
 
-// ====================================================================
-// telemetry
-// ====================================================================
 // Строковые ключи Viper-маппинга для подсистемы сбора OpenTelemetry распределенных трассировок.
 const (
-	KeyTelemetryEnabled          string = "telemetry.enabled"
-	KeyTelemetryServiceName      string = "telemetry.service_name"
-	KeyTelemetryExporterEndpoint string = "telemetry.exporter_endpoint"
-	KeyTelemetrySampleRate       string = "telemetry.sample_rate"
-	KeyTelemetryTimeout          string = "telemetry.timeout"
+	TemplateKeyTelemetryEnabled          string = "%s.enabled"
+	TemplateKeyTelemetryServiceName      string = "%s.service_name"
+	TemplateKeyTelemetryExporterEndpoint string = "%s.exporter_endpoint"
+	TemplateKeyTelemetrySampleRate       string = "%s.sample_rate"
+	TemplateKeyTelemetryTimeout          string = "%s.timeout"
 )
 
-// ====================================================================
-// Telemetry defaults
-// ====================================================================
 // Настройки по умолчанию для подсистемы сквозной распределенной трассировки OpenTelemetry.
 const (
 	DefaultTelemetryEnabled          bool          = false            // По умолчанию сбор спанов отключен во избежание оверхеда в dev-среде
@@ -54,7 +49,13 @@ type TelemetryConfig struct {
 }
 
 // NewTelemetryConfig — фабричный конструктор конфигурации подсистемы телеметрии.
-func NewTelemetryConfig(enabled bool, exporterEndpoint string, serviceName string, sampleRate float64, timeout time.Duration) *TelemetryConfig {
+func NewTelemetryConfig(
+	enabled bool,
+	exporterEndpoint string,
+	serviceName string,
+	sampleRate float64,
+	timeout time.Duration,
+) *TelemetryConfig {
 	return &TelemetryConfig{
 		Enabled:          enabled,
 		ExporterEndpoint: exporterEndpoint,
@@ -82,12 +83,12 @@ func (tc *TelemetryConfig) Validate() error {
 	if !tc.Enabled {
 		return nil
 	}
-	if tc.ExporterEndpoint == "" {
+	if strings.TrimSpace(tc.ExporterEndpoint) == "" {
 		return errs.NewConfigValidateError("telemetry", "exporter_endpoint", "must not be empty", nil)
 	}
-	//if tc.ServiceName == "" {
-	//	return errs.NewConfigValidateError("telemetry", "service_name", "must not be empty", nil)
-	//}
+	if strings.TrimSpace(tc.ServiceName) == "" {
+		return errs.NewConfigValidateError("telemetry", "service_name", "must not be empty", nil)
+	}
 	if tc.SampleRate < 0.0 || tc.SampleRate > 1.0 {
 		return errs.NewConfigValidateError("telemetry", "sample_rate", "must be between 0.0 and 1.0", nil)
 	}
@@ -98,19 +99,19 @@ func (tc *TelemetryConfig) Validate() error {
 	return nil
 }
 
-// BuildDefaultTelemetrySettings telemetry settings builder
-//
-// # ВНИМАНИЕ!!!
-//
-// Сюда не входят:
-//
-// KeyTelemetryServiceName FlagTelemetryServiceName
-func BuildDefaultTelemetrySettings() Settings {
-	return Settings{
-		NewSetting(KeyTelemetryEnabled, FlagTelemetryEnabled, DefaultTelemetryEnabled, "telemetry operational"),
-		NewSetting(KeyTelemetryExporterEndpoint, FlagTelemetryExporterEndpoint, DefaultTelemetryExporterEndpoint, "telemetry exporter endpoint"),
-		NewSetting(KeyTelemetrySampleRate, FlagTelemetrySampleRate, DefaultTelemetrySampleRate, "telemetry sample rate"),
-		NewSetting(KeyTelemetryTimeout, FlagTelemetryTimeout, DefaultTelemetryTimeout, "telemetry timeout"),
-		//NewSetting(KeyTelemetryServiceName, FlagTelemetryServiceName, "", "telemetry service name"),
-	}
+// DefaultTelemetrySettingsBuilder регистрирует базовый набор ключей и CLI-флагов
+// для конфигурации подсистемы телеметрии с заданными префиксами.
+func DefaultTelemetrySettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyTelemetryEnabled, TemplateFlagTelemetryEnabled, DefaultTelemetryEnabled, "%s enable telemetry").
+		WithTemplated(TemplateKeyTelemetryExporterEndpoint, TemplateFlagTelemetryExporterEndpoint, DefaultTelemetryExporterEndpoint, "%s exporter endpoint").
+		WithTemplated(TemplateKeyTelemetrySampleRate, TemplateFlagTelemetrySampleRate, DefaultTelemetrySampleRate, "%s sample rate").
+		WithTemplated(TemplateKeyTelemetryTimeout, TemplateFlagTelemetryTimeout, DefaultTelemetryTimeout, "%s timeout")
+}
+
+// FullTelemetrySettingsBuilder регистрирует полный набор ключей и CLI-флагов
+// для конфигурации подсистемы телеметрии с заданными префиксами.
+func FullTelemetrySettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultTelemetrySettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyTelemetryServiceName, TemplateFlagTelemetryServiceName, "", "%s app service name")
 }

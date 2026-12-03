@@ -13,6 +13,8 @@ const (
 	DefaultConsoleOptionLevel v2.Level = v2.LevelInfo
 	// DefaultConsoleOptionEncoder задаёт формат сериализации записей в консоль по умолчанию.
 	DefaultConsoleOptionEncoder EncoderName = EncoderDefault
+	// DefaultConsoleOptionTimeEncoder задаёт формат кодирования даты и времени
+	DefaultConsoleOptionTimeEncoder TimeEncoderName = TimeEncoderNameISO8601
 	// DefaultConsoleOptionColored определяет включение ANSI-цветов уровней при консольном формате вывода.
 	DefaultConsoleOptionColored bool = true
 )
@@ -37,10 +39,11 @@ type ConsoleOptions struct {
 // NewConsoleOptions создаёт экземпляр ConsoleOptions, инициализированный значениями по умолчанию.
 func NewConsoleOptions() *ConsoleOptions {
 	return &ConsoleOptions{
-		Env:     DefaultConsoleOptionEnv,
-		Level:   DefaultConsoleOptionLevel,
-		Encoder: DefaultConsoleOptionEncoder,
-		Colored: DefaultConsoleOptionColored,
+		Env:         DefaultConsoleOptionEnv,
+		Level:       DefaultConsoleOptionLevel,
+		Encoder:     DefaultConsoleOptionEncoder,
+		TimeEncoder: DefaultConsoleOptionTimeEncoder,
+		Colored:     DefaultConsoleOptionColored,
 	}
 }
 

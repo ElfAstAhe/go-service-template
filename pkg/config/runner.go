@@ -1,47 +1,45 @@
 package config
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
-// flags templates
+// Шаблоны CLI-флагов для настройки таймаутов жизненного цикла раннеров.
 const (
-	// TemplateFlagRunnerStopTimeout таймаут на остановку консьюмеров или серверов
+	// TemplateFlagRunnerStopTimeout задаёт шаблон CLI-флага таймаута мягкой остановки консьюмеров или серверов.
 	TemplateFlagRunnerStopTimeout string = "%s-stop-timeout"
-
-	// TemplateFlagRunnerCloseTimeout таймаут на уничтожение внутренних сетевых ресурсов
+	// TemplateFlagRunnerCloseTimeout задаёт шаблон CLI-флага таймаута освобождения внутренних сетевых ресурсов.
 	TemplateFlagRunnerCloseTimeout string = "%s-close-timeout"
 )
 
-// keys template
+// Шаблоны ключей конфигурации для настройки таймаутов жизненного цикла раннеров.
 const (
-	// TemplateKeyRunnerStopTimeout таймаут на остановку консьюмеров или серверов
+	// TemplateKeyRunnerStopTimeout задаёт шаблон ключа конфигурации таймаута мягкой остановки консьюмеров или серверов.
 	TemplateKeyRunnerStopTimeout string = "%s.stop_timeout"
-
-	// TemplateKeyRunnerCloseTimeout таймаут на уничтожение внутренних сетевых ресурсов
+	// TemplateKeyRunnerCloseTimeout задаёт шаблон ключа конфигурации таймаута освобождения внутренних сетевых ресурсов.
 	TemplateKeyRunnerCloseTimeout string = "%s.close_timeout"
 )
 
-// Временные лимиты по умолчанию для управления жизненным циклом асинхронных раннеров (Runners).
+// Значения по умолчанию для таймаутов жизненного цикла асинхронных раннеров (Runners).
 const (
-	DefaultRunnerStopTimeout  time.Duration = 15 * time.Second // Дефолтный таймаут на остановку консьюмеров или серверов
-	DefaultRunnerCloseTimeout time.Duration = 5 * time.Second  // Дефолтный таймаут на уничтожение внутренних сетевых ресурсов
+	// DefaultRunnerStopTimeout задаёт таймаут по умолчанию на остановку консьюмеров или серверов.
+	DefaultRunnerStopTimeout time.Duration = 15 * time.Second
+	// DefaultRunnerCloseTimeout задаёт таймаут по умолчанию на освобождение внутренних сетевых ресурсов.
+	DefaultRunnerCloseTimeout time.Duration = 5 * time.Second
 )
 
 // RunnerConfig инкапсулирует конфигурационные параметры временных лимитов (таймаутов)
 // для управления фазами остановки и очистки ресурсов исполняемых компонентов (Runners).
 type RunnerConfig struct {
-	// StopTimeout Временной лимит на мягкую остановку приема трафика/сообщений
+	// StopTimeout задаёт временной лимит на мягкую остановку приёма трафика или сообщений.
 	StopTimeout time.Duration `mapstructure:"stop_timeout" json:"stop_timeout,omitempty" yaml:"stop_timeout,omitempty" toml:"stop_timeout,omitempty"`
-
-	// CloseTimeout Временной лимит на деаллокацию и закрытие внутренних пулов/сокетов
+	// CloseTimeout задаёт временной лимит на деаллокацию и закрытие внутренних пулов и сокетов.
 	CloseTimeout time.Duration `mapstructure:"close_timeout" json:"close_timeout,omitempty" yaml:"close_timeout,omitempty" toml:"close_timeout,omitempty"`
 }
 
-// NewRunnerConfig — фабричный конструктор конфигурации раннеров.
+// NewRunnerConfig создаёт экземпляр [RunnerConfig] с явно заданными параметрами.
 func NewRunnerConfig(
 	stopTimeout time.Duration,
 	closeTimeout time.Duration,
@@ -52,31 +50,37 @@ func NewRunnerConfig(
 	}
 }
 
-// NewDefaultRunnerConfig собирает конфигурацию по умолчанию, наполняя её системными константными дефолтами.
+// NewDefaultRunnerConfig создаёт экземпляр [RunnerConfig], заполненный значениями по умолчанию.
 func NewDefaultRunnerConfig() *RunnerConfig {
-	return &RunnerConfig{
-		StopTimeout:  DefaultRunnerStopTimeout,
-		CloseTimeout: DefaultRunnerCloseTimeout,
-	}
+	return NewRunnerConfig(
+		DefaultRunnerStopTimeout,
+		DefaultRunnerCloseTimeout,
+	)
 }
 
-// Validate осуществляет семантическую проверку параметров раннера на этапе запуска микросервиса (Bootstrap Phase).
+// Validate осуществляет семантическую проверку параметров раннера на этапе запуска сервиса.
 // Предотвращает запуск исполняемых компонентов с некорректными или отрицательными таймаутами жизненного цикла.
 func (brc *RunnerConfig) Validate() error {
 	if brc.StopTimeout < 0 {
-		return errs.NewConfigValidateError("runner", "StopTimeout", "must be equal or greater zero", nil)
+		return errs.NewConfigValidateError("runner", "stop_timeout", "must be equal or greater zero", nil)
 	}
 	if brc.CloseTimeout < 0 {
-		return errs.NewConfigValidateError("runner", "CloseTimeout", "must be equal or greater zero", nil)
+		return errs.NewConfigValidateError("runner", "close_timeout", "must be equal or greater zero", nil)
 	}
 
 	return nil
 }
 
-// BuildDefaultRunnerSettings runner settings builder
-func BuildDefaultRunnerSettings(keyPrefix, flagPrefix string) Settings {
-	return Settings{
-		NewSetting(fmt.Sprintf(TemplateKeyRunnerStopTimeout, keyPrefix), fmt.Sprintf(TemplateFlagRunnerStopTimeout, flagPrefix), DefaultRunnerStopTimeout, fmt.Sprintf("%s stop timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyRunnerCloseTimeout, keyPrefix), fmt.Sprintf(TemplateFlagRunnerCloseTimeout, flagPrefix), DefaultRunnerCloseTimeout, fmt.Sprintf("%s close timeout", flagPrefix)),
-	}
+// DefaultRunnerSettingsBuilder регистрирует базовый набор ключей и CLI-флагов
+// для конфигурации таймаутов раннеров с заданными префиксами.
+func DefaultRunnerSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyRunnerStopTimeout, TemplateFlagRunnerStopTimeout, DefaultRunnerStopTimeout, "%s runner stop timeout").
+		WithTemplated(TemplateKeyRunnerCloseTimeout, TemplateFlagRunnerCloseTimeout, DefaultRunnerCloseTimeout, "%s runner close timeout")
+}
+
+// FullRunnerSettingsBuilder регистрирует полный набор ключей и CLI-флагов
+// для конфигурации таймаутов раннеров с заданными префиксами.
+func FullRunnerSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultRunnerSettingsBuilder(keyPrefix, flagPrefix)
 }
