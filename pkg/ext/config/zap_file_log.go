@@ -9,16 +9,16 @@ import (
 
 // Шаблоны CLI-флагов для настройки файлового стока zap.
 const (
-	TemplateFlagZapFileLogEnabled          string = "%s-log"
-	TemplateFlagZapFileLogLevel            string = "%s-level"
-	TemplateFlagZapFileLogEncoder          string = "%s-encoder"
-	TemplateFlagZapFileLogTimeEncoder      string = "%s-time-encoder"
+	TemplateFlagZapFileLogEnabled          string = "%s-file-log"
+	TemplateFlagZapFileLogLevel            string = "%s-file-level"
+	TemplateFlagZapFileLogEncoder          string = "%s-file-encoder"
+	TemplateFlagZapFileLogTimeEncoder      string = "%s-file-time-encoder"
 	TemplateFlagZapFileLogFilePath         string = "%s-file-path"
-	TemplateFlagZapFileLogMaxSizeMb        string = "%s-max-size-mb"
-	TemplateFlagZapFileLogMaxAgeDays       string = "%s-max-age-days"
-	TemplateFlagZapFileLogMaxBackups       string = "%s-max-backups"
-	TemplateFlagZapFileLogBackupsLocalTime string = "%s-backups-local-time"
-	TemplateFlagZapFileLogCompress         string = "%s-compress"
+	TemplateFlagZapFileLogMaxSizeMb        string = "%s-file-max-size-mb"
+	TemplateFlagZapFileLogMaxAgeDays       string = "%s-file-max-age-days"
+	TemplateFlagZapFileLogMaxBackups       string = "%s-file-max-backups"
+	TemplateFlagZapFileLogBackupsLocalTime string = "%s-file-backups-local-time"
+	TemplateFlagZapFileLogCompress         string = "%s-file-compress"
 )
 
 // Шаблоны ключей конфигурации для настройки файлового стока zap.
@@ -41,7 +41,6 @@ const (
 	DefaultZapFileLogLevel            string = "info"
 	DefaultZapFileLogEncoder          string = "default"
 	DefaultZapFileLogTimeEncoder      string = "DEFAULT"
-	DefaultZapFileLogFilePath         string = "./log/service.log"
 	DefaultZapFileLogMaxSizeMb        int    = 10
 	DefaultZapFileLogMaxAgeDays       int    = 7
 	DefaultZapFileLogMaxBackups       int    = 10
@@ -107,7 +106,7 @@ func NewDefaultZapFileLogConfig() *ZapFileLogConfig {
 		DefaultZapFileLogLevel,
 		DefaultZapFileLogEncoder,
 		DefaultZapFileLogTimeEncoder,
-		DefaultZapFileLogFilePath,
+		"",
 		DefaultZapFileLogMaxSizeMb,
 		DefaultZapFileLogMaxAgeDays,
 		DefaultZapFileLogMaxBackups,
@@ -154,7 +153,6 @@ func DefaultZapFileLogSettingsBuilder(keyPrefix, flagPrefix string) *config.Sett
 		WithTemplated(TemplateKeyZapFileLogLevel, TemplateFlagZapFileLogLevel, DefaultZapFileLogLevel, "%s log level").
 		WithTemplated(TemplateKeyZapFileLogEncoder, TemplateFlagZapFileLogEncoder, DefaultZapFileLogEncoder, "%s log encoder").
 		WithTemplated(TemplateKeyZapFileLogTimeEncoder, TemplateFlagZapFileLogTimeEncoder, DefaultZapFileLogTimeEncoder, "%s log time encoder").
-		WithTemplated(TemplateKeyZapFileLogFilePath, TemplateFlagZapFileLogFilePath, DefaultZapFileLogFilePath, "%s log file path").
 		WithTemplated(TemplateKeyZapFileLogMaxSizeMb, TemplateFlagZapFileLogMaxSizeMb, DefaultZapFileLogMaxSizeMb, "%s log max size MB").
 		WithTemplated(TemplateKeyZapFileLogMaxAgeDays, TemplateFlagZapFileLogMaxAgeDays, DefaultZapFileLogMaxAgeDays, "%s log max age days").
 		WithTemplated(TemplateKeyZapFileLogMaxBackups, TemplateFlagZapFileLogMaxBackups, DefaultZapFileLogMaxBackups, "%s log max backups").
@@ -165,5 +163,6 @@ func DefaultZapFileLogSettingsBuilder(keyPrefix, flagPrefix string) *config.Sett
 // FullZapFileLogSettingsBuilder регистрирует полный набор ключей и CLI-флагов
 // для конфигурации файлового стока zap с заданными префиксами.
 func FullZapFileLogSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
-	return DefaultZapFileLogSettingsBuilder(keyPrefix, flagPrefix)
+	return DefaultZapFileLogSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyZapFileLogFilePath, TemplateFlagZapFileLogFilePath, "", "%s log file path")
 }

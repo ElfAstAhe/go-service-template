@@ -9,11 +9,11 @@ import (
 
 // Шаблоны CLI-флагов для настройки консольного стока zap.
 const (
-	TemplateFlagZapConsoleLogEnabled     string = "%s-log"
-	TemplateFlagZapConsoleLogLevel       string = "%s-log-level"
-	TemplateFlagZapConsoleLogEncoder     string = "%s-log-encoder"
-	TemplateFlagZapConsoleLogTimeEncoder string = "%s-log-time-encoder"
-	TemplateFlagZapConsoleLogColored     string = "%s-log-colored"
+	TemplateFlagZapConsoleLogEnabled     string = "%s-con-log"
+	TemplateFlagZapConsoleLogLevel       string = "%s-con-log-level"
+	TemplateFlagZapConsoleLogEncoder     string = "%s-con-log-encoder"
+	TemplateFlagZapConsoleLogTimeEncoder string = "%s-con-log-time-encoder"
+	TemplateFlagZapConsoleLogColored     string = "%s-con-log-colored"
 )
 
 // Шаблоны ключей конфигурации для настройки консольного стока zap.

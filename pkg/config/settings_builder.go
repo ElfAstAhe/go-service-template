@@ -14,6 +14,11 @@ type SettingsBuilder struct {
 
 var _ utils.Builder[Settings] = (*SettingsBuilder)(nil)
 
+// NewRootSettingsBuilder make new instance of settings builder without key and flag prefixes
+func NewRootSettingsBuilder() *SettingsBuilder {
+	return NewSettingsBuilder("", "")
+}
+
 // NewSettingsBuilder создаёт новый экземпляр SettingsBuilder с заданными базовыми
 // префиксами для ключей конфигурации (разделитель ".") и CLI-флагов (разделитель "-").
 func NewSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {

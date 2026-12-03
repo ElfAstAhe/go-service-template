@@ -7,27 +7,27 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
-// App config flags
+// Шаблоны CLI-флагов для расширенных параметров приложения.
 //
 //nolint:gosec // G101 : app params
 const (
-	FlagAppNodeName           string = "node-name"
-	FlagAppMaxListLimit       string = "app-max-list-limit"
-	FlagAppCipherKey          string = "app-cipher-key"
-	FlagAppAcceptTokenIssuers string = "app-accept-token-issuers"
+	TemplateFlagAppNodeName           string = "%s-node-name"
+	TemplateFlagAppMaxListLimit       string = "%s-max-list-limit"
+	TemplateFlagAppCipherKey          string = "%s-cipher-key"
+	TemplateFlagAppAcceptTokenIssuers string = "%s-accept-token-issuers"
 )
 
-// app
+// Шаблоны ключей конфигурации для расширенных параметров приложения.
 //
 //nolint:gosec // G101 : app params
 const (
-	KeyAppNodeName           string = "app.node_name"
-	KeyAppMaxListLimit       string = "app.max_list_limit"
-	KeyAppCipherKey          string = "app.cipher_key"
-	KeyAppAcceptTokenIssuers string = "app.accept_token_issuers"
+	TemplateKeyAppNodeName           string = "%s.node_name"
+	TemplateKeyAppMaxListLimit       string = "%s.max_list_limit"
+	TemplateKeyAppCipherKey          string = "%s.cipher_key"
+	TemplateKeyAppAcceptTokenIssuers string = "%s.accept_token_issuers"
 )
 
-// app
+// Значения по умолчанию для расширенных параметров приложения.
 //
 //nolint:gosec // G101 : dev/test default conf vals
 const (
@@ -35,27 +35,22 @@ const (
 	DefaultAppCipherKey    string = "123456"
 )
 
-// DefaultAcceptTokenIssuers default token issuers
-var DefaultAcceptTokenIssuers []string
-
-// AppConfig расширяет базовую конфигурацию фреймворка, инкапсулируя метаданные,
-// лимиты выборок, параметры криптографии и правила валидации токенов безопасности микросервиса.
+// AppConfig расширяет базовую конфигурацию фреймворка, инкапсулируя метаданные узла,
+// лимиты выборок, параметры криптографии и список доверенных издателей токенов безопасности.
 type AppConfig struct {
 	*pkgconf.AppConfig `mapstructure:",squash"`
 
-	// NodeName наименование узла сервиса, при горизонтальном масштабировании может выглядеть как some-service-123, some-service-124, ..
+	// NodeName задаёт уникальное наименование узла сервиса в кластере (например, "some-service-123").
 	NodeName string `mapstructure:"node_name" json:"node_name,omitempty" yaml:"node_name,omitempty" toml:"node_name,omitempty"`
-
-	// MaxListLimit Дефолтное максимальное кол-во данных списков
+	// MaxListLimit задаёт максимальный размер выборки по умолчанию для списочных запросов.
 	MaxListLimit int `mapstructure:"max_list_limit" json:"max_list_limit,omitempty" yaml:"max_list_limit,omitempty" toml:"max_list_limit,omitempty"`
-
-	// AcceptTokenIssuers
+	// AcceptTokenIssuers содержит перечень доверенных издателей (iss) токенов безопасности.
 	AcceptTokenIssuers []string `mapstructure:"accept_token_issuers" json:"accept_token_issuers,omitempty" yaml:"accept_token_issuers,omitempty" toml:"accept_token_issuers,omitempty"`
-
+	// CipherKey задаёт секретный ключ симметричного шифрования чувствительных данных приложения.
 	CipherKey string `mapstructure:"cipher_key" json:"cipher_key,omitempty" yaml:"cipher_key,omitempty" toml:"cipher_key,omitempty"`
 }
 
-// NewAppConfig — параметризованный конструктор для явного формирования конфигурационной структуры.
+// NewAppConfig создаёт экземпляр [AppConfig] с явно заданными параметрами.
 func NewAppConfig(
 	base *pkgconf.AppConfig,
 	nodeName string,
@@ -72,7 +67,7 @@ func NewAppConfig(
 	}
 }
 
-// NewDefaultAppConfig создает дефолтный профиль конфигурации, использующий константы базового шаблона.
+// NewDefaultAppConfig создаёт экземпляр [AppConfig], заполненный значениями по умолчанию.
 func NewDefaultAppConfig(
 	env string,
 	nodeName string,
@@ -81,48 +76,40 @@ func NewDefaultAppConfig(
 		pkgconf.NewDefaultAppConfig(env),
 		nodeName,
 		DefaultAppMaxListLimit,
-		DefaultAcceptTokenIssuers,
+		[]string{},
 		DefaultAppCipherKey,
 	)
 }
 
-// Validate проверяет целостность и бизнес-валидность загруженных параметров конфигурации на фазе холодного старта.
+// Validate проверяет корректность базовых и расширенных параметров конфигурации приложения.
 func (ac *AppConfig) Validate() error {
 	if err := ac.AppConfig.Validate(); err != nil {
-		return errs.NewConfigValidateError("app", "app config", "validation failed", err)
+		return errs.NewConfigValidateError("app", "base", "validation failed", err)
 	}
 	if strings.TrimSpace(ac.NodeName) == "" {
 		return errs.NewConfigValidateError("app", "node_name", "is required", nil)
 	}
 	if ac.MaxListLimit <= 0 {
-		return errs.NewConfigValidateError("app", "max_list_limit", "must be greater zero", nil)
+		return errs.NewConfigValidateError("app", "max_list_limit", "must be greater than 0", nil)
 	}
-
-	if ac.CipherKey == "" {
+	if strings.TrimSpace(ac.CipherKey) == "" {
 		return errs.NewConfigValidateError("app", "cipher_key", "must not be empty", nil)
 	}
-
-	// ToDo: restore in future
-	//if len(ac.AcceptTokenIssuers) == 0 {
-	//	return errs.NewConfigValidateError("app", "accept-token-issuers", "must not be empty", nil)
-	//}
+	if len(ac.AcceptTokenIssuers) == 0 {
+		return errs.NewConfigValidateError("app", "accept_token_issuers", "must not be empty", nil)
+	}
 
 	return nil
 }
 
-// BuildDefaultAppSettings app settings builder
-//
-// # ВНИМАНИЕ!!!
-//
-// Сюда не входит:
-//
-// KeyAppNodeName FlagAppNodeName
-// KeyAppAcceptTokenIssuers FlagAppAcceptTokenIssuers
-func BuildDefaultAppSettings() pkgconf.Settings {
-	return append(pkgconf.BuildDefaultAppSettings(),
-		//pkgconf.NewSetting(KeyAppNodeName, FlagAppNodeName, "", "application node name"),
-		pkgconf.NewSetting(KeyAppMaxListLimit, FlagAppMaxListLimit, DefaultAppMaxListLimit, "max list limit"),
-		pkgconf.NewSetting(KeyAppCipherKey, FlagAppCipherKey, DefaultAppCipherKey, "cipher key"),
-		//pkgconf.NewSetting(KeyAppAcceptTokenIssuers, FlagAppAcceptTokenIssuers, DefaultAcceptTokenIssuers, `accept token issuers separated by comma, like: "issuer1,issuer2,issuer3"`),
-	)
+func DefaultAppSettingsBuilder(keyPrefix, flagPrefix string) *pkgconf.SettingsBuilder {
+	return pkgconf.DefaultAppSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyAppMaxListLimit, TemplateFlagAppMaxListLimit, DefaultAppMaxListLimit, "%s max list limit").
+		WithTemplated(TemplateKeyAppCipherKey, TemplateFlagAppCipherKey, DefaultAppCipherKey, "%s cipher key")
+}
+
+func FullAppSettingsBuilder(keyPrefix, flagPrefix string) *pkgconf.SettingsBuilder {
+	return DefaultAppSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyAppNodeName, TemplateFlagAppNodeName, "", "%s node name").
+		WithTemplated(TemplateKeyAppAcceptTokenIssuers, TemplateFlagAppAcceptTokenIssuers, []string{}, `%s accept token issuers separated by comma, like: "issuer1,issuer2,issuer3"`)
 }

@@ -1,54 +1,72 @@
 package config
 
 import (
-	"fmt"
 	"time"
 
 	pkgconf "github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
-// flags templates
+// Шаблоны CLI-флагов для настройки фонового обработчика очистки устаревших записей (TailCutter).
 const (
-	TemplateFlagTailCutterTailLimit    string = "%s-tail-limit"
+	// TemplateFlagTailCutterTailLimit задаёт шаблон CLI-флага максимального количества записей, обрабатываемых за одну итерацию.
+	TemplateFlagTailCutterTailLimit string = "%s-tail-limit"
+	// TemplateFlagTailCutterTailInterval задаёт шаблон CLI-флага возраста записей (TTL), старше которого они подлежат очистке.
 	TemplateFlagTailCutterTailInterval string = "%s-tail-interval"
-	TemplateFlagTailCutterTailCut      string = "%s-tail-cut"
+	// TemplateFlagTailCutterTailCut задаёт шаблон CLI-флага включения или отключения очистки устаревших записей.
+	TemplateFlagTailCutterTailCut string = "%s-tail-cut"
 )
 
-// keys templates
+// Шаблоны ключей конфигурации для настройки фонового обработчика очистки устаревших записей (TailCutter).
 const (
-	TemplateKeyTailCutterTailLimit    string = "%s.tail_limit"
+	// TemplateKeyTailCutterTailLimit задаёт шаблон ключа конфигурации максимального количества записей за одну итерацию.
+	TemplateKeyTailCutterTailLimit string = "%s.tail_limit"
+	// TemplateKeyTailCutterTailInterval задаёт шаблон ключа конфигурации возраста записей (TTL), старше которого они подлежат очистке.
 	TemplateKeyTailCutterTailInterval string = "%s.tail_interval"
-	TemplateKeyTailCutterTailCut      string = "%s.tail_cut"
+	// TemplateKeyTailCutterTailCut задаёт шаблон ключа конфигурации включения или отключения очистки устаревших записей.
+	TemplateKeyTailCutterTailCut string = "%s.tail_cut"
 )
 
-// TailCutterConfig default values
+// Значения по умолчанию для фонового обработчика очистки устаревших записей (TailCutter).
 const (
-	DefaultTailCutterStartInterval      time.Duration = 5 * time.Second
-	DefaultTailCutterScheduleInterval   time.Duration = 1 * time.Minute
-	DefaultTailCutterWorkerCount        int           = 2
-	DefaultTailCutterDataCapacity       int           = 128
-	DefaultTailCutterCompleteProcessing bool          = false
-	DefaultTailCutterStopTimeout        time.Duration = 15 * time.Second
-	DefaultTailCutterTailLimit          int           = 100
-	DefaultTailCutterTailInterval       time.Duration = 182 * 24 * time.Hour // 182 days
-	DefaultTailCutterTailCut            bool          = true
+	// DefaultTailCutterStartInterval задаёт первичную задержку по умолчанию перед первым запуском планировщика очистки.
+	DefaultTailCutterStartInterval time.Duration = 5 * time.Second
+	// DefaultTailCutterScheduleInterval задаёт интервал периодического запуска задачи очистки по умолчанию.
+	DefaultTailCutterScheduleInterval time.Duration = 1 * time.Minute
+	// DefaultTailCutterWorkerCount задаёт количество параллельных воркеров-обработчиков по умолчанию.
+	DefaultTailCutterWorkerCount int = 2
+	// DefaultTailCutterDataCapacity задаёт буферную ёмкость внутреннего канала задач очистки по умолчанию.
+	DefaultTailCutterDataCapacity int = 128
+	// DefaultTailCutterCompleteProcessing определяет, вычитывать ли буфер задач очистки до конца при остановке.
+	DefaultTailCutterCompleteProcessing bool = false
+	// DefaultTailCutterStopTimeout задаёт временной лимит по умолчанию на мягкое завершение работы диспетчера очистки.
+	DefaultTailCutterStopTimeout time.Duration = 15 * time.Second
+	// DefaultTailCutterTailLimit задаёт максимальное количество записей за одну итерацию очистки по умолчанию.
+	DefaultTailCutterTailLimit int = 100
+	// DefaultTailCutterTailInterval задаёт порог возраста записей (TTL) по умолчанию (182 дня).
+	DefaultTailCutterTailInterval time.Duration = 182 * 24 * time.Hour
+	// DefaultTailCutterTailCut определяет, включена ли очистка устаревших записей по умолчанию.
+	DefaultTailCutterTailCut bool = true
 )
 
-// TailCutterConfig конфигурация tail cutter worker
+// TailCutterConfig определяет конфигурацию фонового обработчика очистки устаревших записей (TailCutter).
 type TailCutterConfig struct {
-	Dispatcher   *pkgconf.SchedulerDispatcherConfig `mapstructure:"dispatcher" json:"dispatcher,omitempty" yaml:"dispatcher,omitempty" toml:"dispatcher,omitempty"`
-	TailLimit    int                                `mapstructure:"tail-limit" json:"tailLimit,omitempty" yaml:"tail-limit,omitempty" toml:"tail-limit,omitempty"`
-	TailInterval time.Duration                      `mapstructure:"tail_interval" json:"tail_interval,omitempty" yaml:"tail_interval,omitempty" toml:"tail_interval,omitempty"`
-	TailCut      bool                               `mapstructure:"tail_cut" json:"tail_cut,omitempty" yaml:"tail_cut,omitempty" toml:"tail_cut,omitempty"`
+	// Dispatcher содержит настройки пула воркеров и планировщика периодического запуска.
+	Dispatcher *pkgconf.SchedulerDispatcherConfig `mapstructure:"dispatcher" json:"dispatcher,omitempty" yaml:"dispatcher,omitempty" toml:"dispatcher,omitempty"`
+	// TailLimit задаёт максимальное количество записей, обрабатываемых за одну итерацию.
+	TailLimit int `mapstructure:"tail_limit" json:"tail_limit,omitempty" yaml:"tail_limit,omitempty" toml:"tail_limit,omitempty"`
+	// TailInterval задаёт возраст записей (TTL), старше которого они подлежат очистке.
+	TailInterval time.Duration `mapstructure:"tail_interval" json:"tail_interval,omitempty" yaml:"tail_interval,omitempty" toml:"tail_interval,omitempty"`
+	// TailCut включает или отключает выполнение очистки устаревших записей.
+	TailCut bool `mapstructure:"tail_cut" json:"tail_cut,omitempty" yaml:"tail_cut,omitempty" toml:"tail_cut,omitempty"`
 }
 
-// NewTailCutterConfig параметризованный конструктор для явного формирования конфигурационной структуры.
+// NewTailCutterConfig создаёт экземпляр [TailCutterConfig] с явно заданными параметрами.
 func NewTailCutterConfig(
+	dispatcher *pkgconf.SchedulerDispatcherConfig,
 	tailLimit int,
 	tailInterval time.Duration,
 	tailCut bool,
-	dispatcher *pkgconf.SchedulerDispatcherConfig,
 ) *TailCutterConfig {
 	return &TailCutterConfig{
 		Dispatcher:   dispatcher,
@@ -58,44 +76,64 @@ func NewTailCutterConfig(
 	}
 }
 
-// NewDefaultTailCutterConfig создает дефолтный профиль конфигурации, использующий константы базового шаблона.
+// NewDefaultTailCutterConfig создаёт экземпляр [TailCutterConfig], заполненный значениями по умолчанию.
 func NewDefaultTailCutterConfig() *TailCutterConfig {
 	return NewTailCutterConfig(
+		pkgconf.NewSchedulerDispatcherConfig(
+			pkgconf.NewWorkerPoolConfig(
+				DefaultTailCutterWorkerCount,
+				DefaultTailCutterDataCapacity,
+				DefaultTailCutterCompleteProcessing,
+				DefaultTailCutterStopTimeout,
+			),
+			pkgconf.NewSchedulerConfig(
+				DefaultTailCutterStartInterval,
+				DefaultTailCutterScheduleInterval,
+				DefaultTailCutterStopTimeout,
+			),
+		),
 		DefaultTailCutterTailLimit,
 		DefaultTailCutterTailInterval,
 		DefaultTailCutterTailCut,
-		pkgconf.NewSchedulerDispatcherConfig(
-			DefaultTailCutterWorkerCount,
-			DefaultTailCutterDataCapacity,
-			DefaultTailCutterCompleteProcessing,
-			DefaultTailCutterStartInterval,
-			DefaultTailCutterScheduleInterval,
-			DefaultTailCutterStopTimeout,
-		),
 	)
 }
 
-// Validate метод проверки настроечных значений
+// Validate проверяет корректность параметров диспетчера и порогов очистки устаревших записей.
 func (tcc *TailCutterConfig) Validate() error {
 	if err := tcc.Dispatcher.Validate(); err != nil {
-		return errs.NewConfigValidateError("tail_cutter", "dispatcher", "validation failed", err)
+		return errs.NewConfigValidateError("tail cutter", "dispatcher", "validation failed", err)
 	}
 	if tcc.TailLimit <= 0 {
-		return errs.NewConfigValidateError("tail_cutter", "tail limit", "must be greater than zero", nil)
+		return errs.NewConfigValidateError("tail cutter", "tail_limit", "must be greater than 0", nil)
 	}
 	if tcc.TailInterval <= 0 {
-		return errs.NewConfigValidateError("tail_cutter", "tail interval", "must be greater zero", nil)
+		return errs.NewConfigValidateError("tail cutter", "tail_interval", "must be greater than 0", nil)
 	}
 
 	return nil
 }
 
-// BuildDefaultTailCutterSettings tail cutter settings builder
-func BuildDefaultTailCutterSettings(keyPrefix, flagPrefix string) pkgconf.Settings {
-	return append(
-		pkgconf.BuildDefaultSchedulerDispatcherSettings(fmt.Sprintf("%s.dispatcher", keyPrefix), flagPrefix),
-		pkgconf.NewSetting(fmt.Sprintf(TemplateKeyTailCutterTailLimit, keyPrefix), fmt.Sprintf(TemplateFlagTailCutterTailLimit, flagPrefix), DefaultTailCutterTailLimit, fmt.Sprintf("%s tail limit", flagPrefix)),
-		pkgconf.NewSetting(fmt.Sprintf(TemplateKeyTailCutterTailInterval, keyPrefix), fmt.Sprintf(TemplateFlagTailCutterTailInterval, flagPrefix), DefaultTailCutterTailInterval, fmt.Sprintf("%s tail interval", flagPrefix)),
-		pkgconf.NewSetting(fmt.Sprintf(TemplateKeyTailCutterTailCut, keyPrefix), fmt.Sprintf(TemplateFlagTailCutterTailCut, flagPrefix), DefaultTailCutterTailCut, fmt.Sprintf("%s tail cut", flagPrefix)),
-	)
+// DefaultTailCutterSettingsBuilder регистрирует базовый набор ключей и CLI-флагов
+// для конфигурации обработчика устаревших записей с заданными префиксами.
+func DefaultTailCutterSettingsBuilder(keyPrefix, flagPrefix string) *pkgconf.SettingsBuilder {
+	return pkgconf.NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithSubBuilder(pkgconf.NewSettingsBuilder(keyPrefix+".dispatcher", flagPrefix).
+			WithSubBuilder(pkgconf.NewSettingsBuilder(keyPrefix+".dispatcher.pool", flagPrefix).
+				WithTemplated(pkgconf.TemplateKeyPoolWorkerCount, pkgconf.TemplateFlagPoolWorkerCount, DefaultTailCutterWorkerCount, "%s worker count").
+				WithTemplated(pkgconf.TemplateKeyPoolDataCapacity, pkgconf.TemplateFlagPoolDataCapacity, DefaultTailCutterDataCapacity, "%s data capacity").
+				WithTemplated(pkgconf.TemplateKeyPoolCompleteProcess, pkgconf.TemplateFlagPoolCompleteProcess, DefaultTailCutterCompleteProcessing, "%s complete process").
+				WithTemplated(pkgconf.TemplateKeyPoolStopTimeout, pkgconf.TemplateFlagSchedulerDispatcherPoolStopTimeout, DefaultTailCutterStopTimeout, "%s stop timeout")).
+			WithSubBuilder(pkgconf.NewSettingsBuilder(keyPrefix+".dispatcher.scheduler", flagPrefix).
+				WithTemplated(pkgconf.TemplateKeySchedulerStartInterval, pkgconf.TemplateFlagSchedulerStartInterval, DefaultTailCutterStartInterval, "%s start interval").
+				WithTemplated(pkgconf.TemplateKeySchedulerScheduleInterval, pkgconf.TemplateFlagSchedulerScheduleInterval, DefaultTailCutterScheduleInterval, "%s schedule interval").
+				WithTemplated(pkgconf.TemplateKeySchedulerStopTimeout, pkgconf.TemplateFlagSchedulerDispatcherSchedulerStopTimeout, DefaultTailCutterStopTimeout, "%s stop timeout"))).
+		WithTemplated(TemplateKeyTailCutterTailLimit, TemplateFlagTailCutterTailLimit, DefaultTailCutterTailLimit, "%s tail limit").
+		WithTemplated(TemplateKeyTailCutterTailInterval, TemplateFlagTailCutterTailInterval, DefaultTailCutterTailInterval, "%s tail interval").
+		WithTemplated(TemplateKeyTailCutterTailCut, TemplateFlagTailCutterTailCut, DefaultTailCutterTailCut, "%s tail cut")
+}
+
+// FullTailCutterSettingsBuilder регистрирует полный набор ключей и CLI-флагов
+// для конфигурации обработчика устаревших записей с заданными префиксами.
+func FullTailCutterSettingsBuilder(keyPrefix, flagPrefix string) *pkgconf.SettingsBuilder {
+	return DefaultTailCutterSettingsBuilder(keyPrefix, flagPrefix)
 }

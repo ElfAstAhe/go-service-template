@@ -14,10 +14,9 @@ import (
 // Config — корневой объект
 type Config struct {
 	App       *AppConfig               `mapstructure:"app" json:"app,omitempty" yaml:"app,omitempty" toml:"app,omitempty"`
-	Auth      *pkgconf.AuthConfig      `mapstructure:"auth" json:"auth,omitempty" yaml:"auth,omitempty" toml:"auth,omitempty"`
 	HTTP      *pkgconf.HTTPConfig      `mapstructure:"http" json:"http,omitempty" yaml:"http,omitempty" toml:"http,omitempty"`
 	GRPC      *pkgconf.GRPCConfig      `mapstructure:"grpc" json:"grpc,omitempty" yaml:"grpc,omitempty" toml:"grpc,omitempty"`
-	Log       *pkgconf.LogConfig       `mapstructure:"log" json:"log,omitempty" yaml:"log,omitempty" toml:"log,omitempty"`
+	Log       *LogConfig               `mapstructure:"log" json:"log,omitempty" yaml:"log,omitempty" toml:"log,omitempty"`
 	DB        *pkgconf.DBConfig        `mapstructure:"db" json:"db,omitempty" yaml:"db,omitempty" toml:"db,omitempty"`
 	Telemetry *pkgconf.TelemetryConfig `mapstructure:"telemetry" json:"telemetry,omitempty" yaml:"telemetry,omitempty" toml:"telemetry,omitempty"`
 }
@@ -33,16 +32,14 @@ var (
 
 func NewConfig(
 	app *AppConfig,
-	auth *pkgconf.AuthConfig,
 	HTTP *pkgconf.HTTPConfig,
 	GRPC *pkgconf.GRPCConfig,
-	log *pkgconf.LogConfig,
+	log *LogConfig,
 	db *pkgconf.DBConfig,
 	telemetry *pkgconf.TelemetryConfig,
 ) *Config {
 	return &Config{
 		App:       app,
-		Auth:      auth,
 		HTTP:      HTTP,
 		GRPC:      GRPC,
 		Log:       log,
@@ -52,14 +49,18 @@ func NewConfig(
 }
 
 func NewDefaultConfig() *Config {
+	defTelemetryConf := pkgconf.NewDefaultTelemetryConfig()
+	defTelemetryConf.ServiceName = defaultTelemetryServiceName
+	defDBConf := pkgconf.NewDefaultDBConfig()
+	defDBConf.DSN = defaultDBDSN
+
 	return NewConfig(
 		NewDefaultAppConfig(),
-		pkgconf.NewDefaultAuthConfig(),
 		pkgconf.NewDefaultHTTPConfig(),
 		pkgconf.NewDefaultGRPCConfig(),
-		pkgconf.NewDefaultLogConfig(),
-		pkgconf.NewDefaultDBConfig(),
-		pkgconf.NewDefaultTelemetryConfig(),
+		NewDefaultLogConfig(),
+		defDBConf,
+		defTelemetryConf,
 	)
 }
 
@@ -138,23 +139,4 @@ func Load() (*Config, error) {
 	}
 
 	return res, nil
-}
-
-func buildSettings() pkgconf.Settings {
-	var builders = []func() pkgconf.Settings{
-		buildCommonSettings,
-		BuildAppSettings,
-		pkgconf.BuildDefaultAuthSettings,
-		buildHTTPSettings,
-		pkgconf.BuildDefaultGRPCSettings,
-		pkgconf.BuildDefaultLogSettings,
-		buildDBSettings,
-		buildTelemetrySettings,
-	}
-	var res pkgconf.Settings
-	for _, builder := range builders {
-		res = append(res, builder()...)
-	}
-
-	return res
 }

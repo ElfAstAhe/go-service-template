@@ -108,9 +108,9 @@ func (fo *FileOptions) Validate() error {
 // =====================================================
 
 // WithFileEnv устанавливает уровень среды (dev, prod, test)
-func WithFileEnv(env string) FileOption {
+func WithFileEnv(env Environment) FileOption {
 	return func(fo *FileOptions) {
-		fo.Env = Environment(env)
+		fo.Env = env
 	}
 }
 

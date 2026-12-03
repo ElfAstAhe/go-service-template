@@ -5,33 +5,38 @@ import (
 
 	pkgconf "github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	pkgextconf "github.com/ElfAstAhe/go-service-template/pkg/ext/config"
 )
 
-// App config flags
+// Шаблоны CLI-флагов для прикладных параметров приложения.
 const (
-	flagAppNodeName string = "app-node-name"
+	templateFlagAppNodeName     string = "%s-node-name"
+	templateFlagAppMaxListLimit string = "%s-max-list-limit"
 )
 
-// app keys
+// Шаблоны ключей конфигурации для прикладных параметров приложения.
 const (
-	keyAppNodeName string = "app.node_name"
+	templateKeyAppNodeName     string = "%s.node_name"
+	templateKeyAppMaxListLimit string = "%s.max_list_limit"
 )
 
-// app defaults
+// Значения по умолчанию для прикладных параметров приложения.
 const (
-	defaultNodeName string = "example-service"
+	defaultAppNodeName     string = "example-service"
+	defaultAppMaxListLimit int    = 100
 )
 
-// AppConfig — конфигурация приложения/сервиса
+// AppConfig определяет конфигурацию приложения, расширяя базовый [pkgconf.AppConfig].
 type AppConfig struct {
 	*pkgconf.AppConfig `mapstructure:",squash"`
-	NodeName           string `mapstructure:"node_name" json:"node_name,omitempty" yaml:"node_name,omitempty" toml:"node_name,omitempty"`
-	MaxListLimit       int    `mapstructure:"max_list_limit" json:"max_list_limit,omitempty" yaml:"max_list_limit,omitempty" toml:"max_list_limit,omitempty"`
+	// NodeName задаёт уникальное имя инстанса (ноды) сервиса в кластере.
+	NodeName string `mapstructure:"node_name" json:"node_name,omitempty" yaml:"node_name,omitempty" toml:"node_name,omitempty"`
+	// MaxListLimit задаёт максимально допустимый размер выборки (лимит элементов) для списочных запросов.
+	MaxListLimit int `mapstructure:"max_list_limit" json:"max_list_limit,omitempty" yaml:"max_list_limit,omitempty" toml:"max_list_limit,omitempty"`
 }
 
 var _ pkgconf.Validator = (*AppConfig)(nil)
 
+// NewAppConfig создаёт экземпляр [AppConfig] с явно заданными параметрами.
 func NewAppConfig(
 	base *pkgconf.AppConfig,
 	nodeName string,
@@ -44,19 +49,18 @@ func NewAppConfig(
 	}
 }
 
+// NewDefaultAppConfig создаёт экземпляр [AppConfig], заполненный значениями по умолчанию.
 func NewDefaultAppConfig() *AppConfig {
 	return NewAppConfig(
-		pkgconf.NewAppConfig(
+		pkgconf.NewDefaultAppConfig(
 			pkgconf.DefaultAppEnv,
-			pkgconf.DefaultAppInitTimeout,
-			pkgconf.DefaultAppStopTimeout,
-			pkgconf.DefaultAppCloseTimeout,
 		),
-		defaultNodeName,
-		pkgextconf.DefaultAppMaxListLimit,
+		defaultAppNodeName,
+		defaultAppMaxListLimit,
 	)
 }
 
+// Validate проверяет корректность базовых и прикладных параметров конфигурации приложения.
 func (ac *AppConfig) Validate() error {
 	if err := ac.AppConfig.Validate(); err != nil {
 		return errs.NewConfigValidateError("app", "base", "validation failed", err)
@@ -65,16 +69,14 @@ func (ac *AppConfig) Validate() error {
 		return errs.NewConfigValidateError("app", "node_name", "is required", nil)
 	}
 	if ac.MaxListLimit <= 0 {
-		return errs.NewConfigValidateError("app", "max_list_limit", "is required", nil)
+		return errs.NewConfigValidateError("app", "max_list_limit", "must be greater than 0", nil)
 	}
 
 	return nil
 }
 
-func BuildAppSettings() pkgconf.Settings {
-	return append(
-		pkgconf.BuildDefaultAppSettings(),
-		pkgconf.NewSetting(keyAppNodeName, flagAppNodeName, defaultNodeName, "node name"),
-		pkgconf.NewSetting(pkgextconf.KeyAppMaxListLimit, pkgextconf.FlagAppMaxListLimit, pkgextconf.DefaultAppMaxListLimit, "max list limit"),
-	)
+func appSettingsBuilder(keyPrefix, flagPrefix string) *pkgconf.SettingsBuilder {
+	return pkgconf.FullAppSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(templateKeyAppNodeName, templateFlagAppNodeName, defaultAppNodeName, "%s app node name").
+		WithTemplated(templateKeyAppMaxListLimit, templateFlagAppMaxListLimit, defaultAppMaxListLimit, "%s app max list limit")
 }
