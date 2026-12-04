@@ -8,6 +8,7 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/db"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
@@ -78,7 +79,7 @@ func (pgd *DB) Close() error {
 // GetQuerier inspects the execution context to determine if a context-bound transaction is active.
 // Returns an active transaction handle if present; otherwise, falls back to the standard non-transactional db pool.
 func (pgd *DB) GetQuerier(ctx context.Context) db.Querier {
-	if tx := db.GetTx(ctx); tx != nil {
+	if tx := db.TxFromContext(ctx); !utils.IsNil(tx) {
 		return tx
 	}
 
@@ -98,7 +99,7 @@ func (pgd *DB) IsUniqueViolation(err error) bool {
 func (pgd *DB) Ping(ctx context.Context) error {
 	err := pgd.db.PingContext(ctx)
 	if err != nil {
-		return errs.NewDalError("Ping", "ping db connection", err)
+		return errs.NewDalError("Ping", "ping connection failed", err)
 	}
 
 	return nil
