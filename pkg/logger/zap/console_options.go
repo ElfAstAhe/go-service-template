@@ -2,7 +2,7 @@ package zap
 
 import (
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	v2 "github.com/ElfAstAhe/go-service-template/pkg/logger/v2"
+	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 )
 
 // Значения по умолчанию для конфигурации консольного стока логов.
@@ -10,7 +10,7 @@ const (
 	// DefaultConsoleOptionEnv задаёт среду окружения
 	DefaultConsoleOptionEnv Environment = EnvDevelopment
 	// DefaultConsoleOptionLevel задаёт минимальный уровень логирования для консольного стока по умолчанию.
-	DefaultConsoleOptionLevel v2.Level = v2.LevelInfo
+	DefaultConsoleOptionLevel logger.Level = logger.LevelInfo
 	// DefaultConsoleOptionEncoder задаёт формат сериализации записей в консоль по умолчанию.
 	DefaultConsoleOptionEncoder EncoderName = EncoderDefault
 	// DefaultConsoleOptionTimeEncoder задаёт формат кодирования даты и времени
@@ -25,7 +25,7 @@ type ConsoleOption func(*ConsoleOptions)
 // ConsoleOptions инкапсулирует конфигурацию консольного стока логов (stdout/stderr).
 type ConsoleOptions struct {
 	// Level задаёт минимальный порог важности сообщений, записываемых в данный файл.
-	Level v2.Level
+	Level logger.Level
 	// Env среда окружения (dev, test, prod)
 	Env Environment
 	// Encoder определяет формат представления записей в файле (FormatConsole или FormatJSON).
@@ -86,7 +86,7 @@ func WithConsoleTimeEncoder(timeEncoder TimeEncoderName) ConsoleOption {
 }
 
 // WithConsoleLevel устанавливает минимальный уровень логирования для консольного стока.
-func WithConsoleLevel(level v2.Level) ConsoleOption {
+func WithConsoleLevel(level logger.Level) ConsoleOption {
 	return func(co *ConsoleOptions) {
 		co.Level = level
 	}

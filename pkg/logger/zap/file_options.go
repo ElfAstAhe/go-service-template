@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger/v2"
+	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 )
 
 // Значения по умолчанию для конфигурации файлового стока логов и параметров ротации Lumberjack.
@@ -20,7 +20,7 @@ const (
 	// DefaultFileOptionCompress определяет необходимость сжатия ротированных файлов логов в формат gzip.
 	DefaultFileOptionCompress bool = true
 	// DefaultFileOptionLevel задаёт минимальный уровень логирования для файлового стока по умолчанию.
-	DefaultFileOptionLevel v2.Level = v2.LevelInfo
+	DefaultFileOptionLevel logger.Level = logger.LevelInfo
 	// DefaultFileOptionEncoder задаёт формат сериализации записей в файл по умолчанию.
 	DefaultFileOptionEncoder EncoderName = EncoderDefault
 	// DefaultFileOptionEnv задаёт среду окржуения по умолчанию.
@@ -35,7 +35,7 @@ type FileOption func(*FileOptions)
 // FileOptions инкапсулирует конфигурацию файлового стока логов и политику его круговой ротации.
 type FileOptions struct {
 	// Level задаёт минимальный порог важности сообщений, записываемых в данный файл.
-	Level v2.Level
+	Level logger.Level
 	// Env среда окружения (dev, test, prod)
 	Env Environment
 	// Encoder определяет формат представления записей в файле (FormatConsole или FormatJSON).
@@ -122,7 +122,7 @@ func WithFileTimeEncoder(timeEncoder TimeEncoderName) FileOption {
 }
 
 // WithFileLevel устанавливает минимальный уровень логирования для файлового стока.
-func WithFileLevel(level v2.Level) FileOption {
+func WithFileLevel(level logger.Level) FileOption {
 	return func(fo *FileOptions) {
 		fo.Level = level
 	}

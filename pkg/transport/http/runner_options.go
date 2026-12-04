@@ -4,7 +4,6 @@ import (
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/config"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 )
 
 // Option определяет сигнатуру функциональной опции (конфигуратора) для гибкой настройки параметров HTTP-раннера (Fluent API).
@@ -49,12 +48,5 @@ func WithServerLauncher(launcher ServerLauncher) Option {
 func WithShutdownTimeout(timeout time.Duration) Option {
 	return func(r *Runner) {
 		r.conf.ShutdownTimeout = timeout
-	}
-}
-
-// WithLogger инжектирует изолированный структурированный логгер фреймворка для подсистемы наблюдаемости HTTP-раннера.
-func WithLogger(name string, log logger.Logger) Option {
-	return func(r *Runner) {
-		r.log = log.GetLogger(name)
 	}
 }

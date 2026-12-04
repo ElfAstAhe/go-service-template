@@ -60,9 +60,6 @@ func NewRunner(
 	if utils.IsNil(res.router) {
 		return nil, errs.NewTlCommonError("NewRunner", "router not applied", nil)
 	}
-	if utils.IsNil(res.log) {
-		return nil, errs.NewTlCommonError("NewRunner", "logger not applied", nil)
-	}
 
 	// Ленивая подстановка системных дефолтных провайдеров при отсутствии кастомизации
 	if utils.IsNil(res.serverProvider) {
@@ -71,6 +68,7 @@ func NewRunner(
 	if utils.IsNil(res.serverLauncher) {
 		res.serverLauncher = res.defaultServerLauncher
 	}
+	res.log = logger.GetLogger(res.name)
 
 	return res, nil
 }
@@ -142,7 +140,7 @@ func (r *Runner) Stop(stopCtx context.Context) error {
 
 		return errs.NewTlCommonError("Runner.Stop", "http server shutdown with error", err)
 	}
-	r.log.Debug("http server shutdown gracefully complete")
+	r.log.Info("http server shutdown gracefully complete")
 
 	return nil
 }

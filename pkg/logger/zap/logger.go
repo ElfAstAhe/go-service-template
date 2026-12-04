@@ -4,7 +4,7 @@ import (
 	"errors"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	v2 "github.com/ElfAstAhe/go-service-template/pkg/logger/v2"
+	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
@@ -13,7 +13,7 @@ import (
 // Logger реализует структурированный логгер на базе uber-go/zap
 // с поддержкой нескольких приёмников (Tee) и управлением их жизненным циклом.
 type Logger struct {
-	opts      *v2.Options
+	opts      *logger.Options
 	providers []coreProvider
 	core      zapcore.Core
 	logger    *zap.Logger
@@ -21,13 +21,13 @@ type Logger struct {
 }
 
 var (
-	_ v2.Logger = (*Logger)(nil)
-	_ v2.Sink   = (*Logger)(nil)
+	_ logger.Logger = (*Logger)(nil)
+	_ logger.Sink   = (*Logger)(nil)
 )
 
 // Builder создаёт и инициализирует экземпляр [v2.Logger] на базе zap
 // с заданными общими параметрами и набором приёмников.
-func Builder(options *v2.Options, sinks ...v2.Sink) (v2.Logger, error) {
+func Builder(options *logger.Options, sinks ...logger.Sink) (logger.Logger, error) {
 	res, err := newLogger(options, sinks...)
 	if err != nil {
 		return nil, errs.NewCommonError("create logger failed", err)
@@ -43,7 +43,7 @@ func Builder(options *v2.Options, sinks ...v2.Sink) (v2.Logger, error) {
 
 // newLogger валидирует аргументы и конструирует неинициализированный экземпляр [Logger].
 // Перед использованием необходимо вызвать [Logger.Initialize].
-func newLogger(options *v2.Options, sinks ...v2.Sink) (*Logger, error) {
+func newLogger(options *logger.Options, sinks ...logger.Sink) (*Logger, error) {
 	if utils.IsNil(options) {
 		return nil, errs.NewInvalidArgumentError("options", "is required")
 	}
@@ -191,7 +191,7 @@ func (l *Logger) DebugW(msg string, keysAndValues ...any) {
 
 // GetLogger порождает дочерний именованный экземпляр логгера (иерархия через точку: "parent.child"),
 // автоматически прикрепляя маркер компонента name ко всем последующим записям.
-func (l *Logger) GetLogger(name string) v2.Logger {
+func (l *Logger) GetLogger(name string) logger.Logger {
 	child := l.logger.Named(name)
 
 	return &Logger{

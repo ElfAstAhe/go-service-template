@@ -19,9 +19,9 @@ type HTTPRequestLogger struct {
 }
 
 // NewHTTPRequestLogger — фабричный конструктор и инициализатор middleware логирования HTTP-запросов.
-func NewHTTPRequestLogger(logger logger.Logger) *HTTPRequestLogger {
+func NewHTTPRequestLogger() *HTTPRequestLogger {
 	return &HTTPRequestLogger{
-		log: logger.GetLogger("http_request_logger"),
+		log: logger.GetLogger("request log middleware"),
 	}
 }
 

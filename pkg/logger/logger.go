@@ -1,57 +1,71 @@
 package logger
 
-// Logger описывает центральный абстрактный контракт подсистемы логирования фреймворка.
-//
-// Объединяет классическое текстовое логирование, форматированный вывод (printf-style)
-// и высокопроизводительное структурированное логирование (структура ключ-значение).
-// Поддерживает иерархическое ветвление логгеров для изоляции контекстов компонентов (Sub-Loggers).
-type Logger interface {
-	// ====================================================================
-	// Структурированное логирование (Structured Logging)
-	// ====================================================================
-	// Принимают сообщение и нечетное/четное количество аргументов в формате пар [Ключ, Значение].
-	// Оптимизированы для автоматического сбора и индексации в системах агрегации (Loki, ELK, Splunk).
-	// Пример вызова: log.InfoW("user login successful", "id", user.GetID(), "ip", transport.RealIP(ctx))
+import (
+	"io"
+	"sync"
 
-	// InfoW фиксирует штатные высокоуровневые события рантайма с бизнес-контекстом.
-	InfoW(msg string, keysAndValues ...any)
-	// WarnW логирует некритичные аномалии, временные сетевые сбои или работу ретраев брокеров.
-	WarnW(msg string, keysAndValues ...any)
-	// ErrorW регистрирует критические системные сбои, отказы БД или фатальные нарушения инвариантов.
-	ErrorW(msg string, keysAndValues ...any)
-	// DebugW выводит подробные технические трассировки сокетов и памяти для отладки на стейджинге.
-	DebugW(msg string, keysAndValues ...any)
+	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/utils"
+)
 
-	// ====================================================================
-	// Простые неформатированные логи (Basic Logging)
-	// ====================================================================
-	// Принимают произвольный массив аргументов и выводят их в виде плоского текста.
+var (
+	mu            sync.RWMutex
+	defaultLogger Logger = newFallbackLogger()
+	currentLogger Logger = defaultLogger
+)
 
-	Error(args ...any)
-	Warn(args ...any)
-	Info(args ...any)
-	Debug(args ...any)
+// Init инициализирует глобальный логгер на основе переданных опций,
+// переключает на него активный логгер и закрывает предыдущий экземпляр (если он был).
+func Init(options ...Option) error {
+	lg, err := loggerFactory(options...)
+	if err != nil {
+		return errs.NewCommonError("init logger failed", err)
+	}
 
-	// ====================================================================
-	// Форматированные логи (Printf-Style Logging)
-	// ====================================================================
-	// Поддерживают стандартные глаголы форматирования Go (вроде %s, %d, %+v).
+	mu.Lock()
+	prev := currentLogger
+	currentLogger = lg
+	mu.Unlock()
 
-	Errorf(format string, args ...any)
-	Warnf(format string, args ...any)
-	Infof(format string, args ...any)
-	Debugf(format string, args ...any)
+	if !utils.IsNil(prev) && prev != lg && prev != defaultLogger {
+		if toClose, ok := prev.(io.Closer); ok {
+			if err := toClose.Close(); err != nil {
+				return errs.NewCommonError("close previous logger failed", err)
+			}
+		}
+	}
 
-	// ====================================================================
-	// Управление жизненным циклом и контекстом (Lifecycle & Context)
-	// ====================================================================
+	return nil
+}
 
-	// GetLogger порождает изолированный дочерний экземпляр логгера (Sub-Logger).
-	// Новый логгер намертво приклеивает маркер logicEntry к метаданным каждой последующей строки лога.
-	// Используется для изоляции логов конкретных воркеров или репозиториев (например, "kafka-receiver").
-	GetLogger(logicEntry string) Logger
+func GetLogger(name string) Logger {
+	mu.RLock()
+	lg := currentLogger
+	mu.RUnlock()
 
-	// Close осуществляет мягкую остановку подсистемы логирования, принудительно
-	// сбрасывая все накопленные в памяти буферы на диск или в stdout (Flush).
-	Close() error
+	if utils.IsNil(lg) {
+		lg = defaultLogger
+	}
+	if name == "" {
+		return lg
+	}
+
+	return lg.GetLogger(name)
+}
+
+func Close() error {
+	mu.Lock()
+	prev := currentLogger
+	currentLogger = defaultLogger
+	mu.Unlock()
+
+	if !utils.IsNil(prev) && prev != defaultLogger {
+		if toClose, ok := prev.(io.Closer); ok {
+			if err := toClose.Close(); err != nil {
+				return errs.NewCommonError("close logger failed", err)
+			}
+		}
+	}
+
+	return nil
 }

@@ -7,11 +7,12 @@ import (
 const (
 	defaultDBDSN                string = "postgres://test:password@localhost:5432/test?sslmode=disable&search_path=example_service"
 	defaultTelemetryServiceName string = "example-service"
+	defaultConfigFile           string = "./example-service.yaml"
 )
 
 func buildSettings() pkgconf.Settings {
 	return pkgconf.NewRootSettingsBuilder().
-		WithSetting("", pkgconf.FlagConfig, pkgconf.DefaultConfigFile, "application config file").
+		WithSetting(pkgconf.KeyConfig, pkgconf.FlagConfig, defaultConfigFile, "application config file").
 		WithSubBuilder(appSettingsBuilder("app", "app")).
 		WithSubBuilder(pkgconf.FullHTTPSettingsBuilder("http", "http")).
 		WithSubBuilder(pkgconf.FullGRPCSettingsBuilder("grpc", "grpc")).

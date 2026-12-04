@@ -1,4 +1,4 @@
-package v2
+package logger
 
 // SinkFactory определяет фабричный контракт для валидации конфигурации и создания экземпляра Sink.
 type SinkFactory interface {

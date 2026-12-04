@@ -9,7 +9,6 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/db"
 	"github.com/ElfAstAhe/go-service-template/pkg/db/postgres"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/migration/goose"
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
@@ -28,15 +27,11 @@ func (pc *PgContainer) providerDB() (any, error) {
 }
 
 func (pc *PgContainer) providerDBMigrator() (any, error) {
-	logInst, err := container.GetInstance[logger.Logger](InstanceLogger)
-	if err != nil {
-		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
-	}
 	dbInst, err := container.GetInstance[db.DB](InstanceDB)
 	if err != nil {
 		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
 	}
-	res, err := goose.NewDBMigrator(dbInst, logInst)
+	res, err := goose.NewDBMigrator(dbInst)
 	if err != nil {
 		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("provider: create %s instance failed", InstanceDBMigrator), err)
 	}

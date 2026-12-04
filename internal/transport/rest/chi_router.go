@@ -34,7 +34,6 @@ var _ pkghttp.Router = (*AppChiRouter)(nil)
 func NewAppChiRouter(
 	config *conf.HTTPConfig,
 	telemetryConfig *conf.TelemetryConfig,
-	logger logger.Logger,
 	health *health.Health,
 	livez pkghttp.LivezFunc,
 	readyz pkghttp.ReadyzFunc,
@@ -43,7 +42,7 @@ func NewAppChiRouter(
 ) *AppChiRouter {
 	res := &AppChiRouter{
 		router:          chi.NewRouter(),
-		log:             logger,
+		log:             logger.GetLogger("chi router"),
 		config:          config,
 		telemetryConfig: telemetryConfig,
 		health:          health,
@@ -54,7 +53,7 @@ func NewAppChiRouter(
 	}
 
 	// setup middleware
-	res.setupMiddleware(logger)
+	res.setupMiddleware()
 
 	// mount debug
 	res.router.Mount("/debug", middleware.Profiler())
@@ -75,7 +74,7 @@ func (cr *AppChiRouter) GetRouter() http.Handler {
 	return cr.router
 }
 
-func (cr *AppChiRouter) setupMiddleware(logger logger.Logger) {
+func (cr *AppChiRouter) setupMiddleware() {
 	// tracing
 	cr.router.Use(otelchi.Middleware(cr.telemetryConfig.ServiceName, otelchi.WithChiRoutes(cr.router)))
 	// metrics
@@ -95,17 +94,17 @@ func (cr *AppChiRouter) setupMiddleware(logger logger.Logger) {
 	// timeout
 	cr.router.Use(middleware.Timeout(cr.config.ReadTimeout))
 	// compress (add any content-types)
-	cr.router.Use(pkgmware.NewCompress(logger,
+	cr.router.Use(pkgmware.NewCompress(
 		pkghttp.MediaTypeApplicationJSON,
 		pkghttp.MediaTypeTextPlain,
 		"plain/text",
 	).Handle)
 	// decompress
-	cr.router.Use(pkgmware.NewDecompress(int64(cr.config.MaxRequestBodySize), logger).Handle)
+	cr.router.Use(pkgmware.NewDecompress(int64(cr.config.MaxRequestBodySize)).Handle)
 	// jwt auth extractor - extract user info from token
 	// .. cr.router.Use(appmware.NewAuthExtractorMiddleware(cr.authHelper, cr.jwtHTTPHelper, logger).Handle)
 	// income/outcome logger
-	cr.router.Use(pkgmware.NewHTTPRequestLogger(logger).Handle)
+	cr.router.Use(pkgmware.NewHTTPRequestLogger().Handle)
 }
 
 func (cr *AppChiRouter) setupRoutes() {

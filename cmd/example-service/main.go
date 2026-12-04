@@ -4,9 +4,8 @@ import (
 	"github.com/ElfAstAhe/go-service-template/internal/app"
 	"github.com/ElfAstAhe/go-service-template/internal/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
-	v2 "github.com/ElfAstAhe/go-service-template/pkg/logger/v2"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger/v2/zap"
+	pkglog "github.com/ElfAstAhe/go-service-template/pkg/logger"
+	pkglogzap "github.com/ElfAstAhe/go-service-template/pkg/logger/zap"
 )
 
 // @title           Example Service API
@@ -26,11 +25,11 @@ import (
 //goland:noinspection GoUnhandledErrorResult
 func main() {
 	// 0. Init startup logger
-	err := v2.Init(zap.BuildStartUpOptions()...)
+	err := pkglog.Init(pkglogzap.BuildStartUpOptions()...)
 	if err != nil {
 		panic(err)
 	}
-	startUpLog := v2.GetLogger("main")
+	startUpLog := pkglog.GetLogger("main")
 
 	// 1. Load configuration
 	startUpLog.Info("init config")
@@ -49,48 +48,46 @@ func main() {
 
 		panic(err)
 	}
-	err = v2.Init(opts...)
+	err = pkglog.Init(opts...)
 	if err != nil {
 		startUpLog.Errorf("failed to init logger: %v", err)
 
 		panic(err)
 	}
-	log := v2.GetLogger("main")
-	oldLog, ok := log.(logger.Logger)
-
+	log := pkglog.GetLogger("main")
 	defer func() {
-		_ = v2.Close()
+		_ = pkglog.Close()
 	}()
 
 	// 3. Создание приложения
-	startUpLog.Info("create application")
-	appl, err := app.NewApplication(app.WithConfig(conf), app.WithLogger(oldLog))
+	log.Info("create application")
+	appl, err := app.NewApplication(app.WithConfig(conf))
 	if err != nil {
-		startUpLog.Errorf("failed to create application: %v", err)
+		log.Errorf("failed to create application: %v", err)
 
 		panic(errs.NewCommonError("failed to create application", err))
 	}
 
 	// 4. Инициализация приложения
-	startUpLog.Info("init application")
+	log.Info("init application")
 	if err := appl.Init(); err != nil {
-		startUpLog.Errorf("failed to init application: %v", err)
+		log.Errorf("failed to init application: %v", err)
 		_ = appl.Close()
 		panic(errs.NewCommonError("failed to init application", err))
 	}
 
 	// 5. Запуск приложения
-	startUpLog.Info("run application")
+	log.Info("run application")
 	if err := appl.Run(); err != nil {
-		startUpLog.Errorf("failed to run application [%v]", err)
+		log.Errorf("failed to run application [%v]", err)
 	}
 
 	// 6. Освобождение ресурсов
-	startUpLog.Info("close application")
+	log.Info("close application")
 	err = appl.Close()
 	if err != nil {
-		startUpLog.Errorf("failed to close application [%v]", err)
+		log.Errorf("failed to close application [%v]", err)
 	}
 
-	startUpLog.Info("shutdown application")
+	log.Info("shutdown application")
 }

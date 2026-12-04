@@ -4,7 +4,7 @@ import (
 	"errors"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	v2 "github.com/ElfAstAhe/go-service-template/pkg/logger/v2"
+	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
@@ -20,7 +20,7 @@ type FileSink struct {
 }
 
 var (
-	_ v2.Sink      = (*FileSink)(nil)
+	_ logger.Sink  = (*FileSink)(nil)
 	_ coreProvider = (*FileSink)(nil)
 )
 

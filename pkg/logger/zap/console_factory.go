@@ -2,7 +2,7 @@ package zap
 
 import (
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	v2 "github.com/ElfAstAhe/go-service-template/pkg/logger/v2"
+	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
@@ -11,7 +11,7 @@ type ConsoleFactory struct {
 	opts *ConsoleOptions
 }
 
-var _ v2.SinkFactory = (*ConsoleFactory)(nil)
+var _ logger.SinkFactory = (*ConsoleFactory)(nil)
 
 // ConsoleFactoryBuilder создаёт экземпляр [ConsoleFactory], применяя переданные функциональные опции [ConsoleOption]
 // поверх конфигурации по умолчанию.
@@ -39,7 +39,7 @@ func (cf *ConsoleFactory) Validate() error {
 }
 
 // Build валидирует конфигурацию и создаёт новый неинициализированный экземпляр [ConsoleSink].
-func (cf *ConsoleFactory) Build() (v2.Sink, error) {
+func (cf *ConsoleFactory) Build() (logger.Sink, error) {
 	if err := cf.Validate(); err != nil {
 		return nil, errs.NewCommonError("build console sink failed", err)
 	}

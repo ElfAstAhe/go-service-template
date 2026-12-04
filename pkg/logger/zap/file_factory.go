@@ -2,7 +2,7 @@ package zap
 
 import (
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	v2 "github.com/ElfAstAhe/go-service-template/pkg/logger/v2"
+	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
@@ -11,7 +11,7 @@ type FileFactory struct {
 	opts *FileOptions
 }
 
-var _ v2.SinkFactory = (*FileFactory)(nil)
+var _ logger.SinkFactory = (*FileFactory)(nil)
 
 // FileFactoryBuilder создаёт экземпляр [FileFactory], применяя переданные функциональные опции [FileOption]
 // поверх конфигурации по умолчанию.
@@ -39,7 +39,7 @@ func (ff *FileFactory) Validate() error {
 }
 
 // Build валидирует конфигурацию и создаёт новый неинициализированный экземпляр [FileSink].
-func (ff *FileFactory) Build() (v2.Sink, error) {
+func (ff *FileFactory) Build() (logger.Sink, error) {
 	if err := ff.Validate(); err != nil {
 		return nil, errs.NewCommonError("build file sink failed", err)
 	}

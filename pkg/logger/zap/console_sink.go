@@ -6,7 +6,7 @@ import (
 	"syscall"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	v2 "github.com/ElfAstAhe/go-service-template/pkg/logger/v2"
+	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
@@ -20,7 +20,7 @@ type ConsoleSink struct {
 }
 
 var (
-	_ v2.Sink      = (*ConsoleSink)(nil)
+	_ logger.Sink  = (*ConsoleSink)(nil)
 	_ coreProvider = (*ConsoleSink)(nil)
 )
 

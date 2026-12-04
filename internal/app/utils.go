@@ -3,8 +3,8 @@ package app
 import (
 	"github.com/ElfAstAhe/go-service-template/internal/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	pkglog "github.com/ElfAstAhe/go-service-template/pkg/logger/v2"
-	pkglogzap "github.com/ElfAstAhe/go-service-template/pkg/logger/v2/zap"
+	pkglog "github.com/ElfAstAhe/go-service-template/pkg/logger"
+	pkglogzap "github.com/ElfAstAhe/go-service-template/pkg/logger/zap"
 )
 
 // BuildAppLoggerOptions формирует набор функциональных опций [pkglog.Option] для инициализации
