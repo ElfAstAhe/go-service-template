@@ -79,5 +79,5 @@ func logSettingsBuilder(keyPrefix, flagPrefix string) *pkgconf.SettingsBuilder {
 	return pkgconf.FullLogSettingsBuilder(keyPrefix, flagPrefix).
 		WithSubBuilder(pkgextconf.FullZapConsoleLogSettingsBuilder(keyPrefix+".console", flagPrefix)).
 		WithSubBuilder(pkgextconf.DefaultZapFileLogSettingsBuilder(keyPrefix+".file", flagPrefix).
-			WithTemplated(pkgextconf.TemplateKeyZapFileLogFilePath, pkgextconf.TemplateFlagZapFileLogFilePath, defaultLogFilePath, "%s log file path"))
+			WithTemplated(pkgextconf.TemplateKeyZapFileLogFilePath, pkgextconf.TemplateFlagZapFileLogFilePath, defaultLogFilePath, "%s file path"))
 }

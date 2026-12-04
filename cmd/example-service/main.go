@@ -43,14 +43,21 @@ func main() {
 
 	// 2. Initialize configured logger
 	startUpLog.Info("init logger")
-	err = v2.Init(app.BuildAppLoggerOptions(conf)...)
+	opts, err := app.BuildAppLoggerOptions(conf)
+	if err != nil {
+		startUpLog.Errorf("failed to build app logger options: %v", err)
+
+		panic(err)
+	}
+	err = v2.Init(opts...)
 	if err != nil {
 		startUpLog.Errorf("failed to init logger: %v", err)
 
 		panic(err)
 	}
 	log := v2.GetLogger("main")
-	oldLog, _ := log.(logger.Logger)
+	oldLog, ok := log.(logger.Logger)
+
 	defer func() {
 		_ = v2.Close()
 	}()

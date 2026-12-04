@@ -11,30 +11,30 @@ import (
 //
 //nolint:gosec // G101 : это флаги (параметры)
 const (
-	TemplateFlagHTTPAddress            string = "%s-http-address"               // CLI-флаг сетевого адреса HTTP слушателя
-	TemplateFlagHTTPReadTimeout        string = "%s-http-read-timeout"          // CLI-флаг лимита времени чтения заголовков и боди запроса
-	TemplateFlagHTTPWriteTimeout       string = "%s-http-write-timeout"         // CLI-флаг лимита времени записи байт ответа клиенту
-	TemplateFlagHTTPIdleTimeout        string = "%s-http-idle-timeout"          // CLI-флаг лимита времени простоя Keep-Alive HTTP сессий
-	TemplateFlagHTTPShutdownTimeout    string = "%s-http-shutdown-timeout"      // CLI-флаг таймаута мягкого гашения HTTP сервера
-	TemplateFlagHTTPPrivateKeyPath     string = "%s-http-private-key-path"      // CLI-флаг пути к приватному ключу шифрования TLS
-	TemplateFlagHTTPCertificatePath    string = "%s-http-certificate-path"      // CLI-флаг пути к SSL/TLS сертификату веб-сервера
-	TemplateFlagHTTPSecure             string = "%s-http-secure"                // CLI-флаг активации защищенного режима HTTPS (true/false)
-	TemplateFlagHTTPMaxRequestBodySize string = "%s-http-max-request-body-size" // CLI-флаг ограничения размера боди (Защита от DOS)
+	TemplateFlagHTTPAddress            string = "%s-address"               // CLI-флаг сетевого адреса HTTP слушателя
+	TemplateFlagHTTPReadTimeout        string = "%s-read-timeout"          // CLI-флаг лимита времени чтения заголовков и боди запроса
+	TemplateFlagHTTPWriteTimeout       string = "%s-write-timeout"         // CLI-флаг лимита времени записи байт ответа клиенту
+	TemplateFlagHTTPIdleTimeout        string = "%s-idle-timeout"          // CLI-флаг лимита времени простоя Keep-Alive HTTP сессий
+	TemplateFlagHTTPShutdownTimeout    string = "%s-shutdown-timeout"      // CLI-флаг таймаута мягкого гашения HTTP сервера
+	TemplateFlagHTTPPrivateKeyPath     string = "%s-private-key-path"      // CLI-флаг пути к приватному ключу шифрования TLS
+	TemplateFlagHTTPCertificatePath    string = "%s-certificate-path"      // CLI-флаг пути к SSL/TLS сертификату веб-сервера
+	TemplateFlagHTTPSecure             string = "%s-secure"                // CLI-флаг активации защищенного режима HTTPS (true/false)
+	TemplateFlagHTTPMaxRequestBodySize string = "%s-max-request-body-size" // CLI-флаг ограничения размера боди (Защита от DOS)
 )
 
 // Строковые ключи Viper-маппинга для иерархического связывания параметров HTTP/REST сервера.
 //
 //nolint:gosec // G101 : это ключи
 const (
-	TemplateKeyHTTPAddress            string = "http.address"
-	TemplateKeyHTTPReadTimeout        string = "http.read_timeout"
-	TemplateKeyHTTPWriteTimeout       string = "http.write_timeout"
-	TemplateKeyHTTPIdleTimeout        string = "http.idle_timeout"
-	TemplateKeyHTTPShutdownTimeout    string = "http.shutdown_timeout"
-	TemplateKeyHTTPPrivateKeyPath     string = "http.private_key_path"
-	TemplateKeyHTTPCertificatePath    string = "http.certificate_path"
-	TemplateKeyHTTPSecure             string = "http.secure"
-	TemplateKeyHTTPMaxRequestBodySize string = "http.max_request_body_size"
+	TemplateKeyHTTPAddress            string = "%s.address"
+	TemplateKeyHTTPReadTimeout        string = "%s.read_timeout"
+	TemplateKeyHTTPWriteTimeout       string = "%s.write_timeout"
+	TemplateKeyHTTPIdleTimeout        string = "%s.idle_timeout"
+	TemplateKeyHTTPShutdownTimeout    string = "%s.shutdown_timeout"
+	TemplateKeyHTTPPrivateKeyPath     string = "%s.private_key_path"
+	TemplateKeyHTTPCertificatePath    string = "%s.certificate_path"
+	TemplateKeyHTTPSecure             string = "%s.secure"
+	TemplateKeyHTTPMaxRequestBodySize string = "%s.max_request_body_size"
 )
 
 // Константные лимиты и дефолты HTTP/REST веб-сервера.

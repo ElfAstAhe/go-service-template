@@ -8,12 +8,12 @@ import (
 
 // CLI-флаги низкоуровневых параметров подключения и тюнинга пула реляционной СУБД.
 const (
-	TemplateFlagDBDriver          string = "%s-db-driver"            // CLI-флаг типа SQL-драйвера (postgres, mysql, etc.)
-	TemplateFlagDBDSN             string = "%s-db-dsn"               // CLI-флаг строки подключения Data Source Name
-	TemplateFlagDBMaxOpenConns    string = "%s-db-max-open-conns"    // CLI-флаг жесткого верхнего лимита открытых соединений СУБД
-	TemplateFlagDBMaxIdleConns    string = "%s-db-max-idle-conns"    // CLI-флаг жесткого лимита удерживаемых idle-сокетов пула
-	TemplateFlagDBMaxIdleLifetime string = "%s-db-max-idle-lifetime" // CLI-флаг лимита времени жизни idle-сессий СУБД
-	TemplateFlagDBConnTimeout     string = "%s-db-conn-timeout"      // CLI-флаг таймаута установки первичной сетевой сессии
+	TemplateFlagDBDriver          string = "%s-driver"            // CLI-флаг типа SQL-драйвера (postgres, mysql, etc.)
+	TemplateFlagDBDSN             string = "%s-dsn"               // CLI-флаг строки подключения Data Source Name
+	TemplateFlagDBMaxOpenConns    string = "%s-max-open-conns"    // CLI-флаг жесткого верхнего лимита открытых соединений СУБД
+	TemplateFlagDBMaxIdleConns    string = "%s-max-idle-conns"    // CLI-флаг жесткого лимита удерживаемых idle-сокетов пула
+	TemplateFlagDBMaxIdleLifetime string = "%s-max-idle-lifetime" // CLI-флаг лимита времени жизни idle-сессий СУБД
+	TemplateFlagDBConnTimeout     string = "%s-conn-timeout"      // CLI-флаг таймаута установки первичной сетевой сессии
 )
 
 // ====================================================================

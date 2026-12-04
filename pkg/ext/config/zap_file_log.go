@@ -9,7 +9,7 @@ import (
 
 // Шаблоны CLI-флагов для настройки файлового стока zap.
 const (
-	TemplateFlagZapFileLogEnabled          string = "%s-file-log"
+	TemplateFlagZapFileLogEnabled          string = "%s-file"
 	TemplateFlagZapFileLogLevel            string = "%s-file-level"
 	TemplateFlagZapFileLogEncoder          string = "%s-file-encoder"
 	TemplateFlagZapFileLogTimeEncoder      string = "%s-file-time-encoder"

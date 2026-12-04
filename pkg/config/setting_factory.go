@@ -64,7 +64,8 @@ var _ settingFactory = (*subBuilderFactory)(nil)
 
 func (sbf *subBuilderFactory) Build(parentKeyPrefix, parentFlagPrefix string) []*Setting {
 	fullKey := joinPrefixSuffix(parentKeyPrefix, sbf.child.keyPrefix, ".")
-	fullFlag := joinPrefixSuffix(parentFlagPrefix, sbf.child.flagPrefix, "-")
+	//	fullFlag := joinPrefixSuffix(parentFlagPrefix, sbf.child.flagPrefix, "-")
+	fullFlag := sbf.child.flagPrefix
 
 	return sbf.child.buildWithPrefixes(fullKey, fullFlag)
 }

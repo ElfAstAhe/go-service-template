@@ -8,14 +8,14 @@ import (
 
 // CLI-флаги для настройки транспортных параметров и KeepAlive-политик gRPC-сервера.
 const (
-	TemplateFlagGRPCAddress          string = "%s-grpc-address"            // CLI-флаг сетевого адреса gRPC слушателя
-	TemplateFlagGRPCMaxConnIdle      string = "%s-grpc-max-conn-idle"      // CLI-флаг лимита простоя HTTP/2 соединений
-	TemplateFlagGRPCMaxConnAge       string = "%s-grpc-max-conn-age"       // CLI-флаг лимита времени жизни коннекта (Ротация)
-	TemplateFlagGRPCMaxConnAgeGrace  string = "%s-grpc-max-conn-age-grace" // CLI-флаг Grace-периода мягкого закрытия старых gRPC запросов
-	TemplateFlagGRPCTimeout          string = "%s-grpc-timeout"            // CLI-флаг сетевого таймаута gRPC операций
-	TemplateFlagGRPCKeepAliveTime    string = "%s-grpc-keep-alive-time"    // CLI-флаг интервала пинга KeepAlive со стороны сервера
-	TemplateFlagGRPCKeepAliveTimeout string = "%s-grpc-keep-alive-timeout" // CLI-флаг таймаута ожидания ответа на KeepAlive пинг
-	TemplateFlagGRPCShutdownTimeout  string = "%s-grpc-shutdown-timeout"   // CLI-флаг таймаута мягкого гашения gRPC сервера
+	TemplateFlagGRPCAddress          string = "%s-address"            // CLI-флаг сетевого адреса gRPC слушателя
+	TemplateFlagGRPCMaxConnIdle      string = "%s-max-conn-idle"      // CLI-флаг лимита простоя HTTP/2 соединений
+	TemplateFlagGRPCMaxConnAge       string = "%s-max-conn-age"       // CLI-флаг лимита времени жизни коннекта (Ротация)
+	TemplateFlagGRPCMaxConnAgeGrace  string = "%s-max-conn-age-grace" // CLI-флаг Grace-периода мягкого закрытия старых gRPC запросов
+	TemplateFlagGRPCTimeout          string = "%s-timeout"            // CLI-флаг сетевого таймаута gRPC операций
+	TemplateFlagGRPCKeepAliveTime    string = "%s-keep-alive-time"    // CLI-флаг интервала пинга KeepAlive со стороны сервера
+	TemplateFlagGRPCKeepAliveTimeout string = "%s-keep-alive-timeout" // CLI-флаг таймаута ожидания ответа на KeepAlive пинг
+	TemplateFlagGRPCShutdownTimeout  string = "%s-shutdown-timeout"   // CLI-флаг таймаута мягкого гашения gRPC сервера
 )
 
 // ====================================================================
