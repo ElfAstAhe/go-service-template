@@ -188,22 +188,22 @@ func (_mock *MockCache[K, V]) Get(key K) (V, bool, error) {
 	var r0 V
 	var r1 bool
 	var r2 error
-	if returnFunc, ok := ret.Get(0).(func(K) (V, bool, error)); ok {
+	if returnFunc, ok1 := ret.Get(0).(func(K) (V, bool, error)); ok1 {
 		return returnFunc(key)
 	}
-	if returnFunc, ok := ret.Get(0).(func(K) V); ok {
+	if returnFunc, ok1 := ret.Get(0).(func(K) V); ok1 {
 		r0 = returnFunc(key)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(V)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(K) bool); ok {
+	if returnFunc, ok1 := ret.Get(1).(func(K) bool); ok1 {
 		r1 = returnFunc(key)
 	} else {
 		r1 = ret.Get(1).(bool)
 	}
-	if returnFunc, ok := ret.Get(2).(func(K) error); ok {
+	if returnFunc, ok1 := ret.Get(2).(func(K) error); ok1 {
 		r2 = returnFunc(key)
 	} else {
 		r2 = ret.Error(2)

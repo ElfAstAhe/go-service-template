@@ -69,11 +69,11 @@ func (_e *MockLogger_Expecter) Debug(args ...any) *MockLogger_Debug_Call {
 }
 
 func (_c *MockLogger_Debug_Call) Run(run func(args ...any)) *MockLogger_Debug_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 []any
 		var variadicArgs []any
-		if len(args) > 0 {
-			variadicArgs = args[0].([]any)
+		if len(args1) > 0 {
+			variadicArgs = args1[0].([]any)
 		}
 		arg0 = variadicArgs
 		run(
@@ -172,15 +172,15 @@ func (_e *MockLogger_Expecter) Debugf(format any, args ...any) *MockLogger_Debug
 }
 
 func (_c *MockLogger_Debugf_Call) Run(run func(format string, args ...any)) *MockLogger_Debugf_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
+		if args1[0] != nil {
+			arg0 = args1[0].(string)
 		}
 		var arg1 []any
 		var variadicArgs []any
-		if len(args) > 1 {
-			variadicArgs = args[1].([]any)
+		if len(args1) > 1 {
+			variadicArgs = args1[1].([]any)
 		}
 		arg1 = variadicArgs
 		run(
@@ -225,11 +225,11 @@ func (_e *MockLogger_Expecter) Error(args ...any) *MockLogger_Error_Call {
 }
 
 func (_c *MockLogger_Error_Call) Run(run func(args ...any)) *MockLogger_Error_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 []any
 		var variadicArgs []any
-		if len(args) > 0 {
-			variadicArgs = args[0].([]any)
+		if len(args1) > 0 {
+			variadicArgs = args1[0].([]any)
 		}
 		arg0 = variadicArgs
 		run(
@@ -328,15 +328,15 @@ func (_e *MockLogger_Expecter) Errorf(format any, args ...any) *MockLogger_Error
 }
 
 func (_c *MockLogger_Errorf_Call) Run(run func(format string, args ...any)) *MockLogger_Errorf_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
+		if args1[0] != nil {
+			arg0 = args1[0].(string)
 		}
 		var arg1 []any
 		var variadicArgs []any
-		if len(args) > 1 {
-			variadicArgs = args[1].([]any)
+		if len(args1) > 1 {
+			variadicArgs = args1[1].([]any)
 		}
 		arg1 = variadicArgs
 		run(
@@ -434,11 +434,11 @@ func (_e *MockLogger_Expecter) Info(args ...any) *MockLogger_Info_Call {
 }
 
 func (_c *MockLogger_Info_Call) Run(run func(args ...any)) *MockLogger_Info_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 []any
 		var variadicArgs []any
-		if len(args) > 0 {
-			variadicArgs = args[0].([]any)
+		if len(args1) > 0 {
+			variadicArgs = args1[0].([]any)
 		}
 		arg0 = variadicArgs
 		run(
@@ -537,15 +537,15 @@ func (_e *MockLogger_Expecter) Infof(format any, args ...any) *MockLogger_Infof_
 }
 
 func (_c *MockLogger_Infof_Call) Run(run func(format string, args ...any)) *MockLogger_Infof_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
+		if args1[0] != nil {
+			arg0 = args1[0].(string)
 		}
 		var arg1 []any
 		var variadicArgs []any
-		if len(args) > 1 {
-			variadicArgs = args[1].([]any)
+		if len(args1) > 1 {
+			variadicArgs = args1[1].([]any)
 		}
 		arg1 = variadicArgs
 		run(
@@ -590,11 +590,11 @@ func (_e *MockLogger_Expecter) Warn(args ...any) *MockLogger_Warn_Call {
 }
 
 func (_c *MockLogger_Warn_Call) Run(run func(args ...any)) *MockLogger_Warn_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 []any
 		var variadicArgs []any
-		if len(args) > 0 {
-			variadicArgs = args[0].([]any)
+		if len(args1) > 0 {
+			variadicArgs = args1[0].([]any)
 		}
 		arg0 = variadicArgs
 		run(
@@ -693,15 +693,15 @@ func (_e *MockLogger_Expecter) Warnf(format any, args ...any) *MockLogger_Warnf_
 }
 
 func (_c *MockLogger_Warnf_Call) Run(run func(format string, args ...any)) *MockLogger_Warnf_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
+		if args1[0] != nil {
+			arg0 = args1[0].(string)
 		}
 		var arg1 []any
 		var variadicArgs []any
-		if len(args) > 1 {
-			variadicArgs = args[1].([]any)
+		if len(args1) > 1 {
+			variadicArgs = args1[1].([]any)
 		}
 		arg1 = variadicArgs
 		run(

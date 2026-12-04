@@ -127,17 +127,17 @@ func (_mock *MockStorage[K]) Get(key K) ([]byte, bool) {
 
 	var r0 []byte
 	var r1 bool
-	if returnFunc, ok := ret.Get(0).(func(K) ([]byte, bool)); ok {
+	if returnFunc, ok1 := ret.Get(0).(func(K) ([]byte, bool)); ok1 {
 		return returnFunc(key)
 	}
-	if returnFunc, ok := ret.Get(0).(func(K) []byte); ok {
+	if returnFunc, ok1 := ret.Get(0).(func(K) []byte); ok1 {
 		r0 = returnFunc(key)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]byte)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(K) bool); ok {
+	if returnFunc, ok1 := ret.Get(1).(func(K) bool); ok1 {
 		r1 = returnFunc(key)
 	} else {
 		r1 = ret.Get(1).(bool)
