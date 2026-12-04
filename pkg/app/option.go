@@ -5,18 +5,10 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 )
 
 // Option определяет сигнатуру функциональной опции (конфигуратора) для гибкой настройки параметров приложения (Fluent API).
 type Option func(*BaseApplication)
-
-// WithLogger инжектирует центральный структурированный логгер верхнего уровня для подсистемы наблюдаемости рантайма.
-func WithLogger(logger logger.Logger) Option {
-	return func(app *BaseApplication) {
-		app.logger = logger
-	}
-}
 
 // WithOrchestrator принудительно привязывает приложение к центральному IoC/DI оркестратору графа зависимостей.
 func WithOrchestrator(orchestrator container.Orchestrator) Option {
