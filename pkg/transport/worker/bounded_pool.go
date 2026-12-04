@@ -51,7 +51,7 @@ func NewBoundedPool[D any](options ...BoundedPoolOption[D]) (*BoundedPool[D], er
 		name:       fmt.Sprintf(boundedPoolNameTemplate, opts.Name),
 		jobHandler: opts.JobHandler,
 		opts:       opts,
-		log:        opts.Logger.GetLogger(fmt.Sprintf(boundedPoolNameTemplate, opts.Name)),
+		log:        logger.GetLogger(fmt.Sprintf(boundedPoolNameTemplate, opts.Name)),
 		running:    new(atomic.Bool),
 	}
 	res.running.Store(false)

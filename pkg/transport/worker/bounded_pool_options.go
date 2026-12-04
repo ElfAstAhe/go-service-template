@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
@@ -36,9 +35,6 @@ type BoundedPoolOptions[D any] struct {
 
 	// StopTimeout Временной лимит (таймаут) на мягкое завершение обработки перед принудительным выходом
 	StopTimeout time.Duration
-
-	// Logger Логгер
-	Logger logger.Logger
 
 	// JobHandler обработчик
 	JobHandler PoolJobHandler[D]
@@ -72,9 +68,6 @@ func (bpo *BoundedPoolOptions[D]) Validate() error {
 	}
 	if utils.IsNil(bpo.JobHandler) {
 		return errs.NewTlCommonError("Validate", "job handler is required", nil)
-	}
-	if utils.IsNil(bpo.Logger) {
-		return errs.NewTlCommonError("Validate", "logger is required", nil)
 	}
 
 	return nil
@@ -116,13 +109,6 @@ func WithPoolCompleteProcess[D any](completeProcess bool) BoundedPoolOption[D] {
 func WithBoundedPoolStopTimeout[D any](stopTimeout time.Duration) BoundedPoolOption[D] {
 	return func(options *BoundedPoolOptions[D]) {
 		options.StopTimeout = stopTimeout
-	}
-}
-
-// WithBoundedPoolLogger настраивает worker pool logger
-func WithBoundedPoolLogger[D any](logger logger.Logger) BoundedPoolOption[D] {
-	return func(options *BoundedPoolOptions[D]) {
-		options.Logger = logger
 	}
 }
 

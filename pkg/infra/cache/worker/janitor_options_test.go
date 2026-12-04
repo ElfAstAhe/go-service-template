@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/infra/cache/mocks"
-	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	"github.com/ElfAstAhe/go-service-template/pkg/transport/worker"
 	"github.com/stretchr/testify/assert"
 )
@@ -30,7 +29,6 @@ func TestNewJanitorOptions_Defaults(t *testing.T) {
 
 func TestJanitorOptions_FluentAPI(t *testing.T) {
 	mockCache := mocks.NewMockCache[string, int](t)
-	mockLogger := mocks2.NewMockLogger(t)
 
 	opts := NewJanitorOptions[string, int]()
 
@@ -38,20 +36,17 @@ func TestJanitorOptions_FluentAPI(t *testing.T) {
 	WithJanitorStartInterval[string, int](15 * time.Millisecond)(opts)
 	WithJanitorScheduleInterval[string, int](45 * time.Millisecond)(opts)
 	WithJanitorStopTimeout[string, int](time.Second * 2)(opts)
-	WithJanitorLogger[string, int](mockLogger)(opts)
 	WithJanitorCache[string, int](mockCache)(opts)
 
 	assert.Equal(t, "cache-janitor", opts.Name)
 	assert.Equal(t, 15*time.Millisecond, opts.StartInterval)
 	assert.Equal(t, 45*time.Millisecond, opts.ScheduleInterval)
 	assert.Equal(t, time.Second*2, opts.StopTimeout)
-	assert.Equal(t, mockLogger, opts.Logger)
 	assert.Equal(t, mockCache, opts.Cache)
 }
 
 func TestJanitorOptions_Validate(t *testing.T) {
 	mockCache := mocks.NewMockCache[string, int](t)
-	mockLogger := mocks2.NewMockLogger(t)
 
 	var dummyDispatcher worker.TimerDispatcher = func(ctx context.Context, t time.Time) error { return nil }
 
@@ -64,7 +59,6 @@ func TestJanitorOptions_Validate(t *testing.T) {
 			name: "valid janitor options",
 			modify: func(o *JanitorOptions[string, int]) {
 				o.Name = "valid-janitor"
-				o.Logger = mockLogger
 				o.TimerDispatcher = dummyDispatcher
 				o.Cache = mockCache
 			},
@@ -74,7 +68,6 @@ func TestJanitorOptions_Validate(t *testing.T) {
 			name: "failed base validation empty name",
 			modify: func(o *JanitorOptions[string, int]) {
 				o.Name = ""
-				o.Logger = mockLogger
 				o.TimerDispatcher = dummyDispatcher
 				o.Cache = mockCache
 			},
@@ -84,7 +77,6 @@ func TestJanitorOptions_Validate(t *testing.T) {
 			name: "failed specific validation nil cache",
 			modify: func(o *JanitorOptions[string, int]) {
 				o.Name = "valid-janitor"
-				o.Logger = mockLogger
 				o.TimerDispatcher = dummyDispatcher
 				o.Cache = nil
 			},

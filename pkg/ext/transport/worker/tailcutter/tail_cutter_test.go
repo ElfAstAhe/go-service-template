@@ -26,8 +26,7 @@ func TestWorker_DataProvider(t *testing.T) {
 
 		opts := &Options{
 			PeriodicDispatcherOptions: &worker.PeriodicDispatcherOptions[string]{
-				Name:   "test",
-				Logger: mockLogger,
+				Name: "test",
 			},
 			CutEnabled:   true,
 			DataInterval: 5 * time.Minute,
@@ -66,8 +65,7 @@ func TestWorker_DataProvider(t *testing.T) {
 
 		opts := &Options{
 			PeriodicDispatcherOptions: &worker.PeriodicDispatcherOptions[string]{
-				Name:   "test",
-				Logger: mockLogger,
+				Name: "test",
 			},
 			CutEnabled:   false,
 			DataInterval: 5 * time.Minute,
@@ -99,8 +97,7 @@ func TestWorker_DataProvider(t *testing.T) {
 
 		opts := &Options{
 			PeriodicDispatcherOptions: &worker.PeriodicDispatcherOptions[string]{
-				Name:   "test",
-				Logger: mockLogger,
+				Name: "test",
 			},
 			CutEnabled:   true,
 			DataInterval: 5 * time.Minute,

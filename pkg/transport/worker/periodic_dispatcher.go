@@ -55,7 +55,6 @@ func NewPeriodicDispatcher[D comparable](options ...PeriodicDispatcherOption[D])
 		WithBoundedPoolDataCapacity[D](opts.DataCapacity),
 		WithPoolCompleteProcess[D](opts.CompleteProcess),
 		WithBoundedPoolStopTimeout[D](opts.StopTimeout),
-		WithBoundedPoolLogger[D](opts.Logger),
 		WithBoundedPoolJobHandler[D](opts.JobHandler),
 	)
 	if err != nil {
@@ -67,7 +66,7 @@ func NewPeriodicDispatcher[D comparable](options ...PeriodicDispatcherOption[D])
 		name:         fmt.Sprintf(periodicDispatcherNameTemplate, opts.Name),
 		workerPool:   pool,
 		opts:         opts,
-		log:          opts.Logger.GetLogger(fmt.Sprintf(periodicDispatcherNameTemplate, opts.Name)),
+		log:          logger.GetLogger(fmt.Sprintf(periodicDispatcherNameTemplate, opts.Name)),
 		dataProvider: opts.DataProvider,
 	}
 
@@ -77,7 +76,6 @@ func NewPeriodicDispatcher[D comparable](options ...PeriodicDispatcherOption[D])
 		WithPeriodicSchedulerStartInterval(opts.StartInterval),
 		WithPeriodicSchedulerScheduleInterval(opts.ScheduleInterval),
 		WithPeriodicSchedulerStopTimeout(opts.StopTimeout),
-		WithPeriodicSchedulerLogger(opts.Logger),
 		WithPeriodicSchedulerTimerDispatcher(res.timerDispatcher),
 	)
 	if err != nil {

@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
@@ -45,9 +44,6 @@ type PeriodicDispatcherOptions[D comparable] struct {
 	// StopTimeout Временной лимит (таймаут) на мягкое завершение активной итерации обработчика
 	StopTimeout time.Duration
 
-	// Logger Логгер
-	Logger logger.Logger
-
 	// JobHandler обработчик worker pool
 	JobHandler PoolJobHandler[D]
 
@@ -85,9 +81,6 @@ func (sdo *PeriodicDispatcherOptions[D]) Validate() error {
 	}
 	if utils.IsNil(sdo.JobHandler) {
 		return errs.NewTlCommonError("Validate", "job handler is required", nil)
-	}
-	if utils.IsNil(sdo.Logger) {
-		return errs.NewTlCommonError("Validate", "logger is required", nil)
 	}
 	if utils.IsNil(sdo.DataProvider) {
 		return errs.NewTlCommonError("Validate", "data provider is required", nil)
@@ -166,12 +159,5 @@ func WithPeriodicDispatcherStopTimeout[D comparable](timeout time.Duration) Peri
 func WithPeriodicDispatcherDataProvider[D comparable](dataProvider DispatcherDataProvider[D]) PeriodicDispatcherOption[D] {
 	return func(options *PeriodicDispatcherOptions[D]) {
 		options.DataProvider = dataProvider
-	}
-}
-
-// WithPeriodicDispatcherLogger настраивает scheduler dispatcher logger
-func WithPeriodicDispatcherLogger[D comparable](logger logger.Logger) PeriodicDispatcherOption[D] {
-	return func(options *PeriodicDispatcherOptions[D]) {
-		options.Logger = logger
 	}
 }

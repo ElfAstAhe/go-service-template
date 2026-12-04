@@ -5,18 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 )
 
 func TestBaseScheduler_SuccessLifecycle(t *testing.T) {
-	mockLogger := mocks.NewMockLogger(t)
-	mockLogger.On("GetLogger", mock.Anything).Return(mockLogger)
-	mockLogger.On("Debugf", mock.Anything, mock.Anything).Return()
-	mockLogger.On("Debugf", mock.Anything, mock.Anything, mock.Anything).Return()
-
 	dispatcherCalled := make(chan time.Time, 1)
 	timerDispatcher := func(ctx context.Context, eventTime time.Time) error {
 		dispatcherCalled <- eventTime
@@ -28,7 +21,6 @@ func TestBaseScheduler_SuccessLifecycle(t *testing.T) {
 		StartInterval:    5 * time.Millisecond,
 		ScheduleInterval: 20 * time.Millisecond,
 		StopTimeout:      50 * time.Millisecond,
-		Logger:           mockLogger,
 		TimerDispatcher:  timerDispatcher,
 	}
 

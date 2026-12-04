@@ -6,7 +6,6 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	"github.com/ElfAstAhe/go-service-template/pkg/ext/usecase"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/transport/worker"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
@@ -70,9 +69,6 @@ func (tco *Options) Validate() error {
 	//if utils.IsNil(tco.JobHandler) {
 	//	return errs.NewTlCommonError("Validate", "job handler is required", nil)
 	//}
-	if utils.IsNil(tco.Logger) {
-		return errs.NewTlCommonError("Validate", "logger is required", nil)
-	}
 	//if utils.IsNil(tco.DataProvider) {
 	//	return errs.NewTlCommonError("Validate", "data provider is required", nil)
 	//}
@@ -179,13 +175,6 @@ func WithTailCutUseCase(uc usecase.TailCutUseCase[string]) Option {
 func WithTailLimit(limit int) Option {
 	return func(options *Options) {
 		options.TailLimit = limit
-	}
-}
-
-// WithLogger настраивает logger
-func WithLogger(log logger.Logger) Option {
-	return func(options *Options) {
-		options.Logger = log
 	}
 }
 

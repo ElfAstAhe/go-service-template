@@ -46,7 +46,6 @@ func TestBaseSchedulerDispatcher_SuccessLifecycle(t *testing.T) {
 		ScheduleInterval: 50 * time.Millisecond,
 		StopTimeout:      100 * time.Millisecond,
 		DataProvider:     mockProvider.Execute,
-		Logger:           mockLogger,
 	}
 
 	dispatcher := &PeriodicDispatcher[string]{

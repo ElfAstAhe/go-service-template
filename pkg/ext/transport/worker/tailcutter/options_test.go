@@ -6,7 +6,6 @@ import (
 	"time"
 
 	mocks3 "github.com/ElfAstAhe/go-service-template/pkg/ext/usecase/mocks"
-	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	"github.com/ElfAstAhe/go-service-template/pkg/transport/worker"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -47,7 +46,6 @@ func TestTailCutterOptions_WithFunctions(t *testing.T) {
 }
 
 func TestTailCutterOptions_Validate(t *testing.T) {
-	mockLogger := mocks2.NewMockLogger(t)
 	var mockJobHandler worker.PoolJobHandler[string] = func(ctx context.Context, workerIndex int, data string) error { return nil }
 	var mockDataProvider worker.DispatcherDataProvider[string] = func(ctx context.Context, event time.Time) ([]string, error) { return nil, nil }
 	mockGetUC := mocks3.NewMockTailGetUseCase[string](t)
@@ -58,7 +56,6 @@ func TestTailCutterOptions_Validate(t *testing.T) {
 		opts.Name = "valid-tail-cutter"
 		opts.StopTimeout = time.Second * 5
 		opts.JobHandler = mockJobHandler
-		opts.Logger = mockLogger
 		opts.DataProvider = mockDataProvider
 		WithTailGetUseCase(mockGetUC)(opts)
 		WithTailCutUseCase(mockCutUC)(opts)
