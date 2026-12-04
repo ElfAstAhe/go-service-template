@@ -8,13 +8,11 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/app"
 	pkcontainer "github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 )
 
 type Application struct {
 	*app.BaseApplication
 	conf *config.Config
-	log  logger.Logger
 }
 
 var _ app.Application = (*Application)(nil)
@@ -26,28 +24,27 @@ func NewApplication(opts ...Option) (*Application, error) {
 	for _, opt := range opts {
 		opt(res)
 	}
-	orch := container.NewOrchestrator(res.conf, res.log)
+	orch := container.NewOrchestrator(res.conf)
 	pkcontainer.SetDefaultOrchestrator(orch)
 
 	// embed
 	res.BaseApplication = app.NewBaseApplication(
 		app.WithOrchestrator(orch),
-		app.WithLogger(res.log),
 		app.WithCloseTimeout(res.conf.App.CloseTimeout),
 		app.WithStopTimeout(res.conf.App.StopTimeout),
 	)
 	// orchestrator and containers
 	err := errors.Join(
-		res.GetOrchestrator().Register(container.NewAppContainer(res.GetOrchestrator(), res.log)),
-		res.GetOrchestrator().Register(container.NewToolsContainer(res.GetOrchestrator(), res.log)),
-		res.GetOrchestrator().Register(container.NewInfraContainer(res.GetOrchestrator(), res.log)),
-		res.GetOrchestrator().Register(container.NewPgContainer(res.GetOrchestrator(), res.log)),
-		res.GetOrchestrator().Register(container.NewRepositoryContainer(res.GetOrchestrator(), res.log)),
-		res.GetOrchestrator().Register(container.NewUseCaseContainer(res.GetOrchestrator(), res.log)),
-		res.GetOrchestrator().Register(container.NewFacadeContainer(res.GetOrchestrator(), res.log)),
-		res.GetOrchestrator().Register(container.NewServiceContainer(res.GetOrchestrator(), res.log)),
-		res.GetOrchestrator().Register(container.NewHTTPContainer(res.GetOrchestrator(), res.log)),
-		res.GetOrchestrator().Register(container.NewGRPCContainer(res.GetOrchestrator(), res.log)),
+		res.GetOrchestrator().Register(container.NewAppContainer(res.GetOrchestrator())),
+		res.GetOrchestrator().Register(container.NewToolsContainer(res.GetOrchestrator())),
+		res.GetOrchestrator().Register(container.NewInfraContainer(res.GetOrchestrator())),
+		res.GetOrchestrator().Register(container.NewPgContainer(res.GetOrchestrator())),
+		res.GetOrchestrator().Register(container.NewRepositoryContainer(res.GetOrchestrator())),
+		res.GetOrchestrator().Register(container.NewUseCaseContainer(res.GetOrchestrator())),
+		res.GetOrchestrator().Register(container.NewFacadeContainer(res.GetOrchestrator())),
+		res.GetOrchestrator().Register(container.NewServiceContainer(res.GetOrchestrator())),
+		res.GetOrchestrator().Register(container.NewHTTPContainer(res.GetOrchestrator())),
+		res.GetOrchestrator().Register(container.NewGRPCContainer(res.GetOrchestrator())),
 	)
 	if err != nil {
 		return nil, errs.NewCommonError("application create failed", err)

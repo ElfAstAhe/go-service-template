@@ -4,27 +4,30 @@ import (
 	pkgconf "github.com/ElfAstAhe/go-service-template/pkg/config"
 )
 
-func buildCommonSettings() pkgconf.Settings {
-	return pkgconf.Settings{
-		pkgconf.NewSetting("", pkgconf.FlagConfig, pkgconf.DefaultConfigFile, "application config file path"),
-	}
+const (
+	defaultDBDSN                string = "postgres://test:password@localhost:5432/test?sslmode=disable&search_path=example_service"
+	defaultTelemetryServiceName string = "example-service"
+	defaultConfigFile           string = "./example-service.yaml"
+)
+
+func buildSettings() pkgconf.Settings {
+	return pkgconf.NewRootSettingsBuilder().
+		WithSetting(pkgconf.KeyConfig, pkgconf.FlagConfig, defaultConfigFile, "application config file").
+		WithSubBuilder(appSettingsBuilder("app", "app")).
+		WithSubBuilder(pkgconf.FullHTTPSettingsBuilder("http", "http")).
+		WithSubBuilder(pkgconf.FullGRPCSettingsBuilder("grpc", "grpc")).
+		WithSubBuilder(logSettingsBuilder("log", "log")).
+		WithSubBuilder(dbSettingsBuilder()).
+		WithSubBuilder(telemetrySettingsBuilder()).
+		Build()
 }
 
-func buildHTTPSettings() pkgconf.Settings {
-	return append(pkgconf.BuildDefaultHTTPSettings(),
-		pkgconf.NewSetting(pkgconf.KeyHTTPPrivateKeyPath, pkgconf.FlagHTTPPrivateKeyPath, "", "http private key path"),
-		pkgconf.NewSetting(pkgconf.KeyHTTPCertificatePath, pkgconf.FlagHTTPCertificatePath, "", "http certificate path"),
-	)
+func dbSettingsBuilder() *pkgconf.SettingsBuilder {
+	return pkgconf.DefaultDBSettingsBuilder("db", "db").
+		WithTemplated(pkgconf.TemplateKeyDBDSN, pkgconf.TemplateFlagDBDSN, defaultDBDSN, "%s DB connection string")
 }
 
-func buildDBSettings() pkgconf.Settings {
-	return append(pkgconf.BuildDefaultDBSettings(),
-		pkgconf.NewSetting(pkgconf.KeyDBDSN, pkgconf.FlagDBDSN, "", "DB connection string"),
-	)
-}
-
-func buildTelemetrySettings() pkgconf.Settings {
-	return append(pkgconf.BuildDefaultTelemetrySettings(),
-		pkgconf.NewSetting(pkgconf.KeyTelemetryServiceName, pkgconf.FlagTelemetryServiceName, defaultNodeName, "telemetry service name"),
-	)
+func telemetrySettingsBuilder() *pkgconf.SettingsBuilder {
+	return pkgconf.DefaultTelemetrySettingsBuilder("telemetry", "telemetry").
+		WithTemplated(pkgconf.TemplateKeyTelemetryServiceName, pkgconf.TemplateFlagTelemetryServiceName, defaultTelemetryServiceName, "%s app service name")
 }

@@ -39,7 +39,7 @@ func NewBaseContainer(
 		name:         options.Name,
 		instances:    make(map[string]any),
 		orchestrator: options.Orchestrator,
-		logger:       options.Logger.GetLogger("BaseContainer"),
+		logger:       logger.GetLogger("BaseContainer"),
 	}
 }
 

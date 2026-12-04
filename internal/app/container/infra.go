@@ -7,7 +7,6 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	"github.com/ElfAstAhe/go-service-template/pkg/infra/metrics"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 )
 
 const (
@@ -23,13 +22,11 @@ var _ container.LazyContainer = (*InfraContainer)(nil)
 
 func NewInfraContainer(
 	orchestrator container.Orchestrator,
-	log logger.Logger,
 ) *InfraContainer {
 	return &InfraContainer{
 		BaseLazyContainer: container.NewBaseLazyContainer(
 			container.WithLazyName(InfraContainerName),
 			container.WithLazyOrchestrator(orchestrator),
-			container.WithLazyLogger(log),
 		),
 	}
 }

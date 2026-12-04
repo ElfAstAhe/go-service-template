@@ -45,50 +45,6 @@ func (_m *MockLogger) EXPECT() *MockLogger_Expecter {
 	return &MockLogger_Expecter{mock: &_m.Mock}
 }
 
-// Close provides a mock function for the type MockLogger
-func (_mock *MockLogger) Close() error {
-	ret := _mock.Called()
-
-	if len(ret) == 0 {
-		panic("no return value specified for Close")
-	}
-
-	var r0 error
-	if returnFunc, ok := ret.Get(0).(func() error); ok {
-		r0 = returnFunc()
-	} else {
-		r0 = ret.Error(0)
-	}
-	return r0
-}
-
-// MockLogger_Close_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Close'
-type MockLogger_Close_Call struct {
-	*mock.Call
-}
-
-// Close is a helper method to define mock.On call
-func (_e *MockLogger_Expecter) Close() *MockLogger_Close_Call {
-	return &MockLogger_Close_Call{Call: _e.mock.On("Close")}
-}
-
-func (_c *MockLogger_Close_Call) Run(run func()) *MockLogger_Close_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		run()
-	})
-	return _c
-}
-
-func (_c *MockLogger_Close_Call) Return(err error) *MockLogger_Close_Call {
-	_c.Call.Return(err)
-	return _c
-}
-
-func (_c *MockLogger_Close_Call) RunAndReturn(run func() error) *MockLogger_Close_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
 // Debug provides a mock function for the type MockLogger
 func (_mock *MockLogger) Debug(args ...any) {
 	if len(args) > 0 {
@@ -113,11 +69,11 @@ func (_e *MockLogger_Expecter) Debug(args ...any) *MockLogger_Debug_Call {
 }
 
 func (_c *MockLogger_Debug_Call) Run(run func(args ...any)) *MockLogger_Debug_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 []any
 		var variadicArgs []any
-		if len(args) > 0 {
-			variadicArgs = args[0].([]any)
+		if len(args1) > 0 {
+			variadicArgs = args1[0].([]any)
 		}
 		arg0 = variadicArgs
 		run(
@@ -216,15 +172,15 @@ func (_e *MockLogger_Expecter) Debugf(format any, args ...any) *MockLogger_Debug
 }
 
 func (_c *MockLogger_Debugf_Call) Run(run func(format string, args ...any)) *MockLogger_Debugf_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
+		if args1[0] != nil {
+			arg0 = args1[0].(string)
 		}
 		var arg1 []any
 		var variadicArgs []any
-		if len(args) > 1 {
-			variadicArgs = args[1].([]any)
+		if len(args1) > 1 {
+			variadicArgs = args1[1].([]any)
 		}
 		arg1 = variadicArgs
 		run(
@@ -269,11 +225,11 @@ func (_e *MockLogger_Expecter) Error(args ...any) *MockLogger_Error_Call {
 }
 
 func (_c *MockLogger_Error_Call) Run(run func(args ...any)) *MockLogger_Error_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 []any
 		var variadicArgs []any
-		if len(args) > 0 {
-			variadicArgs = args[0].([]any)
+		if len(args1) > 0 {
+			variadicArgs = args1[0].([]any)
 		}
 		arg0 = variadicArgs
 		run(
@@ -372,15 +328,15 @@ func (_e *MockLogger_Expecter) Errorf(format any, args ...any) *MockLogger_Error
 }
 
 func (_c *MockLogger_Errorf_Call) Run(run func(format string, args ...any)) *MockLogger_Errorf_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
+		if args1[0] != nil {
+			arg0 = args1[0].(string)
 		}
 		var arg1 []any
 		var variadicArgs []any
-		if len(args) > 1 {
-			variadicArgs = args[1].([]any)
+		if len(args1) > 1 {
+			variadicArgs = args1[1].([]any)
 		}
 		arg1 = variadicArgs
 		run(
@@ -402,8 +358,8 @@ func (_c *MockLogger_Errorf_Call) RunAndReturn(run func(format string, args ...a
 }
 
 // GetLogger provides a mock function for the type MockLogger
-func (_mock *MockLogger) GetLogger(logicEntry string) logger.Logger {
-	ret := _mock.Called(logicEntry)
+func (_mock *MockLogger) GetLogger(name string) logger.Logger {
+	ret := _mock.Called(name)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetLogger")
@@ -411,7 +367,7 @@ func (_mock *MockLogger) GetLogger(logicEntry string) logger.Logger {
 
 	var r0 logger.Logger
 	if returnFunc, ok := ret.Get(0).(func(string) logger.Logger); ok {
-		r0 = returnFunc(logicEntry)
+		r0 = returnFunc(name)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(logger.Logger)
@@ -426,12 +382,12 @@ type MockLogger_GetLogger_Call struct {
 }
 
 // GetLogger is a helper method to define mock.On call
-//   - logicEntry string
-func (_e *MockLogger_Expecter) GetLogger(logicEntry any) *MockLogger_GetLogger_Call {
-	return &MockLogger_GetLogger_Call{Call: _e.mock.On("GetLogger", logicEntry)}
+//   - name string
+func (_e *MockLogger_Expecter) GetLogger(name any) *MockLogger_GetLogger_Call {
+	return &MockLogger_GetLogger_Call{Call: _e.mock.On("GetLogger", name)}
 }
 
-func (_c *MockLogger_GetLogger_Call) Run(run func(logicEntry string)) *MockLogger_GetLogger_Call {
+func (_c *MockLogger_GetLogger_Call) Run(run func(name string)) *MockLogger_GetLogger_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 string
 		if args[0] != nil {
@@ -449,7 +405,7 @@ func (_c *MockLogger_GetLogger_Call) Return(logger1 logger.Logger) *MockLogger_G
 	return _c
 }
 
-func (_c *MockLogger_GetLogger_Call) RunAndReturn(run func(logicEntry string) logger.Logger) *MockLogger_GetLogger_Call {
+func (_c *MockLogger_GetLogger_Call) RunAndReturn(run func(name string) logger.Logger) *MockLogger_GetLogger_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -478,11 +434,11 @@ func (_e *MockLogger_Expecter) Info(args ...any) *MockLogger_Info_Call {
 }
 
 func (_c *MockLogger_Info_Call) Run(run func(args ...any)) *MockLogger_Info_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 []any
 		var variadicArgs []any
-		if len(args) > 0 {
-			variadicArgs = args[0].([]any)
+		if len(args1) > 0 {
+			variadicArgs = args1[0].([]any)
 		}
 		arg0 = variadicArgs
 		run(
@@ -581,15 +537,15 @@ func (_e *MockLogger_Expecter) Infof(format any, args ...any) *MockLogger_Infof_
 }
 
 func (_c *MockLogger_Infof_Call) Run(run func(format string, args ...any)) *MockLogger_Infof_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
+		if args1[0] != nil {
+			arg0 = args1[0].(string)
 		}
 		var arg1 []any
 		var variadicArgs []any
-		if len(args) > 1 {
-			variadicArgs = args[1].([]any)
+		if len(args1) > 1 {
+			variadicArgs = args1[1].([]any)
 		}
 		arg1 = variadicArgs
 		run(
@@ -634,11 +590,11 @@ func (_e *MockLogger_Expecter) Warn(args ...any) *MockLogger_Warn_Call {
 }
 
 func (_c *MockLogger_Warn_Call) Run(run func(args ...any)) *MockLogger_Warn_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 []any
 		var variadicArgs []any
-		if len(args) > 0 {
-			variadicArgs = args[0].([]any)
+		if len(args1) > 0 {
+			variadicArgs = args1[0].([]any)
 		}
 		arg0 = variadicArgs
 		run(
@@ -737,15 +693,15 @@ func (_e *MockLogger_Expecter) Warnf(format any, args ...any) *MockLogger_Warnf_
 }
 
 func (_c *MockLogger_Warnf_Call) Run(run func(format string, args ...any)) *MockLogger_Warnf_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
+		if args1[0] != nil {
+			arg0 = args1[0].(string)
 		}
 		var arg1 []any
 		var variadicArgs []any
-		if len(args) > 1 {
-			variadicArgs = args[1].([]any)
+		if len(args1) > 1 {
+			variadicArgs = args1[1].([]any)
 		}
 		arg1 = variadicArgs
 		run(

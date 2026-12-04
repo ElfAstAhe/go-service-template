@@ -1,76 +1,60 @@
 package config
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
-// flags templates
+// Шаблоны CLI-флагов для настройки пула воркеров (WorkerPool).
 const (
-	// TemplateFlagPoolWorkerCount кол-во обработчиков
+	// TemplateFlagPoolWorkerCount задаёт шаблон CLI-флага количества параллельных воркеров-обработчиков.
 	TemplateFlagPoolWorkerCount string = "%s-worker-count"
-
-	// TemplateFlagPoolDataCapacity емкость внутреннего фонового буфера
+	// TemplateFlagPoolDataCapacity задаёт шаблон CLI-флага буферной ёмкости внутреннего канала задач.
 	TemplateFlagPoolDataCapacity string = "%s-data-capacity"
-
-	// TemplateFlagPoolCompleteProcess признак завершения обработки при закрытии
+	// TemplateFlagPoolCompleteProcess задаёт шаблон CLI-флага завершения обработки накопившихся задач при остановке.
 	TemplateFlagPoolCompleteProcess string = "%s-complete-process"
-
-	// TemplateFlagPoolStopTimeout время на безопасную остановку и корректное завершение
+	// TemplateFlagPoolStopTimeout задаёт шаблон CLI-флага временного лимита на мягкое завершение обработки.
 	TemplateFlagPoolStopTimeout string = "%s-stop-timeout"
 )
 
-// keys templates
+// Шаблоны ключей конфигурации для настройки пула воркеров (WorkerPool).
 const (
-	// TemplateKeyPoolWorkerCount кол-во обработчиков
-	TemplateKeyPoolWorkerCount string = "%s.worker-count"
-
-	// TemplateKeyPoolDataCapacity емкость внутреннего фонового буфера
+	// TemplateKeyPoolWorkerCount задаёт шаблон ключа конфигурации количества параллельных воркеров-обработчиков.
+	TemplateKeyPoolWorkerCount string = "%s.worker_count"
+	// TemplateKeyPoolDataCapacity задаёт шаблон ключа конфигурации буферной ёмкости внутреннего канала задач.
 	TemplateKeyPoolDataCapacity string = "%s.data_capacity"
-
-	// TemplateKeyPoolCompleteProcess признак завершения обработки при закрытии
+	// TemplateKeyPoolCompleteProcess задаёт шаблон ключа конфигурации завершения обработки накопившихся задач при остановке.
 	TemplateKeyPoolCompleteProcess string = "%s.complete_process"
-
-	// TemplateKeyPoolStopTimeout время на безопасную остановку и корректное завершение
+	// TemplateKeyPoolStopTimeout задаёт шаблон ключа конфигурации временного лимита на мягкое завершение обработки.
 	TemplateKeyPoolStopTimeout string = "%s.stop_timeout"
 )
 
-// ====================================================================
-// Worker Pool Defaults
-// ====================================================================
-// Системные параметры по умолчанию для worker pool
+// Значения по умолчанию для параметров пула воркеров (WorkerPool).
 const (
-	// DefaultPoolWorkerCount - кол-во обработчиков
+	// DefaultPoolWorkerCount задаёт количество параллельных воркеров-обработчиков по умолчанию.
 	DefaultPoolWorkerCount int = 2
-
-	// DefaultPoolDataCapacity - емкость внутреннего фонового буфера
+	// DefaultPoolDataCapacity задаёт буферную ёмкость внутреннего канала задач по умолчанию.
 	DefaultPoolDataCapacity int = 100
-
-	// DefaultPoolCompleteProcess - признак завершения обработки при закрытии
+	// DefaultPoolCompleteProcess определяет, вычитывать ли буфер задач до конца при остановке пула.
 	DefaultPoolCompleteProcess bool = true
-
-	// DefaultPoolStopTimeout - время на безопасную остановку и корректное завершение
+	// DefaultPoolStopTimeout задаёт временной лимит по умолчанию на мягкое завершение обработки.
 	DefaultPoolStopTimeout time.Duration = 5 * time.Second
 )
 
-// WorkerPoolConfig инкапсулирует конфигурационные параметры емкости и политик останова пула воркеров.
+// WorkerPoolConfig инкапсулирует конфигурационные параметры ёмкости и политик останова пула воркеров.
 type WorkerPoolConfig struct {
-	// WorkerCount Количество параллельно запущенных горутин-обработчиков
+	// WorkerCount задаёт количество параллельно запущенных горутин-обработчиков.
 	WorkerCount int `mapstructure:"worker_count" json:"worker_count,omitempty" yaml:"worker_count,omitempty" toml:"worker_count,omitempty"`
-
-	// DataCapacity Буферная емкость внутреннего канала задач (Backpressure window)
+	// DataCapacity задаёт буферную ёмкость внутреннего канала задач (Backpressure window).
 	DataCapacity int `mapstructure:"data_capacity" json:"data_capacity,omitempty" yaml:"data_capacity,omitempty" toml:"data_capacity,omitempty"`
-
-	// CompleteProcess Флаг: вычитывать ли буфер до конца при закрытии канала (true) или тушить экстренно (false)
+	// CompleteProcess определяет, вычитывать ли буфер до конца при закрытии канала (true) или останавливать пул немедленно (false).
 	CompleteProcess bool `mapstructure:"complete_process" json:"complete_process,omitempty" yaml:"complete_process,omitempty" toml:"complete_process,omitempty"`
-
-	// StopTimeout Временной лимит (таймаут) на мягкое завершение обработки перед принудительным выходом
+	// StopTimeout задаёт временной лимит (таймаут) на мягкое завершение обработки перед принудительным выходом.
 	StopTimeout time.Duration `mapstructure:"stop_timeout" json:"stop_timeout,omitempty" yaml:"stop_timeout,omitempty" toml:"stop_timeout,omitempty"`
 }
 
-// NewWorkerPoolConfig — полный конструктор структуры конфигурации worker pool.
+// NewWorkerPoolConfig создаёт экземпляр [WorkerPoolConfig] с явно заданными параметрами.
 func NewWorkerPoolConfig(
 	workerCount int,
 	dataCapacity int,
@@ -85,7 +69,7 @@ func NewWorkerPoolConfig(
 	}
 }
 
-// NewDefaultWorkerPoolConfig собирает конфигурацию worker pool по умолчанию с наполнением системными дефолтами.
+// NewDefaultWorkerPoolConfig создаёт экземпляр [WorkerPoolConfig], заполненный значениями по умолчанию.
 func NewDefaultWorkerPoolConfig() *WorkerPoolConfig {
 	return NewWorkerPoolConfig(
 		DefaultPoolWorkerCount,
@@ -95,27 +79,33 @@ func NewDefaultWorkerPoolConfig() *WorkerPoolConfig {
 	)
 }
 
-// Validate выполняет строгую семантическую и математическую валидацию параметров worker pool на этапе запуска (Bootstrap Phase).
+// Validate выполняет семантическую и математическую проверку параметров пула воркеров на этапе запуска сервиса.
 func (wpc *WorkerPoolConfig) Validate() error {
 	if wpc.WorkerCount <= 0 {
-		return errs.NewConfigValidateError("worker pool", "worker count", "must be greater than 0", nil)
+		return errs.NewConfigValidateError("worker pool", "worker_count", "must be greater than 0", nil)
 	}
 	if wpc.DataCapacity <= 0 {
-		return errs.NewConfigValidateError("worker pool", "data capacity", "must be greater than 0", nil)
+		return errs.NewConfigValidateError("worker pool", "data_capacity", "must be greater than 0", nil)
 	}
 	if wpc.StopTimeout <= 0 {
-		return errs.NewConfigValidateError("worker pool", "stop timeout", "must be greater than 0", nil)
+		return errs.NewConfigValidateError("worker pool", "stop_timeout", "must be greater than 0", nil)
 	}
 
 	return nil
 }
 
-// BuildDefaultPoolSettings pool settings builder
-func BuildDefaultPoolSettings(keyPrefix, flagPrefix string) Settings {
-	return Settings{
-		NewSetting(fmt.Sprintf(TemplateKeyPoolWorkerCount, keyPrefix), fmt.Sprintf(TemplateFlagPoolWorkerCount, flagPrefix), DefaultPoolWorkerCount, fmt.Sprintf("%s worker count", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyPoolDataCapacity, keyPrefix), fmt.Sprintf(TemplateFlagPoolDataCapacity, keyPrefix), DefaultPoolDataCapacity, fmt.Sprintf("%s data capacity", keyPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyPoolCompleteProcess, keyPrefix), fmt.Sprintf(TemplateFlagPoolCompleteProcess, keyPrefix), DefaultPoolCompleteProcess, fmt.Sprintf("%s complete process", keyPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyPoolStopTimeout, keyPrefix), fmt.Sprintf(TemplateFlagPoolStopTimeout, keyPrefix), DefaultPoolStopTimeout, fmt.Sprintf("%s stop timeout", keyPrefix)),
-	}
+// DefaultWorkerPoolSettingsBuilder регистрирует базовый набор ключей и CLI-флагов
+// для конфигурации пула воркеров с заданными префиксами.
+func DefaultWorkerPoolSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyPoolWorkerCount, TemplateFlagPoolWorkerCount, DefaultPoolWorkerCount, "%s worker count").
+		WithTemplated(TemplateKeyPoolDataCapacity, TemplateFlagPoolDataCapacity, DefaultPoolDataCapacity, "%s data capacity").
+		WithTemplated(TemplateKeyPoolCompleteProcess, TemplateFlagPoolCompleteProcess, DefaultPoolCompleteProcess, "%s complete process").
+		WithTemplated(TemplateKeyPoolStopTimeout, TemplateFlagPoolStopTimeout, DefaultPoolStopTimeout, "%s stop timeout")
+}
+
+// FullWorkerPoolSettingsBuilder регистрирует полный набор ключей и CLI-флагов
+// для конфигурации пула воркеров с заданными префиксами.
+func FullWorkerPoolSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultWorkerPoolSettingsBuilder(keyPrefix, flagPrefix)
 }

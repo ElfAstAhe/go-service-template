@@ -19,10 +19,10 @@ type Decompress struct {
 }
 
 // NewDecompress — фабричный конструктор и инициализатор middleware декомпрессии трафика.
-func NewDecompress(maxRequestBodySize int64, logger logger.Logger) *Decompress {
+func NewDecompress(maxRequestBodySize int64) *Decompress {
 	return &Decompress{
 		maxRequestBodySize: maxRequestBodySize,
-		log:                logger.GetLogger("http_decompress_middleware"),
+		log:                logger.GetLogger("decompress middleware"),
 	}
 }
 

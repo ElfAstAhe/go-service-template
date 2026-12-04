@@ -24,7 +24,7 @@ type DBMigrator struct {
 var _ migration.Migrator = (*DBMigrator)(nil)
 
 // NewDBMigrator — фабричный конструктор мигратора Goose.
-func NewDBMigrator(db db.DB, logger logger.Logger) (*DBMigrator, error) {
+func NewDBMigrator(db db.DB) (*DBMigrator, error) {
 	return &DBMigrator{
 		db:  db,
 		log: logger.GetLogger("DB migrator"),

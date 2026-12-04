@@ -1,9 +1,5 @@
 package container
 
-import (
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
-)
-
 // LazyOption определяет сигнатуру функциональной опции (конфигуратора) для ленивых контейнеров.
 type LazyOption func(*LazyOptions)
 
@@ -31,15 +27,5 @@ func WithLazyOrchestrator(orchestrator Orchestrator) LazyOption {
 			o.Options = &Options{}
 		}
 		o.Orchestrator = orchestrator
-	}
-}
-
-// WithLazyLogger инжектирует структурированный логгер фреймворка в ленивый контейнер.
-func WithLazyLogger(logger logger.Logger) LazyOption {
-	return func(o *LazyOptions) {
-		if o.Options == nil {
-			o.Options = &Options{}
-		}
-		o.Logger = logger
 	}
 }

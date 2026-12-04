@@ -24,9 +24,9 @@ type BaseOrchestrator struct {
 }
 
 // NewBaseOrchestrator — фабричный конструктор базового оркестратора зависимостей.
-func NewBaseOrchestrator(log logger.Logger) *BaseOrchestrator {
+func NewBaseOrchestrator() *BaseOrchestrator {
 	return &BaseOrchestrator{
-		log:      log.GetLogger("BaseOrchestrator"),
+		log:      logger.GetLogger("BaseOrchestrator"),
 		items:    make(map[string]Container),
 		regOrder: make([]string, 0),
 	}

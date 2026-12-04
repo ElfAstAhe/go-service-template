@@ -43,6 +43,7 @@ func NewBaseApplication(opts ...Option) *BaseApplication {
 		ctx:    ctx,
 		cancel: cancel,
 		ready:  new(atomic.Bool),
+		logger: logger.GetLogger("BaseApplication"),
 	}
 
 	// Применяем мутаторы конфигурации Fluent API

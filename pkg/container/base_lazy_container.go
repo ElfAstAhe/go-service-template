@@ -46,13 +46,12 @@ func NewBaseLazyContainer(
 		BaseContainer: NewBaseContainer(
 			WithName(lazyOptions.Name),
 			WithOrchestrator(lazyOptions.Orchestrator),
-			WithLogger(lazyOptions.Logger),
 		),
 		names:      make(map[string]struct{}),
 		order:      make([]string, 0),
 		providers:  make(map[string]Provider),
 		inProgress: make(map[string]chan struct{}),
-		logger:     lazyOptions.Logger.GetLogger("BaseLazyContainer"),
+		logger:     logger.GetLogger("BaseLazyContainer"),
 	}
 }
 

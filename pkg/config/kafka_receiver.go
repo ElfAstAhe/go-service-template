@@ -1,7 +1,6 @@
 package config
 
 import (
-	"fmt"
 	"strings"
 	"time"
 
@@ -10,41 +9,41 @@ import (
 
 const (
 	// TemplateFlagKafkaReceiverBrokers брокеры
-	TemplateFlagKafkaReceiverBrokers string = "%s-brokers"
+	TemplateFlagKafkaReceiverBrokers string = "%s-krec-brokers"
 	// TemplateFlagKafkaReceiverTargetName topic/queue
-	TemplateFlagKafkaReceiverTargetName string = "%s-target-name"
+	TemplateFlagKafkaReceiverTargetName string = "%s-krec-target-name"
 	// TemplateFlagKafkaReceiverGroupID идентификатор группы
-	TemplateFlagKafkaReceiverGroupID string = "%s-group-id"
+	TemplateFlagKafkaReceiverGroupID string = "%s-krec-group-id"
 	// TemplateFlagKafkaReceiverPartition номер партиции
-	TemplateFlagKafkaReceiverPartition string = "%s-partition"
+	TemplateFlagKafkaReceiverPartition string = "%s-krec-partition"
 	// TemplateFlagKafkaReceiverConnectTimeout задает лимит времени на подключение к координатору группы брокеров
-	TemplateFlagKafkaReceiverConnectTimeout string = "%s-connect-timeout"
+	TemplateFlagKafkaReceiverConnectTimeout string = "%s-krec-connect-timeout"
 	// TemplateFlagKafkaReceiverShutdownTimeout время на безопасную остановку чтения и корректный выход из Consumer Group
-	TemplateFlagKafkaReceiverShutdownTimeout string = "%s-shutdown-timeout"
+	TemplateFlagKafkaReceiverShutdownTimeout string = "%s-krec-shutdown-timeout"
 	// TemplateFlagKafkaReceiverMinBytes минимальный объем данных (в байтах), который брокер должен собрать перед ответом
-	TemplateFlagKafkaReceiverMinBytes string = "%s-min-bytes"
+	TemplateFlagKafkaReceiverMinBytes string = "%s-krec-min-bytes"
 	// TemplateFlagKafkaReceiverMaxBytes максимальный объем данных, принимаемый за одну сетевую трансляцию (итерацию Fetch)
-	TemplateFlagKafkaReceiverMaxBytes string = "%s-max-bytes"
+	TemplateFlagKafkaReceiverMaxBytes string = "%s-krec-max-bytes"
 	// TemplateFlagKafkaReceiverMaxWait максимальное время ожидания брокера, если объем данных еще не достиг лимита MinBytes
-	TemplateFlagKafkaReceiverMaxWait string = "%s-max-wait"
+	TemplateFlagKafkaReceiverMaxWait string = "%s-krec-max-wait"
 	// TemplateFlagKafkaReceiverUsername пользователь
-	TemplateFlagKafkaReceiverUsername string = "%s-username"
+	TemplateFlagKafkaReceiverUsername string = "%s-krec-username"
 	// TemplateFlagKafkaReceiverPassword пароль
-	TemplateFlagKafkaReceiverPassword string = "%s-password"
+	TemplateFlagKafkaReceiverPassword string = "%s-krec-password"
 	// TemplateFlagKafkaReceiverHeartbeatInterval частота фонового пинга ("я жив") к координатору группы
-	TemplateFlagKafkaReceiverHeartbeatInterval string = "%s-heartbeat-interval"
+	TemplateFlagKafkaReceiverHeartbeatInterval string = "%s-krec-heartbeat-interval"
 	// TemplateFlagKafkaReceiverSessionTimeout таймаут отсутствия пингов, после которого брокер считает под мертвым и запускает ребаланс
-	TemplateFlagKafkaReceiverSessionTimeout string = "%s-session-timeout"
+	TemplateFlagKafkaReceiverSessionTimeout string = "%s-krec-session-timeout"
 	// TemplateFlagKafkaReceiverRebalanceTimeout время, выделяемое воркеру на доработку текущей пачки и сдачу партиций при ребалансе
-	TemplateFlagKafkaReceiverRebalanceTimeout string = "%s-rebalance-timeout"
+	TemplateFlagKafkaReceiverRebalanceTimeout string = "%s-krec-rebalance-timeout"
 	// TemplateFlagKafkaReceiverReadTimeout низкоуровневый таймаут сетевого сокета на чтение. Уходит в Dialer
-	TemplateFlagKafkaReceiverReadTimeout string = "%s-read-timeout"
+	TemplateFlagKafkaReceiverReadTimeout string = "%s-krec-read-timeout"
 	// TemplateFlagKafkaReceiverMaxAttempts количество попыток переподключения до возврата критической ошибки
-	TemplateFlagKafkaReceiverMaxAttempts string = "%s-max-attempts"
+	TemplateFlagKafkaReceiverMaxAttempts string = "%s-krec-max-attempts"
 	// TemplateFlagKafkaReceiverQueueCapacity емкость внутреннего фонового буфера предвыборки сообщений из сети
-	TemplateFlagKafkaReceiverQueueCapacity string = "%s-queue-capacity"
+	TemplateFlagKafkaReceiverQueueCapacity string = "%s-krec-queue-capacity"
 	// TemplateFlagKafkaReceiverStartOffset определяет точку старта, если для Consumer Group еще нет сохраненного оффсета ("first" или "last")
-	TemplateFlagKafkaReceiverStartOffset string = "%s-start-offset"
+	TemplateFlagKafkaReceiverStartOffset string = "%s-krec-start-offset"
 )
 
 const (
@@ -66,10 +65,6 @@ const (
 	TemplateKeyKafkaReceiverMaxBytes string = "%s.max_bytes"
 	// TemplateKeyKafkaReceiverMaxWait максимальное время ожидания брокера, если объем данных еще не достиг лимита MinBytes
 	TemplateKeyKafkaReceiverMaxWait string = "%s.max_wait"
-	// TemplateKeyKafkaReceiverUsername пользователь
-	TemplateKeyKafkaReceiverUsername string = "%s.username"
-	// TemplateKeyKafkaReceiverPassword пароль
-	TemplateKeyKafkaReceiverPassword string = "%s.password"
 	// TemplateKeyKafkaReceiverHeartbeatInterval частота фонового пинга ("я жив") к координатору группы
 	TemplateKeyKafkaReceiverHeartbeatInterval string = "%s.heartbeat_interval"
 	// TemplateKeyKafkaReceiverSessionTimeout таймаут отсутствия пингов, после которого брокер считает под мертвым и запускает ребаланс
@@ -167,8 +162,9 @@ type KafkaReceiverConfig struct {
 	MaxWait time.Duration `mapstructure:"max_wait" json:"max_wait,omitempty" yaml:"max_wait,omitempty" toml:"max_wait,omitempty"`
 
 	// Безопасность и Аутентификация (SASL/PLAIN + TLS контур)
-	Username string `mapstructure:"username" json:"username,omitempty" yaml:"username,omitempty" toml:"username,omitempty"`
-	Password string `mapstructure:"password" json:"password,omitempty" yaml:"password,omitempty" toml:"password,omitempty"`
+
+	// Creds basic server credentials
+	Creds *BasicCredentialConfig `mapstructure:"creds" json:"creds,omitempty" yaml:"creds,omitempty" toml:"creds,omitempty"`
 
 	// Расширенные таймауты координации группы и сокетов
 
@@ -202,8 +198,7 @@ func NewKafkaReceiverConfig(
 	minBytes int,
 	maxBytes int,
 	maxWait time.Duration,
-	username string,
-	password string,
+	creds *BasicCredentialConfig,
 	heartbeatInterval time.Duration,
 	sessionTimeout time.Duration,
 	rebalanceTimeout time.Duration,
@@ -222,8 +217,7 @@ func NewKafkaReceiverConfig(
 		MinBytes:          minBytes,
 		MaxBytes:          maxBytes,
 		MaxWait:           maxWait,
-		Username:          username,
-		Password:          password,
+		Creds:             creds,
 		HeartbeatInterval: heartbeatInterval,
 		SessionTimeout:    sessionTimeout,
 		RebalanceTimeout:  rebalanceTimeout,
@@ -246,8 +240,7 @@ func NewDefaultKafkaReceiverConfig() *KafkaReceiverConfig {
 		DefaultKafkaReceiverMinBytes,
 		DefaultKafkaReceiverMaxBytes,
 		DefaultKafkaReceiverMaxWait,
-		"",
-		"",
+		NewDefaultBasicCredentialConfig(),
 		DefaultKafkaReceiverHeartbeatInterval,
 		DefaultKafkaReceiverSessionTimeout,
 		DefaultKafkaReceiverRebalanceTimeout,
@@ -305,35 +298,32 @@ func (krc *KafkaReceiverConfig) Validate() error {
 	return nil
 }
 
-// BuildDefaultKafkaReceiverSettings kafka receiver settings builder
-//
-// # ВНИМАНИЕ!!!
-//
-// Сюда не входят:
-//
-// TemplateKeyKafkaReceiverTargetName TemplateFlagKafkaReceiverTargetName
-// TemplateKeyKafkaReceiverGroupID TemplateFlagKafkaReceiverGroupID
-// TemplateKeyKafkaReceiverUsername TemplateFlagKafkaReceiverUsername
-// TemplateKeyKafkaReceiverPassword TemplateFlagKafkaReceiverPassword
-func BuildDefaultKafkaReceiverSettings(keyPrefix, flagPrefix string) Settings {
-	return Settings{
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverBrokers, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverBrokers, flagPrefix), DefaultKafkaBrokers, fmt.Sprintf("%s kafka brokers, separated by comma, like: localhost:9092,localhost:9093", flagPrefix)),
-		//NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverTargetName, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverTargetName, flagPrefix), "", fmt.Sprintf("%s kafka queue/topic name", flagPrefix)),
-		//NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverGroupID, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverGroupID, flagPrefix), "", fmt.Sprintf("%s kafka group id", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverPartition, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverPartition, flagPrefix), DefaultKafkaReceiverPartition, fmt.Sprintf("%s kafka partition", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverConnectTimeout, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverConnectTimeout, flagPrefix), DefaultKafkaReceiverConnectTimeout, fmt.Sprintf("%s kafka connect timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverShutdownTimeout, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverShutdownTimeout, flagPrefix), DefaultKafkaReceiverShutdownTimeout, fmt.Sprintf("%s kafka shutdown timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverMinBytes, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverMinBytes, flagPrefix), DefaultKafkaReceiverMinBytes, fmt.Sprintf("%s kafka min bytes", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverMaxBytes, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverMaxBytes, flagPrefix), DefaultKafkaReceiverMaxBytes, fmt.Sprintf("%s kafka max bytes", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverMaxWait, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverMaxWait, flagPrefix), DefaultKafkaReceiverMaxWait, fmt.Sprintf("%s kafka max wait", flagPrefix)),
-		//NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverUsername, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverUsername, flagPrefix), "", fmt.Sprintf("%s kafka username", flagPrefix)),
-		//NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverPassword, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverPassword, keyPrefix), "", fmt.Sprintf("%s kafka password", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverHeartbeatInterval, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverHeartbeatInterval, flagPrefix), DefaultKafkaReceiverHeartbeatInterval, fmt.Sprintf("%s kafka heartbeat interval", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverSessionTimeout, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverSessionTimeout, flagPrefix), DefaultKafkaReceiverSessionTimeout, fmt.Sprintf("%s kafka session timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverRebalanceTimeout, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverRebalanceTimeout, flagPrefix), DefaultKafkaReceiverRebalanceTimeout, fmt.Sprintf("%s kafka rebalance timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverReadTimeout, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverReadTimeout, flagPrefix), DefaultKafkaReceiverReadTimeout, fmt.Sprintf("%s kafka read timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverMaxAttempts, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverMaxAttempts, flagPrefix), DefaultKafkaReceiverMaxAttempts, fmt.Sprintf("%s kafka max attempts", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverQueueCapacity, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverQueueCapacity, flagPrefix), DefaultKafkaReceiverQueueCapacity, fmt.Sprintf("%s kafka queue capacity", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverStartOffset, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverStartOffset, flagPrefix), DefaultKafkaReceiverStartOffset, fmt.Sprintf("%s kafka start offset", flagPrefix)),
-	}
+// DefaultKafkaReceiverSettingsBuilder kafka receiver settings with default SettingsBuilder
+func DefaultKafkaReceiverSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyKafkaReceiverBrokers, TemplateFlagKafkaReceiverBrokers, DefaultKafkaBrokers, "%s kafka brokers, separated by comma, like: localhost:9092,localhost:9093").
+		WithTemplated(TemplateKeyKafkaReceiverPartition, TemplateFlagKafkaReceiverPartition, DefaultKafkaReceiverPartition, "%s kafka partition").
+		WithTemplated(TemplateKeyKafkaReceiverConnectTimeout, TemplateFlagKafkaReceiverConnectTimeout, DefaultKafkaReceiverConnectTimeout, "%s kafka connect timeout").
+		WithTemplated(TemplateKeyKafkaReceiverShutdownTimeout, TemplateFlagKafkaReceiverShutdownTimeout, DefaultKafkaReceiverShutdownTimeout, "%s kafka shutdown timeout").
+		WithTemplated(TemplateKeyKafkaReceiverMinBytes, TemplateFlagKafkaReceiverMinBytes, DefaultKafkaReceiverMinBytes, "%s kafka min bytes").
+		WithTemplated(TemplateKeyKafkaReceiverMaxBytes, TemplateFlagKafkaReceiverMaxBytes, DefaultKafkaReceiverMaxBytes, "%s kafka max bytes").
+		WithTemplated(TemplateKeyKafkaReceiverMaxWait, TemplateFlagKafkaReceiverMaxWait, DefaultKafkaReceiverMaxWait, "%s kafka max wait").
+		WithTemplated(TemplateKeyKafkaReceiverHeartbeatInterval, TemplateFlagKafkaReceiverHeartbeatInterval, DefaultKafkaReceiverHeartbeatInterval, "%s kafka heartbeat interval").
+		WithTemplated(TemplateKeyKafkaReceiverSessionTimeout, TemplateFlagKafkaReceiverSessionTimeout, DefaultKafkaReceiverSessionTimeout, "%s kafka session timeout").
+		WithTemplated(TemplateKeyKafkaReceiverRebalanceTimeout, TemplateFlagKafkaReceiverRebalanceTimeout, DefaultKafkaReceiverRebalanceTimeout, "%s kafka rebalance timeout").
+		WithTemplated(TemplateKeyKafkaReceiverReadTimeout, TemplateFlagKafkaReceiverReadTimeout, DefaultKafkaReceiverReadTimeout, "%s kafka read timeout").
+		WithTemplated(TemplateKeyKafkaReceiverMaxAttempts, TemplateFlagKafkaReceiverMaxAttempts, DefaultKafkaReceiverMaxAttempts, "%s kafka max attempts").
+		WithTemplated(TemplateKeyKafkaReceiverQueueCapacity, TemplateFlagKafkaReceiverQueueCapacity, DefaultKafkaReceiverQueueCapacity, "%s kafka queue capacity").
+		WithTemplated(TemplateKeyKafkaReceiverStartOffset, TemplateFlagKafkaReceiverStartOffset, DefaultKafkaReceiverStartOffset, "%s kafka start offset")
+}
+
+// FullKafkaReceiverSettingsBuilder kafka receiver all settings SettingsBuilder
+func FullKafkaReceiverSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultKafkaReceiverSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyKafkaReceiverTargetName, TemplateFlagKafkaReceiverTargetName, "", "%s kafka queue/topic name").
+		WithTemplated(TemplateKeyKafkaReceiverGroupID, TemplateFlagKafkaReceiverGroupID, "", "%s kafka consumer group id").
+		WithSubBuilder(NewSettingsBuilder("creds", "").
+			WithTemplated(TemplateKeyBasicCredsUsername, TemplateFlagKafkaReceiverUsername, "", "%s kafka server username").
+			WithTemplated(TemplateKeyBasicCredsPassword, TemplateFlagKafkaReceiverPassword, "", "%s kafka server password"),
+		)
 }

@@ -6,71 +6,70 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
-// CLI-флаги подсистемы структурированного логирования.
+// Шаблоны CLI-флагов для настройки корневых параметров подсистемы логирования.
 const (
-	FlagLogLevel  string = "log-level"  // CLI-флаг глубины логирования (debug/info/warn/error)
-	FlagLogFormat string = "log-format" // CLI-флаг формата вывода (json/console)
+	TemplateFlagLogStackTraceLevel string = "%s-stack-trace-level"
+	TemplateFlagLogCaller          string = "%s-caller"
 )
 
-// ====================================================================
-// logging
-// ====================================================================
-// Строковые ключи Viper-маппинга для иерархического связывания параметров логирования.
+// Шаблоны ключей конфигурации для иерархического связывания корневых параметров логирования.
 const (
-	KeyLogLevel  string = "log.level"
-	KeyLogFormat string = "log.format"
+	TemplateKeyLogStackTraceLevel string = "%s.stack_trace_level"
+	TemplateKeyLogCaller          string = "%s.caller"
 )
 
-// ====================================================================
-// logger defaults
-// ====================================================================
-// Настройки по умолчанию для подсистемы логирования.
+// Значения по умолчанию для корневых параметров подсистемы логирования.
 const (
-	DefaultLogLevel  string = "info"    // Базовый уровень фильтрации логов фреймворка
-	DefaultLogFormat string = "console" // Базовый формат вывода (console для локальной разработки)
+	DefaultLogStackTraceLevel string = "error"
+	DefaultLogCaller          bool   = true
 )
 
-// LogConfig — уровни и формат логирования
-//
-// Инкапсулирует конфигурационные параметры подсистемы логирования фреймворка,
-// включая глубину фильтрации (Level), формат кодирования (Format) и пути вывода.
-// ToDo: Need refactoring!
+// LogConfig определяет корневые параметры подсистемы логирования, общие для всех приёмников.
 type LogConfig struct {
-	Level    string `mapstructure:"level" json:"level,omitempty" yaml:"level,omitempty" toml:"level,omitempty"`     // debug, info, warn, error
-	Format   string `mapstructure:"format" json:"format,omitempty" yaml:"format,omitempty" toml:"format,omitempty"` // json, console
-	FilePath string `mapstructure:"file_path" json:"file_path,omitempty" yaml:"file_path,omitempty" toml:"file_path,omitempty"`
+	// StackTraceLevel задаёт минимальный уровень важности сообщений, начиная с которого захватывается стектрейс (debug, info, warn, error).
+	StackTraceLevel string `mapstructure:"stack_trace_level" json:"stack_trace_level,omitempty" yaml:"stack_trace_level,omitempty" toml:"stack_trace_level,omitempty"`
+	// Caller включает или отключает фиксацию имени файла и номера строки места вызова лога.
+	Caller bool `mapstructure:"caller" json:"caller,omitempty" yaml:"caller,omitempty" toml:"caller,omitempty"`
 }
 
-// NewLogConfig — фабричный конструктор конфигурации подсистемы логирования.
-func NewLogConfig(level, format string, filePath string) *LogConfig {
+// NewLogConfig создаёт экземпляр [LogConfig] с явно заданными параметрами.
+func NewLogConfig(
+	stackTraceLevel string,
+	caller bool,
+) *LogConfig {
 	return &LogConfig{
-		Level:  level,
-		Format: format,
+		StackTraceLevel: stackTraceLevel,
+		Caller:          caller,
 	}
 }
 
-// NewDefaultLogConfig собирает конфигурацию логгера по умолчанию, наполняя её системными константными дефолтами.
+// NewDefaultLogConfig создаёт экземпляр [LogConfig], заполненный значениями по умолчанию.
 func NewDefaultLogConfig() *LogConfig {
-	return NewLogConfig(DefaultLogLevel, DefaultLogFormat, "")
+	return NewLogConfig(
+		DefaultLogStackTraceLevel,
+		DefaultLogCaller,
+	)
 }
 
-// Validate осуществляет семантическую проверку конфигурации логирования на этапе запуска приложения (Bootstrap Phase).
-// Предотвращает старт системы наблюдения с незаданными уровнями или пустыми форматами вывода.
+// Validate проверяет корректность корневых параметров конфигурации логирования.
 func (lc *LogConfig) Validate() error {
-	if strings.TrimSpace(lc.Level) == "" {
-		return errs.NewConfigValidateError("log", "level", "must not be empty", nil)
-	}
-	if strings.TrimSpace(lc.Format) == "" {
-		return errs.NewConfigValidateError("log", "format", "must not be empty", nil)
+	if strings.TrimSpace(lc.StackTraceLevel) == "" {
+		return errs.NewConfigValidateError("log", "stack_trace_level", "is required", nil)
 	}
 
 	return nil
 }
 
-// BuildDefaultLogSettings log settings builder
-func BuildDefaultLogSettings() Settings {
-	return Settings{
-		NewSetting(KeyLogLevel, FlagLogLevel, DefaultLogLevel, "log level"),
-		NewSetting(KeyLogFormat, FlagLogFormat, DefaultLogFormat, "log format"),
-	}
+// DefaultLogSettingsBuilder регистрирует базовый набор ключей и CLI-флагов
+// для корневой конфигурации логирования с заданными префиксами.
+func DefaultLogSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyLogStackTraceLevel, TemplateFlagLogStackTraceLevel, DefaultLogStackTraceLevel, "%s log stack trace level").
+		WithTemplated(TemplateKeyLogCaller, TemplateFlagLogCaller, DefaultLogCaller, "%s log caller")
+}
+
+// FullLogSettingsBuilder регистрирует полный набор ключей и CLI-флагов
+// для корневой конфигурации логирования с заданными префиксами.
+func FullLogSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+	return DefaultLogSettingsBuilder(keyPrefix, flagPrefix)
 }

@@ -54,17 +54,17 @@ func (_mock *MockEvictionPolicy[K]) Evict() (K, bool) {
 
 	var r0 K
 	var r1 bool
-	if returnFunc, ok := ret.Get(0).(func() (K, bool)); ok {
+	if returnFunc, ok1 := ret.Get(0).(func() (K, bool)); ok1 {
 		return returnFunc()
 	}
-	if returnFunc, ok := ret.Get(0).(func() K); ok {
+	if returnFunc, ok1 := ret.Get(0).(func() K); ok1 {
 		r0 = returnFunc()
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(K)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func() bool); ok {
+	if returnFunc, ok1 := ret.Get(1).(func() bool); ok1 {
 		r1 = returnFunc()
 	} else {
 		r1 = ret.Get(1).(bool)

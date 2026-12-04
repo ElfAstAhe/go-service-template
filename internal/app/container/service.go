@@ -6,7 +6,6 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 )
 
 type ServiceContainer struct {
@@ -18,13 +17,11 @@ var _ container.LazyContainer = (*ServiceContainer)(nil)
 
 func NewServiceContainer(
 	orchestrator container.Orchestrator,
-	log logger.Logger,
 ) *ServiceContainer {
 	return &ServiceContainer{
 		BaseLazyContainer: container.NewBaseLazyContainer(
 			container.WithLazyName(ServiceContainerName),
 			container.WithLazyOrchestrator(orchestrator),
-			container.WithLazyLogger(log),
 		),
 	}
 }

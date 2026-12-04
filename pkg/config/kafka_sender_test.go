@@ -18,7 +18,7 @@ func TestKafkaSenderConfig_Validate_Success(t *testing.T) {
 		3,
 		100*time.Millisecond,
 		2*time.Second,
-		"", "", // Без авторизации для локалхоста
+		NewBasicCredentialConfig("", ""), // Без авторизации для локалхоста
 		100,
 		1048576,
 		10*time.Millisecond,
@@ -51,7 +51,7 @@ func TestKafkaSenderConfig_Validate_Failures(t *testing.T) {
 			3,
 			100*time.Millisecond,
 			2*time.Second,
-			"", "",
+			NewBasicCredentialConfig("", ""),
 			100,
 			1048576,
 			10*time.Millisecond,

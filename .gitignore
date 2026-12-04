@@ -36,3 +36,5 @@ go.work.sum
 /.run/
 /bin/
 /configs/gemini_cli.txt
+/example-service.log
+/test.log

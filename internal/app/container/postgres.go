@@ -8,7 +8,6 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/db"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/migration"
 	"github.com/hellofresh/health-go/v5"
 	healthPg "github.com/hellofresh/health-go/v5/checks/pgx5"
@@ -31,13 +30,11 @@ var _ container.LazyContainer = (*PgContainer)(nil)
 
 func NewPgContainer(
 	orchestrator container.Orchestrator,
-	log logger.Logger,
 ) *PgContainer {
 	return &PgContainer{
 		BaseLazyContainer: container.NewBaseLazyContainer(
 			container.WithLazyName(DBContainerName),
 			container.WithLazyOrchestrator(orchestrator),
-			container.WithLazyLogger(log),
 		),
 	}
 }

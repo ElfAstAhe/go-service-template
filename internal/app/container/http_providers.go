@@ -8,7 +8,6 @@ import (
 	"github.com/ElfAstAhe/go-service-template/internal/transport/rest"
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/transport/http"
 	"github.com/hellofresh/health-go/v5"
 )
@@ -16,10 +15,6 @@ import (
 //goland:noinspection DuplicatedCode
 func (hc *HTTPContainer) providerChiRouter() (any, error) {
 	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
-	if err != nil {
-		return nil, errs.NewContainerError(hc.GetName(), "provider: retrieve instance failed", err)
-	}
-	logInst, err := container.GetInstance[logger.Logger](InstanceLogger)
 	if err != nil {
 		return nil, errs.NewContainerError(hc.GetName(), "provider: retrieve instance failed", err)
 	}
@@ -43,7 +38,6 @@ func (hc *HTTPContainer) providerChiRouter() (any, error) {
 	return rest.NewAppChiRouter(
 		confInst.HTTP,
 		confInst.Telemetry,
-		logInst,
 		healthInst,
 		nil,
 		readyz,
@@ -58,10 +52,6 @@ func (hc *HTTPContainer) providerHTTPRunner() (any, error) {
 	if err != nil {
 		return nil, errs.NewContainerError(hc.GetName(), "provider: retrieve instance failed", err)
 	}
-	logInst, err := container.GetInstance[logger.Logger](InstanceLogger)
-	if err != nil {
-		return nil, errs.NewContainerError(hc.GetName(), "provider: retrieve instance failed", err)
-	}
 	routerInst, err := container.GetInstance[http.Router](InstanceHTTPRouter)
 	if err != nil {
 		return nil, errs.NewContainerError(hc.GetName(), "provider: retrieve instance failed", err)
@@ -70,7 +60,6 @@ func (hc *HTTPContainer) providerHTTPRunner() (any, error) {
 	runner, err := http.NewRunner(
 		http.WithName("main-http-server"),
 		http.WithConfig(confInst.HTTP),
-		http.WithLogger("http_server", logInst),
 		http.WithRouter(routerInst),
 	)
 	if err != nil {

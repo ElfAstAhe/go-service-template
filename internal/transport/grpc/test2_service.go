@@ -21,10 +21,10 @@ type Test2GRPCService struct {
 
 var _ pb.Test2ServiceServer = (*Test2GRPCService)(nil)
 
-func NewTest2GRPCService(config *conf.GRPCConfig, test2Facade facade.Test2Facade, logger logger.Logger) *Test2GRPCService {
+func NewTest2GRPCService(config *conf.GRPCConfig, test2Facade facade.Test2Facade) *Test2GRPCService {
 	return &Test2GRPCService{
 		facade: test2Facade,
-		log:    logger.GetLogger("example gRPC service"),
+		log:    logger.GetLogger("test2 gRPC service"),
 		config: config,
 	}
 }

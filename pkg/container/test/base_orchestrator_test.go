@@ -7,20 +7,12 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/container/mocks"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 )
 
 func TestBaseOrchestrator_FullLifecycle(t *testing.T) {
-	// 1. Подготовка моков
-	mockLog := mocks.NewMockLogger(t)
-	// Настраиваем GetLogger, так как NewBaseOrchestrator его вызывает
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debug", mock.Anything).Return()
-
-	orch := container.NewBaseOrchestrator(mockLog)
+	orch := container.NewBaseOrchestrator()
 	ctx := context.Background()
 
 	infraCtn := mocks2.NewMockContainer(t)
@@ -36,10 +28,8 @@ func TestBaseOrchestrator_FullLifecycle(t *testing.T) {
 
 	t.Run("Init_FIFO_Order", func(t *testing.T) {
 		// Ожидаем логи (используем Anything для вариативной части, чтобы не возиться со слайсами)
-		mockLog.On("Debugf", "initializing container [%s]...", mock.Anything).Return().Once()
 		infraCtn.On("Init", ctx).Return(nil).Once()
 
-		mockLog.On("Debugf", "initializing container [%s]...", mock.Anything).Return().Once()
 		appCtn.On("Init", ctx).Return(nil).Once()
 
 		err := orch.Init(ctx)
@@ -47,11 +37,8 @@ func TestBaseOrchestrator_FullLifecycle(t *testing.T) {
 	})
 
 	t.Run("Close_LIFO_Order", func(t *testing.T) {
-		// LIFO: Сначала закрывается app, потом infra
-		mockLog.On("Debugf", "closing container [%s]...", mock.Anything).Return().Once()
 		appCtn.On("Close", ctx).Return(nil).Once()
 
-		mockLog.On("Debugf", "closing container [%s]...", mock.Anything).Return().Once()
 		infraCtn.On("Close", ctx).Return(nil).Once()
 
 		err := orch.Close(ctx)
@@ -60,10 +47,7 @@ func TestBaseOrchestrator_FullLifecycle(t *testing.T) {
 }
 
 func TestBaseOrchestrator_GetRunners(t *testing.T) {
-	mockLog := mocks.NewMockLogger(t)
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debug", mock.Anything).Return()
-	orch := container.NewBaseOrchestrator(mockLog)
+	orch := container.NewBaseOrchestrator()
 
 	ctn := mocks2.NewMockContainer(t)
 	run := mocks2.NewMockRunner(t)
@@ -87,10 +71,7 @@ func TestBaseOrchestrator_GetRunners(t *testing.T) {
 }
 
 func TestBaseOrchestrator_Init_StopOnError(t *testing.T) {
-	mockLog := mocks.NewMockLogger(t)
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debug", mock.Anything).Return()
-	orch := container.NewBaseOrchestrator(mockLog)
+	orch := container.NewBaseOrchestrator()
 	ctx := context.Background()
 
 	c1 := mocks2.NewMockContainer(t)
@@ -101,7 +82,6 @@ func TestBaseOrchestrator_Init_StopOnError(t *testing.T) {
 
 	// Первый контейнер возвращает ошибку
 	initErr := errors.New("init failed")
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return().Once()
 	c1.On("Init", ctx).Return(initErr).Once()
 
 	// Второй контейнер НЕ должен вызываться вообще!
@@ -117,10 +97,7 @@ func TestBaseOrchestrator_Init_StopOnError(t *testing.T) {
 }
 
 func TestBaseOrchestrator_GetContainer_NotFound(t *testing.T) {
-	mockLog := mocks.NewMockLogger(t)
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debug", mock.Anything).Return()
-	orch := container.NewBaseOrchestrator(mockLog)
+	orch := container.NewBaseOrchestrator()
 
 	res, err := orch.GetContainer("unknown")
 	assert.Nil(t, res)

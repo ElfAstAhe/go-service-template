@@ -70,10 +70,6 @@ func NewRunner(opts ...Option) (*Runner, error) {
 	if utils.IsNil(res.serviceRegister) {
 		return nil, errs.NewTlCommonError("NewRunner", "service register function not applied", nil)
 	}
-	if utils.IsNil(res.log) {
-		return nil, errs.NewTlCommonError("NewRunner", "logger not applied", nil)
-	}
-
 	// check defaults
 	if utils.IsNil(res.serverProvider) {
 		res.serverProvider = res.defaultServerProvider
@@ -81,6 +77,7 @@ func NewRunner(opts ...Option) (*Runner, error) {
 	if utils.IsNil(res.serverLauncher) {
 		res.serverLauncher = res.defaultServerLauncher
 	}
+	res.log = logger.GetLogger(res.name)
 
 	return res, nil
 }

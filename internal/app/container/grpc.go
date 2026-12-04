@@ -6,7 +6,6 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 )
 
 const (
@@ -24,13 +23,11 @@ var _ container.LazyContainer = (*GRPCContainer)(nil)
 
 func NewGRPCContainer(
 	orchestrator container.Orchestrator,
-	log logger.Logger,
 ) *GRPCContainer {
 	return &GRPCContainer{
 		BaseLazyContainer: container.NewBaseLazyContainer(
 			container.WithLazyName(GRPCContainerName),
 			container.WithLazyOrchestrator(orchestrator),
-			container.WithLazyLogger(log),
 		),
 	}
 }

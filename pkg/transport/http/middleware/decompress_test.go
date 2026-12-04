@@ -10,18 +10,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/mock"
 )
 
 func TestDecompress_Handle(t *testing.T) {
-	mockLog := mocks.NewMockLogger(t)
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return().Maybe()
-	mockLog.On("Debug", mock.Anything, mock.Anything).Return().Maybe()
 	// Лимит 10 байт для теста
-	mw := NewDecompress(5000, mockLog)
+	mw := NewDecompress(5000)
 
 	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, err := io.ReadAll(r.Body)

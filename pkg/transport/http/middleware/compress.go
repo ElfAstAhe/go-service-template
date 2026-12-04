@@ -28,11 +28,11 @@ type Compress struct {
 }
 
 // NewCompress — фабричный конструктор и инициализатор middleware сжатия трафика.
-func NewCompress(logger logger.Logger, allowedContentTypes ...string) *Compress {
+func NewCompress(allowedContentTypes ...string) *Compress {
 	// create instance
 	res := &Compress{
 		allowedContentTypes: allowedContentTypes,
-		log:                 logger.GetLogger("http_compress_middleware"),
+		log:                 logger.GetLogger("compress middleware"),
 	}
 	// init instance
 	res.init()

@@ -6,21 +6,12 @@ import (
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/config"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
 )
 
 func TestGrpcRunner_Start_Success(t *testing.T) {
-	mockLog := mocks.NewMockLogger(t)
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog).Maybe()
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return().Maybe()
-	mockLog.On("Warnf", mock.Anything, mock.Anything).Return().Maybe()
-	mockLog.On("Infof", mock.Anything, mock.Anything, mock.Anything).Return().Maybe()
-	mockLog.On("Info", mock.Anything).Return().Maybe()
-
 	conf := config.NewDefaultGRPCConfig()
 	conf.Address = ":0" // Автоматический порт
 
@@ -33,7 +24,6 @@ func TestGrpcRunner_Start_Success(t *testing.T) {
 
 	runner, err := NewRunner(
 		WithConfig(conf),
-		WithLogger("test", mockLog),
 		WithServiceRegister(regFunc),
 	)
 	require.NoError(t, err)
@@ -52,14 +42,7 @@ func TestGrpcRunner_Start_Success(t *testing.T) {
 }
 
 func TestGrpcRunner_Start_FilteredError(t *testing.T) {
-	mockLog := mocks.NewMockLogger(t)
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog).Maybe()
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return().Maybe()
-	mockLog.On("Infof", mock.Anything, mock.Anything, mock.Anything).Return().Maybe()
-	mockLog.On("Info", mock.Anything).Return().Maybe()
-
 	runner, _ := NewRunner(
-		WithLogger("test", mockLog),
 		WithServiceRegister(func(s *grpc.Server) error { return nil }),
 		WithServerLauncher(func(s *grpc.Server, c *config.GRPCConfig) error {
 			return grpc.ErrServerStopped // Имитируем остановку

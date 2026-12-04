@@ -4,7 +4,6 @@ import (
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/config"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 )
 
 // Option определяет сигнатуру функциональной опции (конфигуратора) для гибкой настройки параметров gRPC-раннера (Fluent API).
@@ -42,13 +41,6 @@ func WithServiceRegister(register ServiceRegister) Option {
 func WithServerLauncher(launcher ServerLauncher) Option {
 	return func(r *Runner) {
 		r.serverLauncher = launcher
-	}
-}
-
-// WithLogger инжектирует изолированный структурированный логгер фреймворка для подсистемы наблюдаемости gRPC-раннера.
-func WithLogger(name string, log logger.Logger) Option {
-	return func(r *Runner) {
-		r.log = log.GetLogger(name)
 	}
 }
 

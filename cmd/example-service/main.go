@@ -4,7 +4,8 @@ import (
 	"github.com/ElfAstAhe/go-service-template/internal/app"
 	"github.com/ElfAstAhe/go-service-template/internal/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
+	pkglog "github.com/ElfAstAhe/go-service-template/pkg/logger"
+	pkglogzap "github.com/ElfAstAhe/go-service-template/pkg/logger/zap"
 )
 
 // @title           Example Service API
@@ -23,68 +24,70 @@ import (
 //
 //goland:noinspection GoUnhandledErrorResult
 func main() {
-	var err error
-	// 0. startup logger
-	var startupLogger logger.Logger
-	startupLogger, err = logger.NewZapLogger("info", "")
+	// 0. Init startup logger
+	err := pkglog.Init(pkglogzap.BuildStartUpOptions()...)
 	if err != nil {
 		panic(err)
 	}
+	startUpLog := pkglog.GetLogger("main")
+
+	// 1. Load configuration
+	startUpLog.Info("init config")
+	conf, err := config.Load()
+	if err != nil {
+		startUpLog.Errorf("failed to load config: %v", err)
+
+		panic(err)
+	}
+
+	// 2. Initialize configured logger
+	startUpLog.Info("init logger")
+	opts, err := app.BuildAppLoggerOptions(conf)
+	if err != nil {
+		startUpLog.Errorf("failed to build app logger options: %v", err)
+
+		panic(err)
+	}
+	err = pkglog.Init(opts...)
+	if err != nil {
+		startUpLog.Errorf("failed to init logger: %v", err)
+
+		panic(err)
+	}
+	log := pkglog.GetLogger("main")
 	defer func() {
-		_ = startupLogger.Close()
-	}()
-	startupLogger = startupLogger.GetLogger("main")
-
-	// 1. Загрузка конфигурации
-	startupLogger.Info("init config")
-	cfg, err := config.Load()
-	if err != nil {
-		startupLogger.Errorf("failed to load config: %v", err)
-
-		panic(err)
-	}
-
-	// 2. Инициализация логгера
-	startupLogger.Info("init logger")
-	zapLogger, err := logger.NewZapLogger(cfg.Log.Level, cfg.Log.FilePath)
-	if err != nil {
-		startupLogger.Errorf("failed to init logger: %v", err)
-
-		panic(err)
-	}
-	defer func() {
-		_ = zapLogger.Close()
+		_ = pkglog.Close()
 	}()
 
 	// 3. Создание приложения
-	startupLogger.Info("create application")
-	appl, err := app.NewApplication(app.WithConfig(cfg), app.WithLogger(zapLogger))
+	log.Info("create application")
+	appl, err := app.NewApplication(app.WithConfig(conf))
 	if err != nil {
-		startupLogger.Errorf("failed to create application: %v", err)
+		log.Errorf("failed to create application: %v", err)
 
 		panic(errs.NewCommonError("failed to create application", err))
 	}
 
 	// 4. Инициализация приложения
-	startupLogger.Info("init application")
+	log.Info("init application")
 	if err := appl.Init(); err != nil {
-		startupLogger.Errorf("failed to init application: %v", err)
+		log.Errorf("failed to init application: %v", err)
 		_ = appl.Close()
 		panic(errs.NewCommonError("failed to init application", err))
 	}
 
 	// 5. Запуск приложения
-	startupLogger.Info("run application")
+	log.Info("run application")
 	if err := appl.Run(); err != nil {
-		startupLogger.Errorf("failed to run application [%v]", err)
+		log.Errorf("failed to run application [%v]", err)
 	}
 
 	// 6. Освобождение ресурсов
-	startupLogger.Info("close application")
+	log.Info("close application")
 	err = appl.Close()
 	if err != nil {
-		startupLogger.Errorf("failed to close application [%v]", err)
+		log.Errorf("failed to close application [%v]", err)
 	}
 
-	startupLogger.Info("shutdown application")
+	log.Info("shutdown application")
 }
