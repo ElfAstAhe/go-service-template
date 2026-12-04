@@ -1,7 +1,6 @@
 package config
 
 import (
-	"fmt"
 	"strings"
 	"time"
 
@@ -299,42 +298,6 @@ func (krc *KafkaReceiverConfig) Validate() error {
 	return nil
 }
 
-// BuildDefaultKafkaReceiverSettings kafka receiver settings builder
-//
-// # ВНИМАНИЕ!!!
-//
-// Сюда не входят:
-//
-// # TemplateKeyKafkaReceiverTargetName TemplateFlagKafkaReceiverTargetName
-//
-// # TemplateKeyKafkaReceiverGroupID TemplateFlagKafkaReceiverGroupID
-//
-// # TemplateKeyKafkaReceiverUsername TemplateFlagKafkaReceiverUsername
-//
-// TemplateKeyKafkaReceiverPassword TemplateFlagKafkaReceiverPassword
-func BuildDefaultKafkaReceiverSettings(keyPrefix, flagPrefix string) Settings {
-	return Settings{
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverBrokers, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverBrokers, flagPrefix), DefaultKafkaBrokers, fmt.Sprintf("%s kafka brokers, separated by comma, like: localhost:9092,localhost:9093", flagPrefix)),
-		//NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverTargetName, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverTargetName, flagPrefix), "", fmt.Sprintf("%s kafka queue/topic name", flagPrefix)),
-		//NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverGroupID, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverGroupID, flagPrefix), "", fmt.Sprintf("%s kafka group id", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverPartition, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverPartition, flagPrefix), DefaultKafkaReceiverPartition, fmt.Sprintf("%s kafka partition", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverConnectTimeout, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverConnectTimeout, flagPrefix), DefaultKafkaReceiverConnectTimeout, fmt.Sprintf("%s kafka connect timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverShutdownTimeout, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverShutdownTimeout, flagPrefix), DefaultKafkaReceiverShutdownTimeout, fmt.Sprintf("%s kafka shutdown timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverMinBytes, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverMinBytes, flagPrefix), DefaultKafkaReceiverMinBytes, fmt.Sprintf("%s kafka min bytes", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverMaxBytes, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverMaxBytes, flagPrefix), DefaultKafkaReceiverMaxBytes, fmt.Sprintf("%s kafka max bytes", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverMaxWait, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverMaxWait, flagPrefix), DefaultKafkaReceiverMaxWait, fmt.Sprintf("%s kafka max wait", flagPrefix)),
-		//NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverUsername, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverUsername, flagPrefix), "", fmt.Sprintf("%s kafka username", flagPrefix)),
-		//NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverPassword, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverPassword, keyPrefix), "", fmt.Sprintf("%s kafka password", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverHeartbeatInterval, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverHeartbeatInterval, flagPrefix), DefaultKafkaReceiverHeartbeatInterval, fmt.Sprintf("%s kafka heartbeat interval", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverSessionTimeout, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverSessionTimeout, flagPrefix), DefaultKafkaReceiverSessionTimeout, fmt.Sprintf("%s kafka session timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverRebalanceTimeout, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverRebalanceTimeout, flagPrefix), DefaultKafkaReceiverRebalanceTimeout, fmt.Sprintf("%s kafka rebalance timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverReadTimeout, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverReadTimeout, flagPrefix), DefaultKafkaReceiverReadTimeout, fmt.Sprintf("%s kafka read timeout", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverMaxAttempts, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverMaxAttempts, flagPrefix), DefaultKafkaReceiverMaxAttempts, fmt.Sprintf("%s kafka max attempts", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverQueueCapacity, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverQueueCapacity, flagPrefix), DefaultKafkaReceiverQueueCapacity, fmt.Sprintf("%s kafka queue capacity", flagPrefix)),
-		NewSetting(fmt.Sprintf(TemplateKeyKafkaReceiverStartOffset, keyPrefix), fmt.Sprintf(TemplateFlagKafkaReceiverStartOffset, flagPrefix), DefaultKafkaReceiverStartOffset, fmt.Sprintf("%s kafka start offset", flagPrefix)),
-	}
-}
-
 // DefaultKafkaReceiverSettingsBuilder kafka receiver settings with default SettingsBuilder
 func DefaultKafkaReceiverSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
 	return NewSettingsBuilder(keyPrefix, flagPrefix).
@@ -347,7 +310,7 @@ func DefaultKafkaReceiverSettingsBuilder(keyPrefix, flagPrefix string) *Settings
 		WithTemplated(TemplateKeyKafkaReceiverMaxWait, TemplateFlagKafkaReceiverMaxWait, DefaultKafkaReceiverMaxWait, "%s kafka max wait").
 		WithTemplated(TemplateKeyKafkaReceiverHeartbeatInterval, TemplateFlagKafkaReceiverHeartbeatInterval, DefaultKafkaReceiverHeartbeatInterval, "%s kafka heartbeat interval").
 		WithTemplated(TemplateKeyKafkaReceiverSessionTimeout, TemplateFlagKafkaReceiverSessionTimeout, DefaultKafkaReceiverSessionTimeout, "%s kafka session timeout").
-		WithTemplated(TemplateKeyKafkaReceiverRebalanceTimeout, TemplateFlagKafkaReceiverReadTimeout, DefaultKafkaReceiverReadTimeout, "%s kafka rebalance timeout").
+		WithTemplated(TemplateKeyKafkaReceiverRebalanceTimeout, TemplateFlagKafkaReceiverRebalanceTimeout, DefaultKafkaReceiverRebalanceTimeout, "%s kafka rebalance timeout").
 		WithTemplated(TemplateKeyKafkaReceiverReadTimeout, TemplateFlagKafkaReceiverReadTimeout, DefaultKafkaReceiverReadTimeout, "%s kafka read timeout").
 		WithTemplated(TemplateKeyKafkaReceiverMaxAttempts, TemplateFlagKafkaReceiverMaxAttempts, DefaultKafkaReceiverMaxAttempts, "%s kafka max attempts").
 		WithTemplated(TemplateKeyKafkaReceiverQueueCapacity, TemplateFlagKafkaReceiverQueueCapacity, DefaultKafkaReceiverQueueCapacity, "%s kafka queue capacity").

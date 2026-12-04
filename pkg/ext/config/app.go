@@ -82,6 +82,8 @@ func NewDefaultAppConfig(
 }
 
 // Validate проверяет корректность базовых и расширенных параметров конфигурации приложения.
+//
+//goland:noinspection DuplicatedCode
 func (ac *AppConfig) Validate() error {
 	if err := ac.AppConfig.Validate(); err != nil {
 		return errs.NewConfigValidateError("app", "base", "validation failed", err)

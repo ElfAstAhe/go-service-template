@@ -77,7 +77,7 @@ func (lc *LogConfig) Validate() error {
 
 func logSettingsBuilder(keyPrefix, flagPrefix string) *pkgconf.SettingsBuilder {
 	return pkgconf.FullLogSettingsBuilder(keyPrefix, flagPrefix).
-		WithSubBuilder(pkgextconf.FullZapConsoleLogSettingsBuilder(keyPrefix+".console", flagPrefix)).
-		WithSubBuilder(pkgextconf.DefaultZapFileLogSettingsBuilder(keyPrefix+".file", flagPrefix).
+		WithSubBuilder(pkgextconf.FullZapConsoleLogSettingsBuilder(keyPrefix+".console", "")).
+		WithSubBuilder(pkgextconf.DefaultZapFileLogSettingsBuilder(keyPrefix+".file", "").
 			WithTemplated(pkgextconf.TemplateKeyZapFileLogFilePath, pkgextconf.TemplateFlagZapFileLogFilePath, defaultLogFilePath, "%s file path"))
 }

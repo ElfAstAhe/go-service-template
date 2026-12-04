@@ -10,7 +10,6 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/container/mocks"
-	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
@@ -18,15 +17,10 @@ import (
 
 func TestBaseContainer_Lifecycle(t *testing.T) {
 	mockOrchestrator := mocks.NewMockOrchestrator(t)
-	mockLog := mocks2.NewMockLogger(t)
-	// Настраиваем GetLogger, так как NewBaseOrchestrator его вызывает
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return()
 
 	c := container.NewBaseContainer(
 		container.WithName("test-container"),
-		container.WithOrchestrator(mockOrchestrator),
-		container.WithLogger(mockLog))
+		container.WithOrchestrator(mockOrchestrator))
 
 	t.Run("Add_And_Get_Success", func(t *testing.T) {
 		instance := "hello-world"
@@ -68,14 +62,8 @@ func TestBaseContainer_Lifecycle(t *testing.T) {
 }
 
 func TestBaseContainer_Concurrency(t *testing.T) {
-	mockLog := mocks2.NewMockLogger(t)
-	// Настраиваем GetLogger, так как NewBaseOrchestrator его вызывает
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return()
-
 	c := container.NewBaseContainer(
-		container.WithName("concurrency-test"),
-		container.WithLogger(mockLog))
+		container.WithName("concurrency-test"))
 
 	const workers = 30
 	const iterations = 50
@@ -110,13 +98,8 @@ func TestBaseContainer_Concurrency(t *testing.T) {
 
 func TestBaseContainer_Close(t *testing.T) {
 	t.Run("Close_Success_With_All_Interfaces", func(t *testing.T) {
-		mockLog := mocks2.NewMockLogger(t)
-		// Настраиваем GetLogger, так как NewBaseOrchestrator его вызывает
-		mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-		mockLog.On("Debugf", mock.Anything, mock.Anything).Return()
 		c := container.NewBaseContainer(
-			container.WithName("close-success"),
-			container.WithLogger(mockLog))
+			container.WithName("close-success"))
 
 		// Создаем типизированные моки из пакета mocks
 		mockCloser := mocks.NewMockSimpleCloser(t)
@@ -139,13 +122,8 @@ func TestBaseContainer_Close(t *testing.T) {
 	})
 
 	t.Run("Close_With_Errors_Returns_Combined_Error", func(t *testing.T) {
-		mockLog := mocks2.NewMockLogger(t)
-		// Настраиваем GetLogger, так как NewBaseOrchestrator его вызывает
-		mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-		mockLog.On("Debugf", mock.Anything, mock.Anything).Return()
 		c := container.NewBaseContainer(
-			container.WithName("close-errors"),
-			container.WithLogger(mockLog))
+			container.WithName("close-errors"))
 
 		errCloser := errors.New("io closer failed")
 		errCtxCloser := errors.New("context closer failed")
@@ -167,13 +145,8 @@ func TestBaseContainer_Close(t *testing.T) {
 	})
 
 	t.Run("Close_Timeout_Limit_Reached", func(t *testing.T) {
-		mockLog := mocks2.NewMockLogger(t)
-		// Настраиваем GetLogger, так как NewBaseOrchestrator его вызывает
-		mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-		mockLog.On("Debugf", mock.Anything, mock.Anything).Return()
 		c := container.NewBaseContainer(
-			container.WithName("close-timeout"),
-			container.WithLogger(mockLog))
+			container.WithName("close-timeout"))
 
 		mockCtxCloser := mocks.NewMockContextCloser(t)
 		// Имитируем зависание ресурса, заставляя мок ждать отмены контекста
