@@ -215,6 +215,9 @@ func (h *Helper[E, ID]) Change(ctx context.Context, stmtName string, entity E, p
 		if h.errDecipher.IsUniqueViolation(err) {
 			return h.GetNilInstance(), errs.NewDalAlreadyExistsError(h.entityName, entity.GetID(), err)
 		}
+		if errors.Is(err, sql.ErrNoRows) {
+			return h.GetNilInstance(), errs.NewDalNotFoundError(h.entityName, entity.GetID(), err)
+		}
 
 		return h.GetNilInstance(), errs.NewDalError("Helper[E, ID].Change", "scan after change entity failed", err)
 	}

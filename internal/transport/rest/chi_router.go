@@ -75,10 +75,17 @@ func (cr *AppChiRouter) GetRouter() http.Handler {
 }
 
 func (cr *AppChiRouter) setupMiddleware() {
+	// recoverer
+	cr.router.Use(middleware.Recoverer)
+
+	// income/outcome logger
+	cr.router.Use(pkgmware.NewHTTPRequestLogger().Handle)
+
 	// tracing
 	cr.router.Use(otelchi.Middleware(cr.telemetryConfig.ServiceName, otelchi.WithChiRoutes(cr.router)))
 	// metrics
 	cr.router.Use(pkgmware.MetricsMiddleware)
+
 	// requestID (chi middleware)
 	cr.router.Use(middleware.RequestID)
 	// requestID (own implementation)
@@ -87,10 +94,11 @@ func (cr *AppChiRouter) setupMiddleware() {
 	cr.router.Use(pkgmware.NewDefaultTraceIDExtractor().Handler)
 	// realIP (own implementation)
 	cr.router.Use(pkgmware.NewDefaultRealIPExtractor().Handler)
+
 	// realIP
 	//cr.router.Use(middleware.RealIP)
-	// recoverer
-	cr.router.Use(middleware.Recoverer)
+	cr.router.Use(pkgmware.NewRealIPExtractor().Handler)
+
 	// timeout
 	cr.router.Use(middleware.Timeout(cr.config.ReadTimeout))
 	// compress (add any content-types)
@@ -103,8 +111,6 @@ func (cr *AppChiRouter) setupMiddleware() {
 	cr.router.Use(pkgmware.NewDecompress(int64(cr.config.MaxRequestBodySize)).Handle)
 	// jwt auth extractor - extract user info from token
 	// .. cr.router.Use(appmware.NewAuthExtractorMiddleware(cr.authHelper, cr.jwtHTTPHelper, logger).Handle)
-	// income/outcome logger
-	cr.router.Use(pkgmware.NewHTTPRequestLogger().Handle)
 }
 
 func (cr *AppChiRouter) setupRoutes() {
