@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/config"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/transport/http/mocks"
 	"github.com/stretchr/testify/assert"
 )
@@ -109,24 +108,5 @@ func TestFunctionalOptions_WithNewTypesAndMocks(t *testing.T) {
 
 		// Assert
 		assert.Equal(t, newTimeout, r.conf.ShutdownTimeout)
-	})
-
-	t.Run("WithLogger запрашивает дочерний логгер через существующий мок", func(t *testing.T) {
-		// Arrange
-		r := &Runner{}
-		mockParentLogger := mocks.NewMockLogger(t)
-		mockChildLogger := mocks.NewMockLogger(t)
-		loggerName := "http_transport"
-
-		// Контракт Mockery
-		mockParentLogger.On("GetLogger", loggerName).Return(mockChildLogger).Once()
-
-		// Act
-		opt := WithLogger(loggerName, mockParentLogger)
-		opt(r)
-
-		// Assert
-		assert.Equal(t, mockChildLogger, r.log)
-		mockParentLogger.AssertExpectations(t)
 	})
 }

@@ -10,19 +10,11 @@ import (
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
-	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
-	"github.com/stretchr/testify/mock"
 )
 
 func TestBaseLazyContainer_LazyInitialization(t *testing.T) {
-	mockLog := mocks2.NewMockLogger(t)
-	// Настраиваем GetLogger, так как NewBaseOrchestrator его вызывает
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return()
-
 	ctn := container.NewBaseLazyContainer(
-		container.WithLazyName("test-ctn"),
-		container.WithLazyLogger(mockLog))
+		container.WithLazyName("test-ctn"))
 
 	counter := 0
 	instanceName := "lazy-service"
@@ -59,13 +51,8 @@ func TestBaseLazyContainer_LazyInitialization(t *testing.T) {
 }
 
 func TestBaseLazyContainer_Concurrency(t *testing.T) {
-	mockLog := mocks2.NewMockLogger(t)
-	// Настраиваем GetLogger, так как NewBaseOrchestrator его вызывает
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return()
 	ctn := container.NewBaseLazyContainer(
-		container.WithLazyName("race-ctn"),
-		container.WithLazyLogger(mockLog))
+		container.WithLazyName("race-ctn"))
 
 	var createCount int32
 	instanceName := "concurrent-service"
@@ -94,13 +81,8 @@ func TestBaseLazyContainer_Concurrency(t *testing.T) {
 }
 
 func TestBaseLazyContainer_Order(t *testing.T) {
-	mockLog := mocks2.NewMockLogger(t)
-	// Настраиваем GetLogger, так как NewBaseOrchestrator его вызывает
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return()
 	ctn := container.NewBaseLazyContainer(
-		container.WithLazyName("order-ctn"),
-		container.WithLazyLogger(mockLog))
+		container.WithLazyName("order-ctn"))
 
 	names := []string{"first", "second", "third"}
 	for _, name := range names {
@@ -113,13 +95,8 @@ func TestBaseLazyContainer_Order(t *testing.T) {
 }
 
 func TestBaseLazyContainer_Unregister(t *testing.T) {
-	mockLog := mocks2.NewMockLogger(t)
-	// Настраиваем GetLogger, так как NewBaseOrchestrator его вызывает
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return()
 	ctn := container.NewBaseLazyContainer(
-		container.WithLazyName("clean-ctn"),
-		container.WithLazyLogger(mockLog))
+		container.WithLazyName("clean-ctn"))
 	name := "to-delete"
 
 	_ = ctn.RegisterProvider(name, func() (any, error) { return "val", nil })
@@ -142,13 +119,8 @@ func TestBaseLazyContainer_Unregister(t *testing.T) {
 }
 
 func TestBaseLazyContainer_ProviderError(t *testing.T) {
-	mockLog := mocks2.NewMockLogger(t)
-	// Настраиваем GetLogger, так как NewBaseOrchestrator его вызывает
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return()
 	ctn := container.NewBaseLazyContainer(
-		container.WithLazyName("err-ctn"),
-		container.WithLazyLogger(mockLog))
+		container.WithLazyName("err-ctn"))
 	name := "flaky-service"
 
 	expectedErrText := "first time fail"
@@ -184,13 +156,8 @@ func TestBaseLazyContainer_ProviderError(t *testing.T) {
 }
 
 func TestBaseLazyContainer_OverrideLogic(t *testing.T) {
-	mockLog := mocks2.NewMockLogger(t)
-	// Настраиваем GetLogger, так как NewBaseOrchestrator его вызывает
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return()
 	ctn := container.NewBaseLazyContainer(
-		container.WithLazyName("override-ctn"),
-		container.WithLazyLogger(mockLog))
+		container.WithLazyName("override-ctn"))
 	name := "service"
 
 	// 1. Сначала регистрируем готовый инстанс
@@ -214,13 +181,8 @@ func TestBaseLazyContainer_OverrideLogic(t *testing.T) {
 }
 
 func TestBaseLazyContainer_SelfDependency(t *testing.T) {
-	mockLog := mocks2.NewMockLogger(t)
-	// Настраиваем GetLogger, так как NewBaseOrchestrator его вызывает
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return()
 	ctn := container.NewBaseLazyContainer(
-		container.WithLazyName("deadlock-ctn"),
-		container.WithLazyLogger(mockLog))
+		container.WithLazyName("deadlock-ctn"))
 
 	// Регистрируем А, который зависит от Б
 	_ = ctn.RegisterProvider("A", func() (any, error) {
@@ -249,13 +211,8 @@ func TestBaseLazyContainer_SelfDependency(t *testing.T) {
 }
 
 func TestBaseLazyContainer_AllProvidersConsistency(t *testing.T) {
-	mockLog := mocks2.NewMockLogger(t)
-	// Настраиваем GetLogger, так как NewBaseOrchestrator его вызывает
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return()
 	ctn := container.NewBaseLazyContainer(
-		container.WithLazyName("list-ctn"),
-		container.WithLazyLogger(mockLog))
+		container.WithLazyName("list-ctn"))
 
 	_ = ctn.RegisterProvider("p1", func() (any, error) { return 1, nil })
 	_ = ctn.RegisterProvider("p2", func() (any, error) { return 2, nil })

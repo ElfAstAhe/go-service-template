@@ -6,19 +6,12 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	"github.com/andybalholm/brotli"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/mock"
 )
 
 func TestCompress_Handle(t *testing.T) {
-	mockLog := mocks.NewMockLogger(t)
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return().Maybe()
-	mockLog.On("Debug", mock.Anything, mock.Anything).Return().Maybe()
-
-	c := NewCompress(mockLog, "application/json")
+	c := NewCompress("application/json")
 
 	// Создаем цепочку: Middleware -> Handler, который пишет JSON
 	handler := c.Handle(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
