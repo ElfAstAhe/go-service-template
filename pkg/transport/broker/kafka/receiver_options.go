@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/segmentio/kafka-go"
 )
 
@@ -48,7 +47,6 @@ type ReceiverOptions struct {
 	SessionTimeout    time.Duration
 	RebalanceTimeout  time.Duration // Таймаут на сдачу оффсетов при ребалансе
 	ReadBatchTimeout  time.Duration
-	Logger            logger.Logger
 	MinBytes          int
 	MaxBytes          int
 	MaxWait           time.Duration
@@ -90,11 +88,7 @@ func (ro *ReceiverOptions) Validate() error {
 	if strings.TrimSpace(ro.TargetName) == "" {
 		return errs.NewTlCommonError("Validate", "target name (topic) cannot be empty", nil)
 	}
-	if ro.Logger == nil {
-		return errs.NewTlCommonError("Validate", "logger is required and cannot be nil", nil)
-	}
-
-	// ИСПРАВЛЕНО: Кросс-валидация режимов (Consumer Group vs Direct Partition Assignment)
+	// Кросс-валидация режимов (Consumer Group vs Direct Partition Assignment)
 	hasGroup := strings.TrimSpace(ro.GroupID) != ""
 	hasPartition := ro.Partition >= 0
 
@@ -232,11 +226,6 @@ func WithReceiverFetchBounds(minBytes, maxBytes int, maxWait time.Duration) Rece
 		ro.MaxBytes = maxBytes
 		ro.MaxWait = maxWait
 	}
-}
-
-// WithReceiverLogger инжектирует структурированный логгер фреймворка для аудита рантайма получателя.
-func WithReceiverLogger(log logger.Logger) ReceiverOption {
-	return func(ro *ReceiverOptions) { ro.Logger = log }
 }
 
 // WithReceiverSecurity задает строковые параметры авторизации SASL Plain для доступа к защищенным топикам.

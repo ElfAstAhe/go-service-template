@@ -43,7 +43,7 @@ func NewReceiver(opts ...ReceiverOption) (*Receiver, error) {
 		return nil, errs.NewTlCommonError("NewReceiver", "kafka receiver options validation failed", err)
 	}
 
-	log := clientOpts.Logger.GetLogger("kafka-receiver")
+	log := logger.GetLogger("kafka-receiver")
 
 	return &Receiver{
 		opts:        clientOpts,

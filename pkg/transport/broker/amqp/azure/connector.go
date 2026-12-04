@@ -39,7 +39,7 @@ func NewConnector(opts ...ConnectorOption) (*Connector, error) {
 
 	return &Connector{
 		opts:   cOpts,
-		logger: cOpts.Logger.GetLogger("azure-connector"),
+		logger: logger.GetLogger("azure-connector"),
 		conn:   nil,
 		sess:   nil,
 	}, nil

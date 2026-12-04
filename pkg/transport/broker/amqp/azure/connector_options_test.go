@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/Azure/go-amqp"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -18,7 +17,6 @@ func TestConnectorOptions_NewDefault_And_FluentAPI(t *testing.T) {
 	assert.Equal(t, defaultShutdownTimeout, opts.ShutdownTimeout)
 
 	// 2. Проверяем Fluent API мутаторы
-	mockLogger := mocks.NewMockLogger(t)
 	customConnOpts := &amqp.ConnOptions{ContainerID: "test-container"}
 	customSessOpts := &amqp.SessionOptions{MaxLinks: 10}
 
@@ -29,7 +27,6 @@ func TestConnectorOptions_NewDefault_And_FluentAPI(t *testing.T) {
 	WithConnectorURL("amqps://localhost")(opts)
 	WithConnectorConnectTimeout(8 * time.Second)(opts)
 	WithConnectorShutdownTimeout(9 * time.Second)(opts)
-	WithConnectorLogger(mockLogger)(opts)
 	WithConnectorConnOpts(customConnOpts)(opts)
 	WithConnectorSessionOpts(customSessOpts)(opts)
 	WithConnectorDialFnTestGap(testDialFn)(opts)
@@ -37,7 +34,6 @@ func TestConnectorOptions_NewDefault_And_FluentAPI(t *testing.T) {
 	assert.Equal(t, "amqps://localhost", opts.URL)
 	assert.Equal(t, 8*time.Second, opts.ConnectTimeout)
 	assert.Equal(t, 9*time.Second, opts.ShutdownTimeout)
-	assert.Equal(t, mockLogger, opts.Logger)
 	assert.Equal(t, customConnOpts, opts.ConnOpts)
 	assert.Equal(t, customSessOpts, opts.SessionOpts)
 	assert.NotNil(t, opts.DialFnTestGap)
@@ -50,7 +46,6 @@ func TestConnectorOptions_Validate_Failures(t *testing.T) {
 			URL:             "amqps://sb-namespace.servicebus.windows.net",
 			ConnectTimeout:  5 * time.Second,
 			ShutdownTimeout: 5 * time.Second,
-			Logger:          mocks.NewMockLogger(t),
 		}
 	}
 
@@ -65,13 +60,6 @@ func TestConnectorOptions_Validate_Failures(t *testing.T) {
 				co.URL = "   "
 			},
 			expectedPhrase: "amqp connection URL cannot be empty",
-		},
-		{
-			name: "nil_logger",
-			mutate: func(co *ConnectorOptions) {
-				co.Logger = nil
-			},
-			expectedPhrase: "connector logger is nil",
 		},
 		{
 			name: "invalid_connect_timeout",

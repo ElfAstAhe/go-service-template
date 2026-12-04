@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/Azure/go-amqp"
-	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	"github.com/ElfAstAhe/go-service-template/pkg/transport/broker/mocks"
 	"github.com/stretchr/testify/assert"
 )
@@ -19,7 +18,6 @@ func TestReceiverOptions_NewDefault_And_FluentAPI(t *testing.T) {
 
 	// 2. Проверяем Fluent API мутаторы
 	mockConnector := mocks.NewMockConnector[*amqp.Session](t)
-	mockLogger := mocks2.NewMockLogger(t)
 	customReceiverOpts := &amqp.ReceiverOptions{Credit: 50}
 	customReceiveOpts := &amqp.ReceiveOptions{}
 
@@ -27,7 +25,6 @@ func TestReceiverOptions_NewDefault_And_FluentAPI(t *testing.T) {
 	WithReceiverTargetName("audit-queue")(opts)
 	WithReceiverConnectTimeout(4 * time.Second)(opts)
 	WithReceiverShutdownTimeout(6 * time.Second)(opts)
-	WithReceiverLogger(mockLogger)(opts)
 	WithReceiverLinkCredit(200)(opts)
 	WithReceiverOpts(customReceiverOpts)(opts)
 	WithReceiverReceiveOpts(customReceiveOpts)(opts)
@@ -36,7 +33,6 @@ func TestReceiverOptions_NewDefault_And_FluentAPI(t *testing.T) {
 	assert.Equal(t, "audit-queue", opts.TargetName)
 	assert.Equal(t, 4*time.Second, opts.ConnectTimeout)
 	assert.Equal(t, 6*time.Second, opts.ShutdownTimeout)
-	assert.Equal(t, mockLogger, opts.Logger)
 	assert.Equal(t, int32(200), opts.LinkCredit)
 	assert.Equal(t, customReceiverOpts, opts.ReceiverOpts)
 	assert.Equal(t, customReceiveOpts, opts.ReceiveOpts)
@@ -51,7 +47,6 @@ func TestReceiverOptions_Validate_Failures(t *testing.T) {
 			ConnectTimeout:  5 * time.Second,
 			ShutdownTimeout: 5 * time.Second,
 			LinkCredit:      100,
-			Logger:          mocks2.NewMockLogger(t),
 		}
 	}
 
