@@ -8,6 +8,7 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/db"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/infra/metrics"
 	"github.com/ElfAstAhe/go-service-template/pkg/migration"
 	"github.com/hellofresh/health-go/v5"
 	healthPg "github.com/hellofresh/health-go/v5/checks/pgx5"
@@ -41,6 +42,7 @@ func NewPgContainer(
 	}
 }
 
+//goland:noinspection DuplicatedCode
 func (pc *PgContainer) Init(initCtx context.Context) error {
 	// add providers
 	err := errors.Join(
@@ -64,6 +66,9 @@ func (pc *PgContainer) Init(initCtx context.Context) error {
 	if err != nil {
 		return errs.NewContainerError(pc.GetName(), "container init: check db failed", err)
 	}
+	// init db metrics
+	metrics.InitDBMetrics(dbInst)
+
 	// data migration
 	migratorInst, err := container.GetInstance[migration.Migrator](InstanceDBMigrator)
 	if err != nil {

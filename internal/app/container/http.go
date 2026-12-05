@@ -6,6 +6,7 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/infra/metrics"
 )
 
 const (
@@ -39,6 +40,8 @@ func (hc *HTTPContainer) Init(initCtx context.Context) error {
 	if err != nil {
 		return errs.NewContainerError(hc.GetName(), "container init: register providers failed", err)
 	}
+
+	metrics.InitHTTPMetrics()
 
 	return nil
 }

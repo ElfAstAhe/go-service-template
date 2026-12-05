@@ -120,3 +120,7 @@ func (pg *DB) Ping(ctx context.Context) error {
 
 	return nil
 }
+
+func (pg *DB) Opts() *Options {
+	return pg.opts
+}
