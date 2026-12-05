@@ -14,11 +14,15 @@ import (
 )
 
 func (rc *RepositoryContainer) providerTestRepository() (any, error) {
-	dbInst, err := container.GetInstance[db.DB](InstanceDB)
+	errDecipherInst, err := container.GetInstance[db.ErrorDecipher](InstanceDBErrorDecipher)
 	if err != nil {
 		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
 	}
-	res, err := postgres.NewTestRepository(dbInst, dbInst)
+	execInst, err := container.GetInstance[db.Executor](InstanceDBExecutor)
+	if err != nil {
+		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
+	}
+	res, err := postgres.NewTestRepository(execInst, errDecipherInst)
 	if err != nil {
 		return nil, errs.NewContainerError(rc.GetName(), fmt.Sprintf("provider: create [%s] repo instance failed", InstanceTestRepo), err)
 	}
@@ -26,12 +30,21 @@ func (rc *RepositoryContainer) providerTestRepository() (any, error) {
 	return res, nil
 }
 
+//goland:noinspection DuplicatedCode
 func (rc *RepositoryContainer) providerTest2Repository() (any, error) {
 	dbInst, err := container.GetInstance[db.DB](InstanceDB)
 	if err != nil {
 		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
 	}
-	res, err := repository.NewTest2(dbInst.GetDriver(), dbInst, dbInst)
+	errDecipherInst, err := container.GetInstance[db.ErrorDecipher](InstanceDBErrorDecipher)
+	if err != nil {
+		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
+	}
+	execInst, err := container.GetInstance[db.Executor](InstanceDBExecutor)
+	if err != nil {
+		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
+	}
+	res, err := repository.NewTest2(dbInst.GetDriver(), execInst, errDecipherInst)
 	if err != nil {
 		return nil, errs.NewContainerError(rc.GetName(), fmt.Sprintf("provider: create [%s] repo instance failed", InstanceTestRepo), err)
 	}

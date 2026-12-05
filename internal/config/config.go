@@ -17,7 +17,7 @@ type Config struct {
 	HTTP      *pkgconf.HTTPConfig      `mapstructure:"http" json:"http,omitempty" yaml:"http,omitempty" toml:"http,omitempty"`
 	GRPC      *pkgconf.GRPCConfig      `mapstructure:"grpc" json:"grpc,omitempty" yaml:"grpc,omitempty" toml:"grpc,omitempty"`
 	Log       *LogConfig               `mapstructure:"log" json:"log,omitempty" yaml:"log,omitempty" toml:"log,omitempty"`
-	DB        *pkgconf.DBConfig        `mapstructure:"db" json:"db,omitempty" yaml:"db,omitempty" toml:"db,omitempty"`
+	DB        *pkgconf.PgDBConfig      `mapstructure:"db" json:"db,omitempty" yaml:"db,omitempty" toml:"db,omitempty"`
 	Telemetry *pkgconf.TelemetryConfig `mapstructure:"telemetry" json:"telemetry,omitempty" yaml:"telemetry,omitempty" toml:"telemetry,omitempty"`
 }
 
@@ -35,7 +35,7 @@ func NewConfig(
 	HTTP *pkgconf.HTTPConfig,
 	GRPC *pkgconf.GRPCConfig,
 	log *LogConfig,
-	db *pkgconf.DBConfig,
+	db *pkgconf.PgDBConfig,
 	telemetry *pkgconf.TelemetryConfig,
 ) *Config {
 	return &Config{
@@ -51,7 +51,7 @@ func NewConfig(
 func NewDefaultConfig() *Config {
 	defTelemetryConf := pkgconf.NewDefaultTelemetryConfig()
 	defTelemetryConf.ServiceName = defaultTelemetryServiceName
-	defDBConf := pkgconf.NewDefaultDBConfig()
+	defDBConf := pkgconf.NewDefaultPgDBConfig()
 	defDBConf.DSN = defaultDBDSN
 
 	return NewConfig(

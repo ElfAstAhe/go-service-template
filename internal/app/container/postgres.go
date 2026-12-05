@@ -8,16 +8,19 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/db"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/infra/metrics"
 	"github.com/ElfAstAhe/go-service-template/pkg/migration"
 	"github.com/hellofresh/health-go/v5"
 	healthPg "github.com/hellofresh/health-go/v5/checks/pgx5"
 )
 
 const (
-	InstanceDB         string = "DB"
-	InstanceDBMigrator string = "DBMigrator"
-	InstanceTM         string = "TransactionManager"
-	InstanceTMOpts     string = "TransactionManagerOpts"
+	InstanceDB              string = "DB"
+	InstanceDBErrorDecipher string = "db-error-decipher"
+	InstanceDBExecutor      string = "db-executor"
+	InstanceDBMigrator      string = "DBMigrator"
+	InstanceTM              string = "TransactionManager"
+	InstanceTMOpts          string = "TransactionManagerOpts"
 )
 
 // PgContainer database connection and data migrations
@@ -39,10 +42,13 @@ func NewPgContainer(
 	}
 }
 
+//goland:noinspection DuplicatedCode
 func (pc *PgContainer) Init(initCtx context.Context) error {
 	// add providers
 	err := errors.Join(
 		pc.RegisterProvider(InstanceDB, pc.providerDB),
+		pc.RegisterProvider(InstanceDBErrorDecipher, pc.providerDBErrorDecipher),
+		pc.RegisterProvider(InstanceDBExecutor, pc.providerDBExecutor),
 		pc.RegisterProvider(InstanceDBMigrator, pc.providerDBMigrator),
 		pc.RegisterProvider(InstanceTM, pc.providerTM),
 		pc.RegisterProvider(InstanceTMOpts, pc.providerTMOpts),
@@ -60,6 +66,9 @@ func (pc *PgContainer) Init(initCtx context.Context) error {
 	if err != nil {
 		return errs.NewContainerError(pc.GetName(), "container init: check db failed", err)
 	}
+	// init db metrics
+	metrics.InitDBMetrics(dbInst)
+
 	// data migration
 	migratorInst, err := container.GetInstance[migration.Migrator](InstanceDBMigrator)
 	if err != nil {

@@ -49,7 +49,7 @@ func NewReceiver(opts ...ReceiverOption) (*Receiver, error) {
 
 	return &Receiver{
 		opts:   clientOpts,
-		logger: clientOpts.Logger.GetLogger("azure-amqp-receiver"),
+		logger: logger.GetLogger("azure-amqp-receiver"),
 	}, nil
 }
 

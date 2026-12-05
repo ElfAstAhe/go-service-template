@@ -5,6 +5,7 @@ import (
 )
 
 const (
+	//nolint:gosec // G101 : это dev/test стенд
 	defaultDBDSN                string = "postgres://test:password@localhost:5432/test?sslmode=disable&search_path=example_service"
 	defaultTelemetryServiceName string = "example-service"
 	defaultConfigFile           string = "./example-service.yaml"
@@ -23,7 +24,7 @@ func buildSettings() pkgconf.Settings {
 }
 
 func dbSettingsBuilder() *pkgconf.SettingsBuilder {
-	return pkgconf.DefaultDBSettingsBuilder("db", "db").
+	return pkgconf.DefaultPgDBSettingsBuilder("db", "db").
 		WithTemplated(pkgconf.TemplateKeyDBDSN, pkgconf.TemplateFlagDBDSN, defaultDBDSN, "%s DB connection string")
 }
 

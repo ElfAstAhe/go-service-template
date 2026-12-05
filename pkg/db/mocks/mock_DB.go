@@ -8,7 +8,6 @@ import (
 	"context"
 	"database/sql"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/db"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -222,110 +221,6 @@ func (_c *MockDB_GetDriver_Call) Return(s string) *MockDB_GetDriver_Call {
 }
 
 func (_c *MockDB_GetDriver_Call) RunAndReturn(run func() string) *MockDB_GetDriver_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// GetQuerier provides a mock function for the type MockDB
-func (_mock *MockDB) GetQuerier(ctx context.Context) db.Querier {
-	ret := _mock.Called(ctx)
-
-	if len(ret) == 0 {
-		panic("no return value specified for GetQuerier")
-	}
-
-	var r0 db.Querier
-	if returnFunc, ok := ret.Get(0).(func(context.Context) db.Querier); ok {
-		r0 = returnFunc(ctx)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(db.Querier)
-		}
-	}
-	return r0
-}
-
-// MockDB_GetQuerier_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetQuerier'
-type MockDB_GetQuerier_Call struct {
-	*mock.Call
-}
-
-// GetQuerier is a helper method to define mock.On call
-//   - ctx context.Context
-func (_e *MockDB_Expecter) GetQuerier(ctx any) *MockDB_GetQuerier_Call {
-	return &MockDB_GetQuerier_Call{Call: _e.mock.On("GetQuerier", ctx)}
-}
-
-func (_c *MockDB_GetQuerier_Call) Run(run func(ctx context.Context)) *MockDB_GetQuerier_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		run(
-			arg0,
-		)
-	})
-	return _c
-}
-
-func (_c *MockDB_GetQuerier_Call) Return(querier db.Querier) *MockDB_GetQuerier_Call {
-	_c.Call.Return(querier)
-	return _c
-}
-
-func (_c *MockDB_GetQuerier_Call) RunAndReturn(run func(ctx context.Context) db.Querier) *MockDB_GetQuerier_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// IsUniqueViolation provides a mock function for the type MockDB
-func (_mock *MockDB) IsUniqueViolation(err error) bool {
-	ret := _mock.Called(err)
-
-	if len(ret) == 0 {
-		panic("no return value specified for IsUniqueViolation")
-	}
-
-	var r0 bool
-	if returnFunc, ok := ret.Get(0).(func(error) bool); ok {
-		r0 = returnFunc(err)
-	} else {
-		r0 = ret.Get(0).(bool)
-	}
-	return r0
-}
-
-// MockDB_IsUniqueViolation_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'IsUniqueViolation'
-type MockDB_IsUniqueViolation_Call struct {
-	*mock.Call
-}
-
-// IsUniqueViolation is a helper method to define mock.On call
-//   - err error
-func (_e *MockDB_Expecter) IsUniqueViolation(err any) *MockDB_IsUniqueViolation_Call {
-	return &MockDB_IsUniqueViolation_Call{Call: _e.mock.On("IsUniqueViolation", err)}
-}
-
-func (_c *MockDB_IsUniqueViolation_Call) Run(run func(err error)) *MockDB_IsUniqueViolation_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 error
-		if args[0] != nil {
-			arg0 = args[0].(error)
-		}
-		run(
-			arg0,
-		)
-	})
-	return _c
-}
-
-func (_c *MockDB_IsUniqueViolation_Call) Return(b bool) *MockDB_IsUniqueViolation_Call {
-	_c.Call.Return(b)
-	return _c
-}
-
-func (_c *MockDB_IsUniqueViolation_Call) RunAndReturn(run func(err error) bool) *MockDB_IsUniqueViolation_Call {
 	_c.Call.Return(run)
 	return _c
 }

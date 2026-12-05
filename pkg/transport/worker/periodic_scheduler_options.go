@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
@@ -32,9 +31,6 @@ type PeriodicSchedulerOptions struct {
 
 	// StopTimeout Временной лимит (таймаут) на мягкое завершение активной итерации обработчика
 	StopTimeout time.Duration
-
-	// Logger логгер
-	Logger logger.Logger
 
 	// TimerDispatcher обработчик события таймер
 	TimerDispatcher TimerDispatcher
@@ -65,9 +61,6 @@ func (bso *PeriodicSchedulerOptions) Validate() error {
 	}
 	if utils.IsNil(bso.TimerDispatcher) {
 		return errs.NewTlCommonError("Validate", "timer dispatcher is required", nil)
-	}
-	if utils.IsNil(bso.Logger) {
-		return errs.NewTlCommonError("Validate", "logger is required", nil)
 	}
 
 	return nil
@@ -102,13 +95,6 @@ func WithPeriodicSchedulerScheduleInterval(interval time.Duration) PeriodicSched
 func WithPeriodicSchedulerStopTimeout(timeout time.Duration) PeriodicSchedulerOption {
 	return func(options *PeriodicSchedulerOptions) {
 		options.StopTimeout = timeout
-	}
-}
-
-// WithPeriodicSchedulerLogger настраивает scheduler logger
-func WithPeriodicSchedulerLogger(logger logger.Logger) PeriodicSchedulerOption {
-	return func(options *PeriodicSchedulerOptions) {
-		options.Logger = logger
 	}
 }
 

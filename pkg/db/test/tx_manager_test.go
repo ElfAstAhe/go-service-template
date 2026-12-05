@@ -31,7 +31,7 @@ func TestTxManager_WithinTransaction(t *testing.T) {
 
 		err := tm.WithinTransaction(context.Background(), nil, func(ctx context.Context) error {
 			// Проверяем, что транзакция попала в контекст
-			tx := db.GetTx(ctx)
+			tx := db.TxFromContext(ctx)
 			assert.NotNil(t, tx)
 			return nil
 		})

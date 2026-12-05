@@ -50,14 +50,13 @@ func New(options ...Option) (*Worker, error) {
 		opts:      opts,
 		tailGetUC: opts.TailGetUC,
 		tailCutUC: opts.TailCutUC,
-		logger:    opts.Logger.GetLogger(fmt.Sprintf(workerNameTemplate, opts.Name)),
+		logger:    logger.GetLogger(fmt.Sprintf(workerNameTemplate, opts.Name)),
 	}
 	// scheduler dispatcher
 	dispatcher, err := worker.NewPeriodicDispatcher[string](
 		worker.WithPeriodicDispatcherName[string](opts.Name),
 		worker.WithPeriodicDispatcherStopTimeout[string](opts.StopTimeout),
 		worker.WithPeriodicDispatcherDataProvider[string](res.dataProvider),
-		worker.WithPeriodicDispatcherLogger[string](opts.Logger),
 		worker.WithPeriodicDispatcherPoolWorkerCount[string](opts.WorkerCount),
 		worker.WithPeriodicDispatcherPoolDataCapacity[string](opts.DataCapacity),
 		worker.WithPeriodicDispatcherPoolCompleteProcess[string](opts.CompleteProcess),

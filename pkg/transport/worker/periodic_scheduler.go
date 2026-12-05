@@ -50,7 +50,7 @@ func NewPeriodicScheduler(options ...PeriodicSchedulerOption) (*PeriodicSchedule
 		name:            fmt.Sprintf(periodicSchedulerNameTemplate, opts.Name),
 		timerDispatcher: opts.TimerDispatcher,
 		opts:            opts,
-		log:             opts.Logger.GetLogger(fmt.Sprintf(periodicSchedulerNameTemplate, opts.Name)),
+		log:             logger.GetLogger(fmt.Sprintf(periodicSchedulerNameTemplate, opts.Name)),
 		running:         new(atomic.Bool),
 	}
 	res.running.Store(false)

@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/Azure/go-amqp"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	mocks3 "github.com/ElfAstAhe/go-service-template/pkg/transport/broker/amqp/mocks"
 	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/transport/broker/mocks"
 	"github.com/stretchr/testify/assert"
@@ -17,9 +16,6 @@ func TestReceiver_Receive_Success_And_Payload(t *testing.T) {
 	// Arrange
 	ctx := context.Background()
 	queueName := "audit-queue"
-
-	mockLogger := new(mocks.MockLogger)
-	mockLogger.On("GetLogger", mock.Anything).Return(mockLogger)
 
 	mockConnector := mocks2.NewMockConnector[*amqp.Session](t)
 
@@ -35,7 +31,6 @@ func TestReceiver_Receive_Success_And_Payload(t *testing.T) {
 	mockReceiverLink.On("Receive", mock.Anything, mock.Anything).Return(mockAzureMsg, nil).Once()
 
 	opts := NewReceiverOptions()
-	opts.Logger = mockLogger
 	opts.TargetName = queueName
 	opts.Connector = mockConnector
 
@@ -58,9 +53,6 @@ func TestReceiver_Receive_Success_And_Payload(t *testing.T) {
 func TestReceiver_Receive_Failure_InvalidatesConnector(t *testing.T) {
 	// Arrange
 	ctx := context.Background()
-	mockLogger := new(mocks.MockLogger)
-	mockLogger.On("GetLogger", mock.Anything).Return(mockLogger)
-	mockLogger.On("Warnf", mock.Anything, mock.Anything).Return().Maybe()
 
 	mockConnector := mocks2.NewMockConnector[*amqp.Session](t)
 	connErr := &amqp.ConnError{} // Ошибка сокета
@@ -72,7 +64,6 @@ func TestReceiver_Receive_Failure_InvalidatesConnector(t *testing.T) {
 	mockReceiverLink.On("Receive", mock.Anything, mock.Anything).Return(nil, connErr).Once()
 
 	opts := NewReceiverOptions()
-	opts.Logger = mockLogger
 	opts.TargetName = "audit-queue"
 	opts.Connector = mockConnector
 

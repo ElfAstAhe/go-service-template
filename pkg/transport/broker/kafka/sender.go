@@ -45,7 +45,7 @@ func NewSender(opts ...SenderOption) (*Sender, error) {
 		return nil, errs.NewTlCommonError("NewSender", "kafka sender options validation failed", err)
 	}
 
-	log := clientOpts.Logger.GetLogger("kafka-sender")
+	log := logger.GetLogger("kafka-sender")
 
 	return &Sender{
 		opts:        clientOpts,

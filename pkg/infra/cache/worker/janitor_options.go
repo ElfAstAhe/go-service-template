@@ -5,7 +5,6 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	"github.com/ElfAstAhe/go-service-template/pkg/infra/cache"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/transport/worker"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
@@ -68,13 +67,6 @@ func WithJanitorScheduleInterval[K comparable, V any](scheduleInterval time.Dura
 func WithJanitorStopTimeout[K comparable, V any](timeout time.Duration) JanitorOption[K, V] {
 	return func(options *JanitorOptions[K, V]) {
 		options.StopTimeout = timeout
-	}
-}
-
-// WithJanitorLogger isolates specialized structural diagnostic telemetry reporting streams pipelines handles.
-func WithJanitorLogger[K comparable, V any](log logger.Logger) JanitorOption[K, V] {
-	return func(options *JanitorOptions[K, V]) {
-		options.Logger = log
 	}
 }
 

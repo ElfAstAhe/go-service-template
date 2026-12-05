@@ -31,7 +31,6 @@ func NewJanitor[K comparable, V any](options ...JanitorOption[K, V]) (*Janitor[K
 		worker.WithPeriodicSchedulerStartInterval(opts.StartInterval),
 		worker.WithPeriodicSchedulerScheduleInterval(opts.ScheduleInterval),
 		worker.WithPeriodicSchedulerStopTimeout(opts.StopTimeout),
-		worker.WithPeriodicSchedulerLogger(opts.Logger),
 		worker.WithPeriodicSchedulerTimerDispatcher(opts.Cache.CacheJanitor),
 	)
 	if err != nil {

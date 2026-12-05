@@ -46,7 +46,7 @@ func NewSender(opts ...SenderOption) (*Sender, error) {
 
 	return &Sender{
 		opts:   clientOpts,
-		logger: clientOpts.Logger.GetLogger("azure-amqp-sender"),
+		logger: logger.GetLogger("azure-amqp-sender"),
 	}, nil
 }
 

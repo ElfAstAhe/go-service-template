@@ -4,7 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -29,7 +28,6 @@ func TestReceiverOptions_Validate(t *testing.T) {
 			MaxAttempts:       3,
 			QueueCapacity:     100,
 			StartOffset:       "last",
-			Logger:            mocks.NewMockLogger(t),
 		}
 	}
 

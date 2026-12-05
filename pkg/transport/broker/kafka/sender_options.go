@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/segmentio/kafka-go"
 )
 
@@ -44,7 +43,6 @@ type SenderOptions struct {
 	PublishMaxTryAttempts int
 	PublishBaseRetryDelay time.Duration
 	PublishMaxRetryDelay  time.Duration
-	Logger                logger.Logger
 	Username              string
 	Password              string
 	BatchSize             int
@@ -82,10 +80,6 @@ func (so *SenderOptions) Validate() error {
 	if strings.TrimSpace(so.TargetName) == "" {
 		return errs.NewTlCommonError("Validate", "target name (topic) cannot be empty", nil)
 	}
-	if so.Logger == nil {
-		return errs.NewTlCommonError("Validate", "logger is required and cannot be nil", nil)
-	}
-
 	// 2. Проверка системных таймаутов жизненного цикла компонента
 	if so.ConnectTimeout <= 0 {
 		return errs.NewTlCommonError("Validate", "ConnectTimeout must be greater than 0", nil)
@@ -93,7 +87,6 @@ func (so *SenderOptions) Validate() error {
 	if so.ShutdownTimeout <= 0 {
 		return errs.NewTlCommonError("Validate", "ShutdownTimeout must be greater than 0", nil)
 	}
-
 	// 3. Валидация политики повторных попыток отправки (Publish Retry)
 	if so.PublishMaxTryAttempts < 1 {
 		return errs.NewTlCommonError("Validate", "publish max try attempts must be at least 1", nil)
@@ -107,7 +100,6 @@ func (so *SenderOptions) Validate() error {
 	if so.PublishBaseRetryDelay > so.PublishMaxRetryDelay {
 		return errs.NewTlCommonError("Validate", "PublishBaseRetryDelay cannot be greater than PublishMaxRetryDelay", nil)
 	}
-
 	// 4. Валидация параметров асинхронного пакетирования (Батчинга)
 	if so.BatchSize <= 0 {
 		return errs.NewTlCommonError("Validate", "BatchSize (messages pack limit) must be greater than 0", nil)
@@ -118,12 +110,10 @@ func (so *SenderOptions) Validate() error {
 	if so.BatchTimeout <= 0 {
 		return errs.NewTlCommonError("Validate", "BatchTimeout (flush period for incomplete pack) must be greater than 0", nil)
 	}
-
 	// 5. Валидация сетевого таймаута сокета на запись пачки
 	if so.WriteTimeout <= 0 {
 		return errs.NewTlCommonError("Validate", "WriteTimeout (socket produce write deadline) must be greater than 0", nil)
 	}
-
 	// 6. Валидация политик подтверждения записи со стороны брокера
 	// Согласно спецификации протокола Kafka:
 	// -1 — all (весь ISR пул), 0 — пожар и забыл (без подтверждений), 1 — только лидер
@@ -180,11 +170,6 @@ func WithSenderIdleTimeout(timeout time.Duration) SenderOption {
 // WithSenderShutdownTimeout задает таймаут на каскадный сброс буферов (Flush) и закрытие врайтера.
 func WithSenderShutdownTimeout(timeout time.Duration) SenderOption {
 	return func(so *SenderOptions) { so.ShutdownTimeout = timeout }
-}
-
-// WithSenderLogger инжектирует структурированный логгер фреймворка для аудита рантайма продюсера.
-func WithSenderLogger(log logger.Logger) SenderOption {
-	return func(so *SenderOptions) { so.Logger = log }
 }
 
 // WithSenderPublishRetry настраивает параметры экспоненциального бэкоффа ретраев при публикации сообщений.

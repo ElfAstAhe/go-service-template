@@ -9,27 +9,18 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/app"
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/container/mocks"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 )
 
 func TestBaseApplication_FullRun(t *testing.T) {
-	mockLog := mocks.NewMockLogger(t)
 	mockOrch := mocks2.NewMockOrchestrator(t)
 	mockRunner := mocks2.NewMockRunner(t)
 
 	// Настраиваем логи и оркестратор
-	mockLog.On("GetLogger", mock.Anything).Return(mockLog)
-	mockLog.On("Infof", mock.Anything, mock.Anything).Return()
-	mockLog.On("Info", mock.Anything).Return()
-	mockLog.On("Debug", mock.Anything).Return()
-	mockLog.On("Debugf", mock.Anything, mock.Anything).Return()
-
 	app := app.NewBaseApplication(
 		app.WithOrchestrator(mockOrch),
-		app.WithLogger(mockLog),
 	)
 
 	ctx := app.GetContext()

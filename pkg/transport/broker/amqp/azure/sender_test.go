@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/Azure/go-amqp"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	mocks3 "github.com/ElfAstAhe/go-service-template/pkg/transport/broker/amqp/mocks"
 	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/transport/broker/mocks"
 	"github.com/stretchr/testify/assert"
@@ -19,12 +18,6 @@ func TestSender_Publish_Success_Via_Connector(t *testing.T) {
 	// Arrange
 	ctx := context.Background()
 
-	// 1. Страхуем мок логгера от неожиданных вызовов Debug/Debugf
-	mockLogger := new(mocks.MockLogger)
-	mockLogger.On("GetLogger", mock.Anything).Return(mockLogger)
-	mockLogger.On("Debug", mock.Anything).Return().Maybe()
-	mockLogger.On("Debugf", mock.Anything, mock.Anything).Return().Maybe()
-
 	mockConnector := mocks2.NewMockConnector[*amqp.Session](t)
 	// ВАЖНО: Так как s.sender уже прогрет (Fast Path), метод getSender()
 	// вообще не пойдет к коннектору. GetConnection НЕ должен вызываться!
@@ -33,7 +26,6 @@ func TestSender_Publish_Success_Via_Connector(t *testing.T) {
 	mockSenderLink.On("Send", mock.Anything, mock.Anything, mock.Anything).Return(nil).Once()
 
 	opts := NewSenderOptions()
-	opts.Logger = mockLogger
 	opts.TargetName = "audit-topic"
 	opts.Connector = mockConnector
 
@@ -61,12 +53,6 @@ func TestSender_Publish_Retry_And_Invalidate(t *testing.T) {
 	ctx := context.Background()
 	targetName := "audit-topic"
 
-	mockLogger := new(mocks.MockLogger)
-	mockLogger.On("GetLogger", mock.Anything).Return(mockLogger)
-	mockLogger.On("Debug", mock.Anything).Return().Maybe()
-	mockLogger.On("Debugf", mock.Anything, mock.Anything).Return().Maybe()
-	mockLogger.On("Warnf", mock.Anything, mock.Anything, mock.Anything, mock.Anything).Return().Maybe()
-
 	mockConnector := mocks2.NewMockConnector[*amqp.Session](t)
 	linkErr := &amqp.LinkError{RemoteErr: &amqp.Error{Condition: amqp.ErrCondInternalError}}
 
@@ -83,7 +69,6 @@ func TestSender_Publish_Retry_And_Invalidate(t *testing.T) {
 	mockSenderLink.On("Send", mock.Anything, mock.Anything, mock.Anything).Return(linkErr).Once()
 
 	opts := NewSenderOptions()
-	opts.Logger = mockLogger
 	opts.TargetName = targetName
 	opts.Connector = mockConnector
 	opts.PublishMaxTryAttempts = 2 // 2 попытки

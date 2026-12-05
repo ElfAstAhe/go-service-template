@@ -6,6 +6,7 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/infra/metrics"
 )
 
 const (
@@ -50,6 +51,8 @@ func (rc *RepositoryContainer) Init(ctx context.Context) error {
 	if err != nil {
 		return errs.NewContainerError(rc.GetName(), "container init: register providers failed", err)
 	}
+
+	metrics.InitRepositoryMetrics()
 
 	return nil
 }

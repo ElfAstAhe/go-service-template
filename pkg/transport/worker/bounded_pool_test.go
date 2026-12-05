@@ -5,18 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 )
 
 func TestBasePool_SuccessLifecycle(t *testing.T) {
-	mockLogger := mocks.NewMockLogger(t)
-	mockLogger.On("GetLogger", mock.Anything).Return(mockLogger)
-	mockLogger.On("Debugf", mock.Anything, mock.Anything).Return()
-	mockLogger.On("Debugf", mock.Anything, mock.Anything, mock.Anything).Return()
-
 	taskProcessed := make(chan string, 2)
 	jobHandler := func(ctx context.Context, workerIndex int, data string) error {
 		taskProcessed <- data
@@ -29,7 +22,6 @@ func TestBasePool_SuccessLifecycle(t *testing.T) {
 		DataCapacity:    10,
 		CompleteProcess: true,
 		StopTimeout:     100 * time.Millisecond,
-		Logger:          mockLogger,
 		JobHandler:      jobHandler,
 	}
 

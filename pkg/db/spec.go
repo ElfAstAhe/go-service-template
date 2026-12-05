@@ -25,9 +25,6 @@ type ErrorDecipher interface {
 // DB объединяет под своей эгидой управление пулом соединений, механизмы дешифрации ошибок СУБД
 // и контроль жизненного цикла физических сокетов базы данных.
 type DB interface {
-	Executor
-	ErrorDecipher
-
 	// GetDriver возвращает строковый маркер используемого SQL-драйвера (например, "postgres").
 	GetDriver() string
 

@@ -6,7 +6,6 @@ import (
 
 	"github.com/Azure/go-amqp"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/transport/broker"
 )
 
@@ -34,7 +33,6 @@ type SenderOptions struct {
 	SendOpts        *amqp.SendOptions
 	ConnectTimeout  time.Duration
 	ShutdownTimeout time.Duration
-	Logger          logger.Logger
 	// PublishMaxTryAttempts задает верхний лимит повторных попыток отправки при временных сетевых сбоях.
 	PublishMaxTryAttempts int
 	// PublishBaseRetryDelay определяет базовый стартовый интервал для формулы экспоненциального бэкоффа.
@@ -78,9 +76,6 @@ func (so *SenderOptions) Validate() error {
 	if so.PublishMaxRetryDelay <= 0 {
 		return errs.NewTlCommonError("Validate", "publish max retry delay is invalid", nil)
 	}
-	if so.Logger == nil {
-		return errs.NewTlCommonError("Validate", "logger is nil", nil)
-	}
 	// Золотое правило экспоненциального бэкоффа: стартовая задержка не может превышать максимальный лимит
 	if so.PublishBaseRetryDelay > so.PublishMaxRetryDelay {
 		return errs.NewTlCommonError("Validate", "base retry delay cannot be greater than max retry delay", nil)
@@ -111,11 +106,6 @@ func WithSenderConnectTimeout(timeout time.Duration) SenderOption {
 // WithSenderShutdownTimeout переопределяет таймаут для мягкого гашения и сброса буферов линка продюсера.
 func WithSenderShutdownTimeout(timeout time.Duration) SenderOption {
 	return func(so *SenderOptions) { so.ShutdownTimeout = timeout }
-}
-
-// WithSenderLogger инжектирует структурированный логгер для аудита операций публикации сообщений.
-func WithSenderLogger(log logger.Logger) SenderOption {
-	return func(so *SenderOptions) { so.Logger = log }
 }
 
 // WithSenderPublishMaxTryAttempts настраивает верхний лимит повторных попыток публикации (Retries).

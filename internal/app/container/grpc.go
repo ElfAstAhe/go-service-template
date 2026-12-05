@@ -6,6 +6,7 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/infra/metrics"
 )
 
 const (
@@ -41,6 +42,8 @@ func (gc *GRPCContainer) Init(initCtx context.Context) error {
 	if err != nil {
 		return errs.NewContainerError(gc.GetName(), "container init: register providers failed", err)
 	}
+
+	metrics.InitGRPCMetrics()
 
 	return nil
 }

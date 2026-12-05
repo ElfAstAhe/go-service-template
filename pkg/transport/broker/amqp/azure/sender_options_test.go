@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/Azure/go-amqp"
-	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/logger/mocks"
 	"github.com/ElfAstAhe/go-service-template/pkg/transport/broker/mocks"
 	"github.com/stretchr/testify/assert"
 )
@@ -19,7 +18,6 @@ func TestSenderOptions_NewDefault_And_FluentAPI(t *testing.T) {
 
 	// 2. Проверяем Fluent API мутаторы
 	mockConnector := mocks.NewMockConnector[*amqp.Session](t)
-	mockLogger := mocks2.NewMockLogger(t)
 	customSenderOpts := &amqp.SenderOptions{Name: "custom-sender"}
 	customSendOpts := &amqp.SendOptions{Settled: false}
 
@@ -27,7 +25,6 @@ func TestSenderOptions_NewDefault_And_FluentAPI(t *testing.T) {
 	WithSenderTargetName("audit-topic")(opts)
 	WithSenderConnectTimeout(10 * time.Second)(opts)
 	WithSenderShutdownTimeout(12 * time.Second)(opts)
-	WithSenderLogger(mockLogger)(opts)
 	WithSenderPublishMaxTryAttempts(5)(opts)
 	WithSenderPublishBaseRetryDelay(200 * time.Millisecond)(opts)
 	WithSenderPublishMaxRetryDelay(5 * time.Second)(opts)
@@ -38,7 +35,6 @@ func TestSenderOptions_NewDefault_And_FluentAPI(t *testing.T) {
 	assert.Equal(t, "audit-topic", opts.TargetName)
 	assert.Equal(t, 10*time.Second, opts.ConnectTimeout)
 	assert.Equal(t, 12*time.Second, opts.ShutdownTimeout)
-	assert.Equal(t, mockLogger, opts.Logger)
 	assert.Equal(t, 5, opts.PublishMaxTryAttempts)
 	assert.Equal(t, 200*time.Millisecond, opts.PublishBaseRetryDelay)
 	assert.Equal(t, 5*time.Second, opts.PublishMaxRetryDelay)
@@ -57,7 +53,6 @@ func TestSenderOptions_Validate_Failures(t *testing.T) {
 			PublishMaxTryAttempts: 3,
 			PublishBaseRetryDelay: 100 * time.Millisecond,
 			PublishMaxRetryDelay:  2 * time.Second,
-			Logger:                mocks2.NewMockLogger(t),
 		}
 	}
 
@@ -93,13 +88,6 @@ func TestSenderOptions_Validate_Failures(t *testing.T) {
 				so.PublishMaxTryAttempts = -1
 			},
 			expectedPhrase: "publish max try attempts is invalid",
-		},
-		{
-			name: "nil_logger",
-			mutate: func(so *SenderOptions) {
-				so.Logger = nil
-			},
-			expectedPhrase: "logger is nil",
 		},
 		{
 			name: "base_retry_delay_greater_than_max",

@@ -7,7 +7,6 @@ import (
 
 	"github.com/Azure/go-amqp"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 )
 
 // Константы рантайм-дефолтов для внутренней защиты глобального коннектора Azure Service Bus.
@@ -31,7 +30,6 @@ type ConnectorOptions struct {
 	ShutdownTimeout time.Duration
 	// DialFnTestGap — инъекция mock-функции дозвона для полной изоляции сетевого слоя в юнит-тестах.
 	DialFnTestGap func(ctx context.Context, url string, opts *amqp.ConnOptions) (*amqp.Conn, error)
-	Logger        logger.Logger
 }
 
 // NewConnectorOptions создает структуру опций, сразу наполняя её безопасными сетевыми дефолтами.
@@ -47,9 +45,6 @@ func NewConnectorOptions() *ConnectorOptions {
 func (co *ConnectorOptions) Validate() error {
 	if strings.TrimSpace(co.URL) == "" {
 		return errs.NewTlCommonError("Validate", "amqp connection URL cannot be empty", nil)
-	}
-	if co.Logger == nil {
-		return errs.NewTlCommonError("Validate", "connector logger is nil", nil)
 	}
 	if co.ConnectTimeout <= 0 {
 		return errs.NewTlCommonError("Validate", "connection timeout is invalid", nil)
@@ -90,13 +85,6 @@ func WithConnectorShutdownTimeout(timeout time.Duration) ConnectorOption {
 func WithConnectorDialFnTestGap(fn func(ctx context.Context, url string, opts *amqp.ConnOptions) (*amqp.Conn, error)) ConnectorOption {
 	return func(co *ConnectorOptions) {
 		co.DialFnTestGap = fn
-	}
-}
-
-// WithConnectorLogger инжектирует обособленный структурированный логгер для аудита сессий коннектора.
-func WithConnectorLogger(log logger.Logger) ConnectorOption {
-	return func(co *ConnectorOptions) {
-		co.Logger = log
 	}
 }
 
