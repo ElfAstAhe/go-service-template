@@ -27,7 +27,7 @@ var _ migration.Migrator = (*DBMigrator)(nil)
 func NewDBMigrator(db db.DB) (*DBMigrator, error) {
 	return &DBMigrator{
 		db:  db,
-		log: logger.GetLogger("DB migrator"),
+		log: logger.GetLogger("goose migrator"),
 	}, nil
 }
 
