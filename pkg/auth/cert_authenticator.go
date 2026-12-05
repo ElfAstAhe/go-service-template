@@ -8,10 +8,12 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
-// CertVerifyFunc резолвит доменный Subject по проверенному Common Name (CN) клиентского сертификата.
+// CertVerifyFunc резолвит доменный [Subject] по проверенному Common Name (CN) клиентского сертификата.
 type CertVerifyFunc func(ctx context.Context, commonName string) (*Subject, error)
 
-// CertAuthenticator проверяет клиентский X.509-сертификат (mTLS) и собирает Subject.
+// CertAuthenticator реализует интерфейс [Authenticator] для mTLS-аутентификации:
+// проверяет клиентский X.509-сертификат, валидирует его Common Name (CN) по белому списку
+// разрешённых значений (если он задан) и формирует [Subject] через функцию проверки [CertVerifyFunc].
 type CertAuthenticator struct {
 	allowedCNs []string
 	verify     CertVerifyFunc
@@ -19,6 +21,12 @@ type CertAuthenticator struct {
 
 var _ Authenticator = (*CertAuthenticator)(nil)
 
+// NewCertAuthenticator создает и инициализирует новый экземпляр [CertAuthenticator].
+//
+// Параметр allowedCNs задаёт опциональный белый список разрешённых значений Common Name (CN);
+// если срез пуст или равен nil, проверка ограничения по списку CN не выполняется.
+// Параметр verify является обязательным и отвечает за сопоставление CN с доменным [Subject].
+// Возвращает ошибку некорректного аргумента, если verify равен nil.
 func NewCertAuthenticator(allowedCNs []string, verify CertVerifyFunc) (*CertAuthenticator, error) {
 	if verify == nil {
 		return nil, errs.NewInvalidArgumentError("verify", "is required")
@@ -29,9 +37,16 @@ func NewCertAuthenticator(allowedCNs []string, verify CertVerifyFunc) (*CertAuth
 	}, nil
 }
 
+// Authenticate выполняет аутентификацию на основе клиентского сертификата из [CertCredentials].
+//
+// Метод ожидает в credentials ненулевой указатель [*CertCredentials] с заполненным полем Certificate,
+// проверяет непустое значение Subject.CommonName и его наличие в белом списке (если список задан),
+// после чего вызывает [CertVerifyFunc] для получения [Subject].
+// При неверном типе учетных данных, пустом или запрещённом CN, а также при ошибке резолва субъекта
+// возвращает ошибку аутентификации.
 func (ca *CertAuthenticator) Authenticate(ctx context.Context, credentials any) (*Subject, error) {
 	creds, ok := credentials.(*CertCredentials)
-	if !ok || creds.Certificate == nil {
+	if !ok || creds == nil || creds.Certificate == nil {
 		return nil, errs.NewUtlAuthError("invalid credentials type: expected non-nil CertCredentials", nil)
 	}
 

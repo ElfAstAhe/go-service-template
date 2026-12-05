@@ -14,23 +14,33 @@ import (
 	"github.com/jackc/pgx/v5/stdlib"
 )
 
-// DriverName using same as original database driver from jackc/pgx library (look at v5/stdlib/sql.go)
+// DriverName defines the default SQL driver name registered by the jackc/pgx/v5/stdlib package.
 const DriverName = "pgx"
 
-// DB implements db.DB, db.Executor, and db.ErrorDecipher interfaces,
+// DB implements [db.DB], [db.Executor], and [db.ErrorDecipher] interfaces,
 // serving as a production-grade relational database client for PostgreSQL.
-// Wraps standard sql.DB handle fortified with pgx driver configurations under the hood.
+// Wraps standard [sql.DB] handle fortified with pgx driver configurations under the hood.
 type DB struct {
 	db   *sql.DB
 	conf *pgx.ConnConfig
 	opts *Options
 }
 
-// Compile-time interface compliance verifications
-var _ db.DB = (*DB)(nil)
-var _ db.Executor = (*DB)(nil)
-var _ db.ErrorDecipher = (*DB)(nil)
+// Compile-time interface compliance verifications.
+var (
+	_ db.DB            = (*DB)(nil)
+	_ db.Executor      = (*DB)(nil)
+	_ db.ErrorDecipher = (*DB)(nil)
+)
 
+// New initializes and configures a new PostgreSQL [DB] connection pool using the provided [Option] functions.
+//
+// It validates the resulting [Options], parses the DSN into a [pgx.ConnConfig], applies runtime
+// parameters (such as connect_timeout and application_name), and configures connection pool limits
+// on the underlying [sql.DB] instance.
+//
+// Note: New does not establish a physical network connection immediately; call [DB.Ping] to verify
+// database reachability.
 func New(options ...Option) (*DB, error) {
 	if len(options) == 0 {
 		return nil, errs.NewDalError("New", "options is required", nil)
@@ -77,7 +87,7 @@ func (pg *DB) GetDriver() string {
 	return pg.opts.DriverName
 }
 
-// GetDB yields a direct reference to the managed underlying *sql.DB connection pool handler.
+// GetDB yields a direct reference to the managed underlying [*sql.DB] connection pool handler.
 func (pg *DB) GetDB() *sql.DB {
 	return pg.db
 }
@@ -121,6 +131,7 @@ func (pg *DB) Ping(ctx context.Context) error {
 	return nil
 }
 
+// Opts returns the effective [Options] configuration used to initialize this [DB] instance.
 func (pg *DB) Opts() *Options {
 	return pg.opts
 }

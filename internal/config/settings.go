@@ -5,6 +5,7 @@ import (
 )
 
 const (
+	//nolint:gosec // G101 : это dev/test стенд
 	defaultDBDSN                string = "postgres://test:password@localhost:5432/test?sslmode=disable&search_path=example_service"
 	defaultTelemetryServiceName string = "example-service"
 	defaultConfigFile           string = "./example-service.yaml"

@@ -7,7 +7,7 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
-// Шаблоны CLI-флагов для расширенных параметров приложения.
+// Шаблоны CLI-флагов для расширенных параметров приложения (подставляется префикс флагов).
 //
 //nolint:gosec // G101 : app params
 const (
@@ -17,7 +17,7 @@ const (
 	TemplateFlagAppAcceptTokenIssuers string = "%s-accept-token-issuers"
 )
 
-// Шаблоны ключей конфигурации для расширенных параметров приложения.
+// Шаблоны ключей конфигурации (YAML/JSON/TOML/ENV) для расширенных параметров приложения.
 //
 //nolint:gosec // G101 : app params
 const (
@@ -35,8 +35,8 @@ const (
 	DefaultAppCipherKey    string = "123456"
 )
 
-// AppConfig расширяет базовую конфигурацию фреймворка, инкапсулируя метаданные узла,
-// лимиты выборок, параметры криптографии и список доверенных издателей токенов безопасности.
+// AppConfig расширяет базовую конфигурацию фреймворка [pkgconf.AppConfig], инкапсулируя
+// метаданные узла, лимиты выборок, параметры криптографии и список доверенных издателей токенов безопасности.
 type AppConfig struct {
 	*pkgconf.AppConfig `mapstructure:",squash"`
 
@@ -50,7 +50,7 @@ type AppConfig struct {
 	CipherKey string `mapstructure:"cipher_key" json:"cipher_key,omitempty" yaml:"cipher_key,omitempty" toml:"cipher_key,omitempty"`
 }
 
-// NewAppConfig создаёт экземпляр [AppConfig] с явно заданными параметрами.
+// NewAppConfig создаёт экземпляр [AppConfig] с явно заданными базовыми и расширенными параметрами.
 func NewAppConfig(
 	base *pkgconf.AppConfig,
 	nodeName string,
@@ -67,7 +67,8 @@ func NewAppConfig(
 	}
 }
 
-// NewDefaultAppConfig создаёт экземпляр [AppConfig], заполненный значениями по умолчанию.
+// NewDefaultAppConfig создаёт экземпляр [AppConfig] для указанного окружения env и имени узла nodeName,
+// заполненный значениями по умолчанию ([DefaultAppMaxListLimit], [DefaultAppCipherKey]).
 func NewDefaultAppConfig(
 	env string,
 	nodeName string,
@@ -83,8 +84,17 @@ func NewDefaultAppConfig(
 
 // Validate проверяет корректность базовых и расширенных параметров конфигурации приложения.
 //
+// Возвращает ошибку валидации конфигурации, если базовые настройки некорректны,
+// не заданы обязательные поля (NodeName, CipherKey, AcceptTokenIssuers) или MaxListLimit <= 0.
+//
 //goland:noinspection DuplicatedCode
 func (ac *AppConfig) Validate() error {
+	if ac == nil {
+		return errs.NewConfigValidateError("app", "", "config is nil", nil)
+	}
+	if ac.AppConfig == nil {
+		return errs.NewConfigValidateError("app", "base", "base config is nil", nil)
+	}
 	if err := ac.AppConfig.Validate(); err != nil {
 		return errs.NewConfigValidateError("app", "base", "validation failed", err)
 	}
@@ -104,12 +114,16 @@ func (ac *AppConfig) Validate() error {
 	return nil
 }
 
+// DefaultAppSettingsBuilder расширяет базовый построитель настроек [pkgconf.DefaultAppSettingsBuilder]
+// опциональными параметрами приложения (max_list_limit, cipher_key), имеющими значения по умолчанию.
 func DefaultAppSettingsBuilder(keyPrefix, flagPrefix string) *pkgconf.SettingsBuilder {
 	return pkgconf.DefaultAppSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyAppMaxListLimit, TemplateFlagAppMaxListLimit, DefaultAppMaxListLimit, "%s max list limit").
 		WithTemplated(TemplateKeyAppCipherKey, TemplateFlagAppCipherKey, DefaultAppCipherKey, "%s cipher key")
 }
 
+// FullAppSettingsBuilder расширяет [DefaultAppSettingsBuilder] обязательными параметрами приложения
+// (node_name, accept_token_issuers) для полной регистрации CLI-флагов и ключей конфигурации.
 func FullAppSettingsBuilder(keyPrefix, flagPrefix string) *pkgconf.SettingsBuilder {
 	return DefaultAppSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyAppNodeName, TemplateFlagAppNodeName, "", "%s node name").
