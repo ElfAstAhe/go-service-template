@@ -14,10 +14,12 @@ import (
 )
 
 const (
-	InstanceDB         string = "DB"
-	InstanceDBMigrator string = "DBMigrator"
-	InstanceTM         string = "TransactionManager"
-	InstanceTMOpts     string = "TransactionManagerOpts"
+	InstanceDB              string = "DB"
+	InstanceDBErrorDecipher string = "db-error-decipher"
+	InstanceDBExecutor      string = "db-executor"
+	InstanceDBMigrator      string = "DBMigrator"
+	InstanceTM              string = "TransactionManager"
+	InstanceTMOpts          string = "TransactionManagerOpts"
 )
 
 // PgContainer database connection and data migrations
@@ -43,6 +45,8 @@ func (pc *PgContainer) Init(initCtx context.Context) error {
 	// add providers
 	err := errors.Join(
 		pc.RegisterProvider(InstanceDB, pc.providerDB),
+		pc.RegisterProvider(InstanceDBErrorDecipher, pc.providerDBErrorDecipher),
+		pc.RegisterProvider(InstanceDBExecutor, pc.providerDBExecutor),
 		pc.RegisterProvider(InstanceDBMigrator, pc.providerDBMigrator),
 		pc.RegisterProvider(InstanceTM, pc.providerTM),
 		pc.RegisterProvider(InstanceTMOpts, pc.providerTMOpts),

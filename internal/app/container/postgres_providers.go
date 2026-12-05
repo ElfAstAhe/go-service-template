@@ -18,12 +18,47 @@ func (pc *PgContainer) providerDB() (any, error) {
 	if err != nil {
 		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
 	}
-	res, err := postgres.New(confInst.DB)
+	res, err := postgres.New(
+		postgres.WithDriverName(confInst.DB.Driver),
+		postgres.WithApplicationName(confInst.App.NodeName),
+		postgres.WithDSN(confInst.DB.DSN),
+		postgres.WithConnectTimeout(confInst.DB.ConnTimeout),
+		postgres.WithConnectionMaxIdleLifeTime(confInst.DB.ConnMaxIdleLifetime),
+		postgres.WithConnectionMaxLifeTime(confInst.DB.ConnMaxLifetime),
+		postgres.WithMaxIdleConnections(confInst.DB.MaxIdleConns),
+		postgres.WithMaxOpenConnections(confInst.DB.MaxOpenConns),
+	)
 	if err != nil {
 		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("provider: create %s instance failed", InstanceDB), err)
 	}
 
 	return res, nil
+}
+
+func (pc *PgContainer) providerDBErrorDecipher() (any, error) {
+	dbInst, err := container.GetInstance[db.DB](InstanceDB)
+	if err != nil {
+		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
+	}
+	ed, ok := dbInst.(db.ErrorDecipher)
+	if !ok {
+		return nil, errs.NewContainerError(pc.GetName(), "provider: db is not ErrorDecipher interface", err)
+	}
+
+	return ed, nil
+}
+
+func (pc *PgContainer) providerDBExecutor() (any, error) {
+	dbInst, err := container.GetInstance[db.DB](InstanceDB)
+	if err != nil {
+		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
+	}
+	exec, ok := dbInst.(db.Executor)
+	if !ok {
+		return nil, errs.NewContainerError(pc.GetName(), "provider: db is not Executor interface", err)
+	}
+
+	return exec, nil
 }
 
 func (pc *PgContainer) providerDBMigrator() (any, error) {
