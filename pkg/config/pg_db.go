@@ -4,112 +4,71 @@ import (
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
-// CLI-флаги низкоуровневых параметров подключения и тюнинга пула реляционной СУБД.
+// Шаблоны CLI-флагов для расширенных сетевых параметров подключения к PostgreSQL.
+// В плейсхолдер %s подставляется префикс флагов (например, "db" или "pg").
 const (
-	TemplateFlagPgDBDriver              string = "%s-driver"            // CLI-флаг типа SQL-драйвера (postgres, mysql, etc.)
-	TemplateFlagPgDBDSN                 string = "%s-dsn"               // CLI-флаг строки подключения Data Source Name
-	TemplateFlagPgDBMaxOpenConns        string = "%s-max-open-conns"    // CLI-флаг жесткого верхнего лимита открытых соединений СУБД
-	TemplateFlagPgDBMaxIdleConns        string = "%s-max-idle-conns"    // CLI-флаг жесткого лимита удерживаемых idle-сокетов пула
-	TemplateFlagPgDBConnMaxIdleLifetime string = "%s-max-idle-lifetime" // CLI-флаг лимита времени жизни idle-сессий СУБД
-	TemplateFlagPgDBConnMaxLifetime     string = "%s-max-lifetime"
-	TemplateFlagPgDBConnTimeout         string = "%s-conn-timeout" // CLI-флаг таймаута установки первичной сетевой сессии
+	// TemplateFlagPgDBConnTimeout задаёт шаблон CLI-флага таймаута установки первичной сетевой сессии.
+	TemplateFlagPgDBConnTimeout string = "%s-conn-timeout"
 )
 
-// ====================================================================
-// DB
-// ====================================================================
-// Строковые ключи Viper-маппинга для иерархического связывания параметров реляционной СУБД.
+// Шаблоны строковых ключей конфигурации (Viper/YAML/JSON/TOML/ENV) для расширенных параметров PostgreSQL.
 const (
-	TemplateKeyPgDBDriver              string = "%s.driver"
-	TemplateKeyPgDBDSN                 string = "%s.dsn"
-	TemplateKeyPgDBMaxOpenConns        string = "%s.max_open_conns"
-	TemplateKeyPgDBMaxIdleConns        string = "%s.max_idle_conns"
-	TemplateKeyPgDBConnMaxIdleLifetime string = "%s.conn_max_idle_lifetime"
-	TemplateKeyPgDBConnMaxLifetime     string = "%s.conn_max_lifetime"
-	TemplateKeyPgDBConnTimeout         string = "%s.conn_timeout"
+	// TemplateKeyPgDBConnTimeout задаёт шаблон ключа конфигурации таймаута установки первичного соединения.
+	TemplateKeyPgDBConnTimeout string = "%s.conn_timeout"
 )
 
-// ====================================================================
-// DB defaults (only pool settings)
-// ====================================================================
-// Конфигурация по умолчанию для пула соединений реляционной базы данных (Prod-Ready конфигурация).
+// Значения по умолчанию для расширенных параметров подключения к PostgreSQL (Prod-Ready конфигурация).
 const (
-	DefaultPgDBDriver              string        = "postgres"       // Инициализируется пустым, требуя явного переопределения (postgres/mysql)
-	DefaultPgDBMaxOpenConns        int           = 32               // Верхний лимит одновременно открытых сетевых сокетов к СУБД
-	DefaultPgDBMaxIdleConns        int           = 4                // Жесткий лимит удерживаемых простаивающих сокетов в пуле
-	DefaultPgDBConnMaxIdleLifetime time.Duration = 60 * time.Second // Лимит жизненного цикла idle-сессий для защиты от закрытия балансировщиком
-	DefaultPgDBConnMaxLifetime     time.Duration = 5 * time.Minute
-	DefaultPgDBConnTimeout         time.Duration = 30 * time.Second // Порог ожидания при первичной установке TCP-сессии с базой
+	// DefaultPgDBConnTimeout задаёт порог ожидания при первичной установке TCP-сессии с базой данных.
+	DefaultPgDBConnTimeout time.Duration = 30 * time.Second
 )
 
-// PgDBConfig — настройки основной реляционной базы данных
-//
-// Инкапсулирует конфигурационные параметры пула соединений, строковые dsn-секреты
-// и сетевые лимиты для основной реляционной СУБД (PostgreSQL, MySQL).
+// PgDBConfig расширяет базовую конфигурацию пула соединений [DBConfig] специфичными
+// для PostgreSQL сетевыми параметрами подключения.
 type PgDBConfig struct {
-	Driver              string        `mapstructure:"driver" json:"driver,omitempty" yaml:"driver,omitempty" toml:"driver,omitempty"`
-	DSN                 string        `mapstructure:"dsn" json:"dsn,omitempty" yaml:"dsn,omitempty" toml:"dsn,omitempty"`
-	MaxOpenConns        int           `mapstructure:"max_open_conns" json:"max_open_conns,omitempty" yaml:"max_open_conns,omitempty" toml:"max_open_conns,omitempty"`
-	MaxIdleConns        int           `mapstructure:"max_idle_conns" json:"max_idle_conns,omitempty" yaml:"max_idle_conns,omitempty" toml:"max_idle_conns,omitempty"`
-	ConnMaxIdleLifetime time.Duration `mapstructure:"conn_max_idle_lifetime" json:"conn_max_idle_lifetime,omitempty" yaml:"conn_max_idle_lifetime,omitempty" toml:"conn_max_idle_lifetime,omitempty"`
-	ConnMaxLifetime     time.Duration `mapstructure:"conn_max_lifetime" json:"conn_max_lifetime,omitempty" yaml:"conn_max_lifetime,omitempty" toml:"conn_max_lifetime,omitempty"`
-	ConnTimeout         time.Duration `mapstructure:"conn_timeout" json:"conn_timeout,omitempty" yaml:"conn_timeout,omitempty" toml:"conn_timeout,omitempty"`
+	*DBConfig `mapstructure:",squash"`
+	// ConnTimeout задаёт таймаут ожидания при установке первичного TCP-соединения с PostgreSQL.
+	ConnTimeout time.Duration `mapstructure:"conn_timeout" json:"conn_timeout,omitempty" yaml:"conn_timeout,omitempty" toml:"conn_timeout,omitempty"`
 }
 
-// NewPgDBConfig — фабричный конструктор конфигурации репозиториев СУБД.
-// Внимание: аргумент сonnTimeout на строке 33 содержит кириллический символ 'с'.
+// NewPgDBConfig создает и инициализирует новый экземпляр [PgDBConfig] на основе базовой
+// конфигурации [DBConfig] и таймаута первичного подключения connTimeout.
 func NewPgDBConfig(
-	driver,
-	dsn string,
-	maxOpenConns,
-	maxIdleConns int,
-	connMaxIdleLifetime,
-	connMaxLifetime,
-	сonnTimeout time.Duration,
+	conf *DBConfig,
+	connTimeout time.Duration,
 ) *PgDBConfig {
 	return &PgDBConfig{
-		Driver:              driver,
-		DSN:                 dsn,
-		MaxOpenConns:        maxOpenConns,
-		MaxIdleConns:        maxIdleConns,
-		ConnMaxIdleLifetime: connMaxIdleLifetime,
-		ConnMaxLifetime:     connMaxLifetime,
-		ConnTimeout:         сonnTimeout,
+		DBConfig:    conf,
+		ConnTimeout: connTimeout,
 	}
 }
 
-// NewDefaultPgDBConfig собирает базовую конфигурацию СУБД, наполняя её системными константными дефолтами фреймворка.
+// NewDefaultPgDBConfig создает экземпляр [PgDBConfig], наполненный системными значениями по умолчанию
+// ([DefaultDBConfig] и [DefaultPgDBConnTimeout]).
 func NewDefaultPgDBConfig() *PgDBConfig {
 	return NewPgDBConfig(
-		DefaultPgDBDriver,
-		"",
-		DefaultPgDBMaxOpenConns,
-		DefaultPgDBMaxIdleConns,
-		DefaultPgDBConnMaxIdleLifetime,
-		DefaultPgDBConnMaxLifetime,
+		DefaultDBConfig(),
 		DefaultPgDBConnTimeout,
 	)
 }
 
-// Validate осуществляет семантическую проверку параметров пула соединений на этапе запуска микросервиса (Bootstrap Phase).
-// Полностью пресекает попытки запуска приложения с пустыми строками подключений или невалидными таймаутами.
+// Validate осуществляет семантическую проверку базовых параметров пула соединений и таймаута
+// подключения к PostgreSQL на этапе запуска микросервиса (Bootstrap Phase).
+//
+// Возвращает ошибку валидации конфигурации, если экземпляр или встроенный [DBConfig] равны nil,
+// базовые параметры некорректны либо [PgDBConfig.ConnTimeout] <= 0.
 func (pg *PgDBConfig) Validate() error {
-	if pg.Driver == "" {
-		return errs.NewConfigValidateError("pg db", "driver", "must not be empty", nil)
+	if utils.IsNil(pg) {
+		return errs.NewConfigValidateError("pg db", "", "config is nil", nil)
 	}
-	if pg.DSN == "" {
-		return errs.NewConfigValidateError("pg db", "dsn", "must not be empty", nil)
+	if utils.IsNil(pg.DBConfig) {
+		return errs.NewConfigValidateError("pg db", "base", "base config is nil", nil)
 	}
-	if pg.MaxOpenConns <= 0 {
-		return errs.NewConfigValidateError("pg db", "max_open_conns", "must be more than 0", nil)
-	}
-	if pg.MaxIdleConns <= 0 {
-		return errs.NewConfigValidateError("pg db", "max_idle_conns", "must be more than 0", nil)
-	}
-	if pg.ConnMaxIdleLifetime <= 0 {
-		return errs.NewConfigValidateError("pg db", "conn_max_idle_lifetime", "must be more than 0", nil)
+	if err := pg.DBConfig.Validate(); err != nil {
+		return errs.NewConfigValidateError("pg db", "base", "validation failed", err)
 	}
 	if pg.ConnTimeout <= 0 {
 		return errs.NewConfigValidateError("pg db", "conn_timeout", "must be more than 0", nil)
@@ -118,19 +77,16 @@ func (pg *PgDBConfig) Validate() error {
 	return nil
 }
 
-// DefaultPgDBSettingsBuilder db settings with defaults SettingsBuilder
+// DefaultPgDBSettingsBuilder расширяет [DefaultDBSettingsBuilder] опциональным параметром
+// таймаута подключения к PostgreSQL ([TemplateKeyPgDBConnTimeout]) со значением по умолчанию.
 func DefaultPgDBSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return NewSettingsBuilder(keyPrefix, flagPrefix).
-		WithTemplated(TemplateKeyPgDBDriver, TemplateFlagPgDBDriver, DefaultPgDBDriver, "%s DB driver name (pgx, postgres, mysql, etc.").
-		WithTemplated(TemplateKeyPgDBMaxOpenConns, TemplateFlagPgDBMaxOpenConns, DefaultPgDBMaxOpenConns, "%s DB max open connections").
-		WithTemplated(TemplateKeyPgDBMaxIdleConns, TemplateFlagPgDBMaxIdleConns, DefaultPgDBMaxIdleConns, "%s DB max idle connections").
-		WithTemplated(TemplateKeyPgDBConnMaxIdleLifetime, TemplateFlagPgDBConnMaxIdleLifetime, DefaultPgDBConnMaxIdleLifetime, "%s DB max idle connection lifetime").
-		WithTemplated(TemplateKeyPgDBConnMaxLifetime, TemplateFlagPgDBConnMaxLifetime, DefaultPgDBConnMaxLifetime, "%s DB max connection lifetime").
+	return DefaultDBSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyPgDBConnTimeout, TemplateFlagPgDBConnTimeout, DefaultPgDBConnTimeout, "%s DB connection timeout")
 }
 
-// FullPgDBSettingsBuilder db all settings SettingsBuilder
+// FullPgDBSettingsBuilder расширяет [DefaultPgDBSettingsBuilder] обязательным параметром
+// строки подключения (DSN) для полной регистрации CLI-флагов и ключей конфигурации PostgreSQL.
 func FullPgDBSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
 	return DefaultPgDBSettingsBuilder(keyPrefix, flagPrefix).
-		WithTemplated(TemplateKeyPgDBDSN, TemplateFlagPgDBDSN, "", "%s DB DSN")
+		WithTemplated(TemplateKeyDBDSN, TemplateFlagDBDSN, "", "%s DB DSN")
 }

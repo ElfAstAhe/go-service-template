@@ -25,7 +25,7 @@ func buildSettings() pkgconf.Settings {
 
 func dbSettingsBuilder() *pkgconf.SettingsBuilder {
 	return pkgconf.DefaultPgDBSettingsBuilder("db", "db").
-		WithTemplated(pkgconf.TemplateKeyPgDBDSN, pkgconf.TemplateFlagPgDBDSN, defaultDBDSN, "%s DB connection string")
+		WithTemplated(pkgconf.TemplateKeyDBDSN, pkgconf.TemplateFlagDBDSN, defaultDBDSN, "%s DB connection string")
 }
 
 func telemetrySettingsBuilder() *pkgconf.SettingsBuilder {

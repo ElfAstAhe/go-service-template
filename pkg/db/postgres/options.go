@@ -59,6 +59,8 @@ func NewOptions() *Options {
 }
 
 // Validate проверяет корректность параметров подключения и пула соединений с PostgreSQL.
+//
+//goland:noinspection DuplicatedCode
 func (oo *Options) Validate() error {
 	if strings.TrimSpace(oo.DriverName) == "" {
 		return errs.NewDalError("Validate", "driver name is required", nil)
