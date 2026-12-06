@@ -117,13 +117,13 @@ func (tcc *TailCutterConfig) Validate() error {
 // для конфигурации обработчика устаревших записей с заданными префиксами.
 func DefaultTailCutterSettingsBuilder(keyPrefix, flagPrefix string) *pkgconf.SettingsBuilder {
 	return pkgconf.NewSettingsBuilder(keyPrefix, flagPrefix).
-		WithSubBuilder(pkgconf.NewSettingsBuilder(keyPrefix+".dispatcher", "").
-			WithSubBuilder(pkgconf.NewSettingsBuilder(keyPrefix+".dispatcher.pool", "").
+		WithSubBuilder(pkgconf.NewSettingsBuilder("dispatcher", "").
+			WithSubBuilder(pkgconf.NewSettingsBuilder("pool", "").
 				WithTemplated(pkgconf.TemplateKeyPoolWorkerCount, pkgconf.TemplateFlagPoolWorkerCount, DefaultTailCutterWorkerCount, "%s worker count").
 				WithTemplated(pkgconf.TemplateKeyPoolDataCapacity, pkgconf.TemplateFlagPoolDataCapacity, DefaultTailCutterDataCapacity, "%s data capacity").
 				WithTemplated(pkgconf.TemplateKeyPoolCompleteProcess, pkgconf.TemplateFlagPoolCompleteProcess, DefaultTailCutterCompleteProcessing, "%s complete process").
 				WithTemplated(pkgconf.TemplateKeyPoolStopTimeout, pkgconf.TemplateFlagSchedulerDispatcherPoolStopTimeout, DefaultTailCutterStopTimeout, "%s stop timeout")).
-			WithSubBuilder(pkgconf.NewSettingsBuilder(keyPrefix+".dispatcher.scheduler", "").
+			WithSubBuilder(pkgconf.NewSettingsBuilder("scheduler", "").
 				WithTemplated(pkgconf.TemplateKeySchedulerStartInterval, pkgconf.TemplateFlagSchedulerStartInterval, DefaultTailCutterStartInterval, "%s start interval").
 				WithTemplated(pkgconf.TemplateKeySchedulerScheduleInterval, pkgconf.TemplateFlagSchedulerScheduleInterval, DefaultTailCutterScheduleInterval, "%s schedule interval").
 				WithTemplated(pkgconf.TemplateKeySchedulerStopTimeout, pkgconf.TemplateFlagSchedulerDispatcherSchedulerStopTimeout, DefaultTailCutterStopTimeout, "%s stop timeout"))).

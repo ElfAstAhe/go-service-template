@@ -94,7 +94,7 @@ func DefaultDBConfig() *DBConfig {
 // MaxIdleConns > MaxOpenConns) либо заданы некорректные таймауты жизни соединений.
 func (db *DBConfig) Validate() error {
 	if utils.IsNil(db) {
-		return errs.NewConfigValidateError("db", "", "config is nil", nil)
+		return errs.NewConfigValidateError("db", "config", "config is nil", nil)
 	}
 	if strings.TrimSpace(db.Driver) == "" {
 		return errs.NewConfigValidateError("db", "driver", "must not be empty", nil)
