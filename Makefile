@@ -10,7 +10,7 @@ VERSION=1.0.0
 BUILD_TIME=$(shell date +'%Y/%m/%d_%H:%M:%S')
 STAGE=DEV
 
-.PHONY: help gen-proto gen-swagger gen-http-client gen-mocks gen-sources build build-only run run-help test bench static-check lint lint-revive clean update-deps
+.PHONY: help gen-proto gen-swagger gen-http-client gen-mocks gen-sources build build-only run run-help test test-race bench static-check lint lint-revive clean update-deps
 # Показывает это руководство (выполняется по умолчанию)
 help:
 	@echo "Доступные команды для сборки и тестирования:"
@@ -81,6 +81,10 @@ run-help: build-only
 test: gen-sources gen-proto gen-swagger gen-mocks ## Запустить модульные и интеграционные тесты проекта
 	go test -count=1 -v $$(go list ./... | grep -vE "mocks|test.go")
 #	go test -race -count=1 -v $$(go list ./... | grep -vE "mocks|test.go")
+
+# Запуск тестов
+test-race: gen-sources gen-proto gen-swagger gen-mocks ## Запустить модульные и интеграционные тесты проекта с флагом -race
+	go test -race -count=1 -v $$(go list ./... | grep -vE "mocks|test.go")
 
 # Запуск бенчмарков (сюда добавляем все вызовы) или разные параметры под один пакет
 bench: gen-sources gen-proto gen-mocks ## Запустить кэш-бенчмарки и утилиты с замером памяти

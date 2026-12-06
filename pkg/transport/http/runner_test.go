@@ -9,12 +9,17 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/config"
 	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/transport/http/mocks"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 )
 
 func TestHTTPRunner_Lifecycle(t *testing.T) {
+	routerCalled := make(chan struct{})
+
 	mockRouter := mocks2.NewMockRouter(t)
-	mockRouter.On("GetRouter").Return(http.NewServeMux()) // Пустой хендлер
+	mockRouter.On("GetRouter").Run(func(args mock.Arguments) {
+		close(routerCalled)
+	}).Return(http.NewServeMux()).Once()
 
 	conf := config.NewDefaultHTTPConfig()
 	conf.Address = "127.0.0.1:0" // Свободный порт
@@ -25,32 +30,46 @@ func TestHTTPRunner_Lifecycle(t *testing.T) {
 	)
 	require.NoError(t, err)
 
-	// Запускаем
+	startErrCh := make(chan error, 1)
+	// Запускаем в отдельной горутине, так как Start блокирует поток
 	go func() {
-		err := runner.Start(context.Background())
-		assert.NoError(t, err, "Start should return nil when server is closed gracefully")
+		startErrCh <- runner.Start(context.Background())
 	}()
 
-	// Ждем старта
-	require.Eventually(t, func() bool { return runner.IsRunning() }, time.Second, 10*time.Millisecond)
+	// Дожидаемся реального вызова GetRouter (к этому моменту IsRunning() уже true)
+	select {
+	case <-routerCalled:
+	case <-time.After(time.Second):
+		t.Fatal("GetRouter was not called during Start")
+	}
+	require.True(t, runner.IsRunning())
 
-	// Останавливаем
+	// Останавливаем сервер
 	err = runner.Stop(context.Background())
-	assert.NoError(t, err)
+	require.NoError(t, err)
 	assert.False(t, runner.IsRunning())
+
+	// Дожидаемся завершения фоновой горутины Start и проверяем ошибку в основном потоке теста
+	select {
+	case startErr := <-startErrCh:
+		require.NoError(t, startErr, "Start should return nil when server is closed gracefully")
+	case <-time.After(time.Second):
+		t.Fatal("Start goroutine did not exit after Stop")
+	}
 }
 
 func TestHTTPRunner_Start_IgnoreClosedError(t *testing.T) {
 	mockRouter := mocks2.NewMockRouter(t)
-	mockRouter.On("GetRouter").Return(http.NewServeMux())
+	mockRouter.On("GetRouter").Return(http.NewServeMux()).Once()
 
-	runner, _ := NewRunner(
+	runner, err := NewRunner(
 		WithRouter(mockRouter),
 		WithServerLauncher(func(s *http.Server, c *config.HTTPConfig) error {
 			return http.ErrServerClosed // Имитируем моментальный стоп
 		}),
 	)
+	require.NoError(t, err)
 
-	err := runner.Start(context.Background())
+	err = runner.Start(context.Background())
 	assert.NoError(t, err, "Must ignore http.ErrServerClosed")
 }
