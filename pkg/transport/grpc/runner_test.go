@@ -2,6 +2,7 @@ package grpc
 
 import (
 	"context"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -15,10 +16,10 @@ func TestGrpcRunner_Start_Success(t *testing.T) {
 	conf := config.NewDefaultGRPCConfig()
 	conf.Address = ":0" // Автоматический порт
 
-	// Мокаем регистрацию сервиса
-	regCalled := false
+	// Потокобезопасный флаг вызова регистрации сервиса
+	var regCalled atomic.Bool
 	regFunc := func(srv *grpc.Server) error {
-		regCalled = true
+		regCalled.Store(true)
 		return nil
 	}
 
@@ -28,28 +29,38 @@ func TestGrpcRunner_Start_Success(t *testing.T) {
 	)
 	require.NoError(t, err)
 
+	startErrCh := make(chan error, 1)
 	// Запускаем в горутине, так как Serve блокирует поток
 	go func() {
-		_ = runner.Start(context.Background())
+		startErrCh <- runner.Start(context.Background())
 	}()
 
-	// Даем время на старт и проверяем статус
-	assert.Eventually(t, func() bool { return runner.IsRunning() }, time.Second, 10*time.Millisecond)
-	assert.True(t, regCalled, "ServiceRegister must be called during Start")
+	// Дожидаемся вызова ServiceRegister (к этому моменту IsRunning() уже true)
+	require.Eventually(t, regCalled.Load, time.Second, 10*time.Millisecond, "ServiceRegister must be called during Start")
+	assert.True(t, runner.IsRunning())
 
-	// Чистим за собой
-	_ = runner.Stop(context.Background())
+	// Останавливаем сервер и дожидаемся завершения горутины Start
+	require.NoError(t, runner.Stop(context.Background()))
+	assert.False(t, runner.IsRunning())
+
+	select {
+	case startErr := <-startErrCh:
+		require.NoError(t, startErr)
+	case <-time.After(time.Second):
+		t.Fatal("Start goroutine did not exit after Stop")
+	}
 }
 
 func TestGrpcRunner_Start_FilteredError(t *testing.T) {
-	runner, _ := NewRunner(
+	runner, err := NewRunner(
 		WithServiceRegister(func(s *grpc.Server) error { return nil }),
 		WithServerLauncher(func(s *grpc.Server, c *config.GRPCConfig) error {
 			return grpc.ErrServerStopped // Имитируем остановку
 		}),
 	)
+	require.NoError(t, err)
 
 	// Эмулируем запуск. Должен вернуть nil, так как ошибка отфильтрована.
-	err := runner.Start(context.Background())
+	err = runner.Start(context.Background())
 	assert.NoError(t, err)
 }

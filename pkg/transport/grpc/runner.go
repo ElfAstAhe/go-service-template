@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"runtime/debug"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -33,10 +34,11 @@ type ServiceRegister func(server *grpc.Server) error
 // ServerLauncher определяет сигнатуру функции запуска TCP-слушателя сетевого gRPC сокета.
 type ServerLauncher func(server *grpc.Server, conf *config.GRPCConfig) error
 
-// Runner реализует интерфейс container.Runner, координируя жизненный цикл gRPC-сервера.
+// Runner реализует интерфейс [container.Runner], координируя жизненный цикл gRPC-сервера.
 // Инкапсулирует KeepAlive параметры, цепочки интерцепторов и логику Graceful Shutdown.
 type Runner struct {
 	name            string
+	serverMu        sync.Mutex
 	server          *grpc.Server
 	conf            *config.GRPCConfig
 	running         *atomic.Bool
@@ -47,12 +49,11 @@ type Runner struct {
 	env             string
 }
 
-// Гарантируем компиляционную верификацию соответствия интерфейсу container.Runner
+// Гарантируем компиляционную верификацию соответствия интерфейсу container.Runner.
 var _ container.Runner = (*Runner)(nil)
 
 // NewRunner — фабричный конструктор gRPC-раннера с защитной валидацией обязательных зависимостей.
 func NewRunner(opts ...Option) (*Runner, error) {
-	// new instance
 	res := &Runner{
 		name:    "default gRPC",
 		conf:    config.NewDefaultGRPCConfig(),
@@ -61,16 +62,14 @@ func NewRunner(opts ...Option) (*Runner, error) {
 	}
 	res.running.Store(false)
 
-	// apply options
 	for _, option := range opts {
 		option(res)
 	}
 
-	// check required
 	if utils.IsNil(res.serviceRegister) {
 		return nil, errs.NewTlCommonError("NewRunner", "service register function not applied", nil)
 	}
-	// check defaults
+
 	if utils.IsNil(res.serverProvider) {
 		res.serverProvider = res.defaultServerProvider
 	}
@@ -83,34 +82,42 @@ func NewRunner(opts ...Option) (*Runner, error) {
 }
 
 // Start осуществляет сборку, регистрацию сервисов и запуск gRPC сетевого слушателя сокетов.
-// ВНИМАНИЕ! Данный метод является блокирующим. Игнорирует штатную ошибку grpc.ErrServerStopped.
+// ВНИМАНИЕ! Данный метод является блокирующим. Игнорирует штатную ошибку [grpc.ErrServerStopped].
 func (r *Runner) Start(ctx context.Context) error {
 	r.log.Debugf("Runner.Start %s start", r.GetName())
 	defer r.log.Debugf("Runner.Start %s finish", r.GetName())
 
-	// switch running flag
 	if !r.running.CompareAndSwap(false, true) {
-		//		return errs.NewTlCommonError("Runner.Start", fmt.Sprintf("runner %s already started", r.GetName()), nil)
 		return nil
 	}
-	var err error
-	// create server instance
-	r.server, err = r.serverProvider(r.conf)
+
+	// Шаг 1: Сборка экземпляра gRPC-сервера
+	srv, err := r.serverProvider(r.conf)
 	if err != nil {
 		r.running.Store(false)
 
 		return errs.NewTlCommonError("Runner.Start", fmt.Sprintf("runner %s create gRPC server failed", r.GetName()), err)
 	}
-	// register services
-	err = r.serviceRegister(r.server)
+
+	// Шаг 2: Регистрация protobuf-сервисов до публикации ссылки r.server
+	err = r.serviceRegister(srv)
 	if err != nil {
 		r.running.Store(false)
 
 		return errs.NewTlCommonError("Runner.Start", fmt.Sprintf("runner %s register gRPC services failed", r.GetName()), err)
 	}
 
-	// launch server
-	err = r.serverLauncher(r.server, r.conf)
+	r.serverMu.Lock()
+	// На случай, если Stop был вызван во время сборки сервера или регистрации сервисов
+	if !r.running.Load() {
+		r.serverMu.Unlock()
+		return nil
+	}
+	r.server = srv
+	r.serverMu.Unlock()
+
+	// Шаг 3: Запуск сетевого слушателя
+	err = r.serverLauncher(srv, r.conf)
 	if err != nil && !errors.Is(err, grpc.ErrServerStopped) {
 		r.running.Store(false)
 
@@ -127,18 +134,27 @@ func (r *Runner) Stop(stopCtx context.Context) error {
 	defer r.log.Debugf("Runner.Stop %s finish", r.GetName())
 
 	if !r.running.CompareAndSwap(true, false) {
-		//		return errs.NewTlCommonError("Runner.Stop", fmt.Sprintf("runner %s not running", r.GetName()), nil)
 		return nil
 	}
 
-	var srv *grpc.Server
-	srv, r.server = r.server, nil
+	r.serverMu.Lock()
+	srv := r.server
+	r.server = nil
+	r.serverMu.Unlock()
+
+	if srv == nil {
+		return nil
+	}
 
 	doneChan := make(chan struct{})
 	go func() {
 		defer close(doneChan)
 		srv.GracefulStop()
 	}()
+
+	timer := time.NewTimer(r.conf.ShutdownTimeout)
+	defer timer.Stop()
+
 	select {
 	case <-doneChan:
 		r.log.Info("gRPC server shutdown gracefully complete")
@@ -147,7 +163,7 @@ func (r *Runner) Stop(stopCtx context.Context) error {
 		srv.Stop()
 
 		return errs.NewTlCommonError("Runner.Stop", "gRPC server shutdown main application context timed out (force close)", stopCtx.Err())
-	case <-time.After(r.conf.ShutdownTimeout):
+	case <-timer.C:
 		r.log.Info("gRPC server shutdown gracefully timeout")
 		srv.Stop()
 
@@ -169,7 +185,6 @@ func (r *Runner) GetName() string {
 
 // defaultServerProvider — внутренний метод конфигурации KeepAlive параметров, трассировки и интерцепторов.
 func (r *Runner) defaultServerProvider(conf *config.GRPCConfig) (*grpc.Server, error) {
-	// Настраиваем KeepAlive на основе твоего GRPCConfig
 	kasp := keepalive.ServerParameters{
 		MaxConnectionIdle:     conf.MaxConnIdle,
 		MaxConnectionAge:      conf.MaxConnAge,
@@ -183,15 +198,10 @@ func (r *Runner) defaultServerProvider(conf *config.GRPCConfig) (*grpc.Server, e
 		return status.Errorf(codes.Internal, "%s", p)
 	}
 
-	// Собираем опции сервера
 	opts := []grpc.ServerOption{
-		// keepalive
 		grpc.KeepaliveParams(kasp),
-		// timeout
 		grpc.ConnectionTimeout(conf.Timeout),
-		// tracing
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
-		// metrics
 		grpc.ChainUnaryInterceptor(
 			interceptors.RequestIDExtractorUSInterceptor(
 				interceptors.MDXRequestID,
