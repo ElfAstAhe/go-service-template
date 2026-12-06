@@ -136,7 +136,7 @@ func DefaultAMQPConnectorSettingsBuilder(keyPrefix, flagPrefix string) *Settings
 // FullAMQPConnectorSettingsBuilder AMQP Connector all settings SettingsBuilder
 func FullAMQPConnectorSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
 	return DefaultAMQPConnectorSettingsBuilder(keyPrefix, flagPrefix).
-		WithSubBuilder(NewSettingsBuilder(keyPrefix+"creds", "").
+		WithSubBuilder(NewSettingsBuilder("creds", "").
 			WithTemplated(TemplateKeyBasicCredsUsername, TemplateFlagAMQPConnectorUsername, "", "%s AMQP server username").
 			WithTemplated(TemplateKeyBasicCredsPassword, TemplateFlagAMQPConnectorPassword, "", "%s AMQP server password"))
 }

@@ -90,12 +90,12 @@ func (sdc *SchedulerDispatcherConfig) Validate() error {
 // для конфигурации диспетчера задач (пула воркеров и планировщика) с заданными префиксами.
 func DefaultSchedulerDispatcherSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
 	return NewSettingsBuilder(keyPrefix, flagPrefix).
-		WithSubBuilder(NewSettingsBuilder(keyPrefix+".pool", "").
+		WithSubBuilder(NewSettingsBuilder("pool", "").
 			WithTemplated(TemplateKeyPoolWorkerCount, TemplateFlagPoolWorkerCount, DefaultSchedulerDispatcherWorkerCount, "%s worker count").
 			WithTemplated(TemplateKeyPoolDataCapacity, TemplateFlagPoolDataCapacity, DefaultSchedulerDispatcherDataCapacity, "%s data capacity").
 			WithTemplated(TemplateKeyPoolCompleteProcess, TemplateFlagPoolCompleteProcess, DefaultSchedulerDispatcherCompleteProcess, "%s complete processing").
 			WithTemplated(TemplateKeyPoolStopTimeout, TemplateFlagSchedulerDispatcherPoolStopTimeout, DefaultSchedulerDispatcherStopTimeout, "%s stop timeout")).
-		WithSubBuilder(NewSettingsBuilder(keyPrefix+".scheduler", "").
+		WithSubBuilder(NewSettingsBuilder("scheduler", "").
 			WithTemplated(TemplateKeySchedulerStartInterval, TemplateFlagSchedulerStartInterval, DefaultSchedulerDispatcherStartInterval, "%s start interval").
 			WithTemplated(TemplateKeySchedulerScheduleInterval, TemplateFlagSchedulerScheduleInterval, DefaultSchedulerDispatcherScheduleInterval, "%s schedule interval").
 			WithTemplated(TemplateKeySchedulerStopTimeout, TemplateFlagSchedulerDispatcherSchedulerStopTimeout, DefaultSchedulerDispatcherStopTimeout, "%s stop timeout"))
