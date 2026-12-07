@@ -62,6 +62,7 @@ func (es *TestGRPCService) List(ctx context.Context, req *pb.TestServiceListRequ
 	}.Build(), nil
 }
 
+//goland:noinspection DuplicatedCode
 func (es *TestGRPCService) Save(ctx context.Context, req *pb.TestServiceSaveRequest) (*pb.TestServiceInstanceResponse, error) {
 	income := MapTestGRPCToDto(req.GetInstance())
 	var dtoRes *dto.Test

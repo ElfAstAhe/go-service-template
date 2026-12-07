@@ -5,7 +5,7 @@ import (
 
 	_ "github.com/ElfAstAhe/go-service-template/docs"
 	"github.com/ElfAstAhe/go-service-template/internal/facade"
-	conf "github.com/ElfAstAhe/go-service-template/pkg/config"
+	pkgconf "github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	pkghttp "github.com/ElfAstAhe/go-service-template/pkg/transport/http"
@@ -22,7 +22,7 @@ type AppChiRouter struct {
 	router          *chi.Mux
 	log             logger.Logger
 	config          *transport.HTTPConfig
-	telemetryConfig *conf.TelemetryConfig
+	telemetryConfig *pkgconf.TelemetryConfig
 	health          *health.Health
 	livez           pkghttp.LivezFunc
 	readyz          pkghttp.ReadyzFunc
@@ -34,7 +34,7 @@ var _ pkghttp.Router = (*AppChiRouter)(nil)
 
 func NewAppChiRouter(
 	config *transport.HTTPConfig,
-	telemetryConfig *conf.TelemetryConfig,
+	telemetryConfig *pkgconf.TelemetryConfig,
 	health *health.Health,
 	livez pkghttp.LivezFunc,
 	readyz pkghttp.ReadyzFunc,
