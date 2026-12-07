@@ -7,6 +7,7 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
+//goland:noinspection DuplicatedCode
 func (fc *FacadeContainer) providerTestFacade() (any, error) {
 	getUC, err := container.GetInstance[usecase.TestGetUseCase](InstanceTestGetUC)
 	if err != nil {
@@ -32,6 +33,7 @@ func (fc *FacadeContainer) providerTestFacade() (any, error) {
 	return facade.NewTest(getUC, getByCodeUC, listUC, saveUC, deleteUC), nil
 }
 
+//goland:noinspection DuplicatedCode
 func (fc *FacadeContainer) providerTest2Facade() (any, error) {
 	getUC, err := container.GetInstance[usecase.Test2GetUseCase](InstanceTest2GetUC)
 	if err != nil {
