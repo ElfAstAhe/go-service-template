@@ -62,7 +62,7 @@ func NewDefaultPgDBConfig() *PgDBConfig {
 // базовые параметры некорректны либо [PgDBConfig.ConnTimeout] <= 0.
 func (pg *PgDBConfig) Validate() error {
 	if utils.IsNil(pg) {
-		return errs.NewConfigValidateError("pg db", "", "config is nil", nil)
+		return errs.NewConfigValidateError("pg db", "config", "config is nil", nil)
 	}
 	if utils.IsNil(pg.DBConfig) {
 		return errs.NewConfigValidateError("pg db", "base", "base config is nil", nil)

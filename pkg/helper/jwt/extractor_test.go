@@ -18,7 +18,7 @@ func TestNewExtractor(t *testing.T) {
 
 		require.NoError(t, err)
 		require.NotNil(t, extractor)
-		assert.Equal(t, secret, extractor.secretKey)
+		assert.Equal(t, secret, extractor.verifyKey)
 		assert.NotNil(t, extractor.claimsValidator)
 		assert.Len(t, extractor.tokenParseOpts, 2)
 	})
@@ -49,7 +49,7 @@ func TestExtractor_Token(t *testing.T) {
 	extractor, err := NewExtractor(secret, "HS256", "tiny-audit-service", "tiny-auth-service", time.Minute)
 	require.NoError(t, err)
 
-	factory, err := NewFactory("tiny-auth-service", []string{"tiny-audit-service"}, "HS256", secret, time.Hour, nil)
+	factory, err := NewFactory("tiny-auth-service", []string{"tiny-audit-service"}, "HS256", secret, time.Hour, nil, nil)
 	require.NoError(t, err)
 
 	now := time.Now().UTC()

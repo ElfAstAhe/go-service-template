@@ -40,12 +40,12 @@ func (pc *PgContainer) providerDBErrorDecipher() (any, error) {
 	if err != nil {
 		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
 	}
-	ed, ok := dbInst.(db.ErrorDecipher)
+	edInst, ok := dbInst.(db.ErrorDecipher)
 	if !ok {
-		return nil, errs.NewContainerError(pc.GetName(), "provider: db is not ErrorDecipher interface", err)
+		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("provider: db is not ErrorDecipher interface, create %s instance failed", InstanceDBErrorDecipher), err)
 	}
 
-	return ed, nil
+	return edInst, nil
 }
 
 func (pc *PgContainer) providerDBExecutor() (any, error) {
@@ -53,12 +53,12 @@ func (pc *PgContainer) providerDBExecutor() (any, error) {
 	if err != nil {
 		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
 	}
-	exec, ok := dbInst.(db.Executor)
+	execInst, ok := dbInst.(db.Executor)
 	if !ok {
-		return nil, errs.NewContainerError(pc.GetName(), "provider: db is not Executor interface", err)
+		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("provider: db is not Executor interface, create %s instance failed", InstanceDBExecutor), err)
 	}
 
-	return exec, nil
+	return execInst, nil
 }
 
 func (pc *PgContainer) providerDBMigrator() (any, error) {

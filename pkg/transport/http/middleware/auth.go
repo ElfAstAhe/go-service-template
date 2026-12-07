@@ -6,7 +6,6 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/pkg/auth"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	pkghlpjwt "github.com/ElfAstAhe/go-service-template/pkg/helper/jwt"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
@@ -47,7 +46,7 @@ func AuthMiddleware(
 			}
 
 			for _, p := range providers {
-				if p.Extract == nil || p.Authenticator == nil {
+				if utils.IsNil(p.Extract) || utils.IsNil(p.Authenticator) {
 					continue
 				}
 
@@ -85,53 +84,4 @@ func AuthMiddleware(
 
 func defaultHTTPAuthErrorHandler(w http.ResponseWriter, _ *http.Request, _ error) {
 	http.Error(w, http.StatusText(http.StatusUnauthorized), http.StatusUnauthorized)
-}
-
-// ====================================================================
-// Готовые экстракторы под JWT, Basic и Cert (mTLS)
-// ====================================================================
-
-// NewHTTPJWTExtractor адаптирует pkghlpjwt.HTTPExtractor под конвейер AuthMiddleware.
-func NewHTTPJWTExtractor(extractor *pkghlpjwt.HTTPExtractor, headerName, cookieName string) HTTPCredentialsExtractor {
-	return func(r *http.Request) (any, error) {
-		token, err := extractor.TokenFromRequestCookie(r, cookieName)
-		if err != nil {
-			token, err = extractor.TokenFromRequestHeader(r, headerName)
-			if err != nil {
-				return nil, ErrCredentialsNotFound
-			}
-		}
-
-		return &auth.JWTCredentials{
-			Token: token,
-		}, nil
-	}
-}
-
-// NewHTTPBasicExtractor извлекает пару логин/пароль из заголовка Authorization: Basic.
-func NewHTTPBasicExtractor() HTTPCredentialsExtractor {
-	return func(r *http.Request) (any, error) {
-		username, password, ok := r.BasicAuth()
-		if !ok {
-			return nil, ErrCredentialsNotFound
-		}
-
-		return &auth.BasicCredentials{
-			Username: username,
-			Password: password,
-		}, nil
-	}
-}
-
-// NewHTTPCertExtractor извлекает проверенный клиентский TLS-сертификат из соединения.
-func NewHTTPCertExtractor() HTTPCredentialsExtractor {
-	return func(r *http.Request) (any, error) {
-		if r.TLS == nil || len(r.TLS.PeerCertificates) == 0 {
-			return nil, ErrCredentialsNotFound
-		}
-
-		return &auth.CertCredentials{
-			Certificate: r.TLS.PeerCertificates[0],
-		}, nil
-	}
 }
