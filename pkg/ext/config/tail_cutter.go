@@ -4,6 +4,7 @@ import (
 	"time"
 
 	pkgconf "github.com/ElfAstAhe/go-service-template/pkg/config"
+	"github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
@@ -52,7 +53,7 @@ const (
 // TailCutterConfig определяет конфигурацию фонового обработчика очистки устаревших записей (TailCutter).
 type TailCutterConfig struct {
 	// Dispatcher содержит настройки пула воркеров и планировщика периодического запуска.
-	Dispatcher *pkgconf.SchedulerDispatcherConfig `mapstructure:"dispatcher" json:"dispatcher,omitempty" yaml:"dispatcher,omitempty" toml:"dispatcher,omitempty"`
+	Dispatcher *transport.SchedulerDispatcherConfig `mapstructure:"dispatcher" json:"dispatcher,omitempty" yaml:"dispatcher,omitempty" toml:"dispatcher,omitempty"`
 	// TailLimit задаёт максимальное количество записей, обрабатываемых за одну итерацию.
 	TailLimit int `mapstructure:"tail_limit" json:"tail_limit,omitempty" yaml:"tail_limit,omitempty" toml:"tail_limit,omitempty"`
 	// TailInterval задаёт возраст записей (TTL), старше которого они подлежат очистке.
@@ -63,7 +64,7 @@ type TailCutterConfig struct {
 
 // NewTailCutterConfig создаёт экземпляр [TailCutterConfig] с явно заданными параметрами.
 func NewTailCutterConfig(
-	dispatcher *pkgconf.SchedulerDispatcherConfig,
+	dispatcher *transport.SchedulerDispatcherConfig,
 	tailLimit int,
 	tailInterval time.Duration,
 	tailCut bool,
@@ -79,14 +80,14 @@ func NewTailCutterConfig(
 // NewDefaultTailCutterConfig создаёт экземпляр [TailCutterConfig], заполненный значениями по умолчанию.
 func NewDefaultTailCutterConfig() *TailCutterConfig {
 	return NewTailCutterConfig(
-		pkgconf.NewSchedulerDispatcherConfig(
-			pkgconf.NewWorkerPoolConfig(
+		transport.NewSchedulerDispatcherConfig(
+			transport.NewWorkerPoolConfig(
 				DefaultTailCutterWorkerCount,
 				DefaultTailCutterDataCapacity,
 				DefaultTailCutterCompleteProcessing,
 				DefaultTailCutterStopTimeout,
 			),
-			pkgconf.NewSchedulerConfig(
+			transport.NewSchedulerConfig(
 				DefaultTailCutterStartInterval,
 				DefaultTailCutterScheduleInterval,
 				DefaultTailCutterStopTimeout,
@@ -119,14 +120,14 @@ func DefaultTailCutterSettingsBuilder(keyPrefix, flagPrefix string) *pkgconf.Set
 	return pkgconf.NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithSubBuilder(pkgconf.NewSettingsBuilder("dispatcher", "").
 			WithSubBuilder(pkgconf.NewSettingsBuilder("pool", "").
-				WithTemplated(pkgconf.TemplateKeyPoolWorkerCount, pkgconf.TemplateFlagPoolWorkerCount, DefaultTailCutterWorkerCount, "%s worker count").
-				WithTemplated(pkgconf.TemplateKeyPoolDataCapacity, pkgconf.TemplateFlagPoolDataCapacity, DefaultTailCutterDataCapacity, "%s data capacity").
-				WithTemplated(pkgconf.TemplateKeyPoolCompleteProcess, pkgconf.TemplateFlagPoolCompleteProcess, DefaultTailCutterCompleteProcessing, "%s complete process").
-				WithTemplated(pkgconf.TemplateKeyPoolStopTimeout, pkgconf.TemplateFlagSchedulerDispatcherPoolStopTimeout, DefaultTailCutterStopTimeout, "%s stop timeout")).
+				WithTemplated(transport.TemplateKeyPoolWorkerCount, transport.TemplateFlagPoolWorkerCount, DefaultTailCutterWorkerCount, "%s worker count").
+				WithTemplated(transport.TemplateKeyPoolDataCapacity, transport.TemplateFlagPoolDataCapacity, DefaultTailCutterDataCapacity, "%s data capacity").
+				WithTemplated(transport.TemplateKeyPoolCompleteProcess, transport.TemplateFlagPoolCompleteProcess, DefaultTailCutterCompleteProcessing, "%s complete process").
+				WithTemplated(transport.TemplateKeyPoolStopTimeout, transport.TemplateFlagSchedulerDispatcherPoolStopTimeout, DefaultTailCutterStopTimeout, "%s stop timeout")).
 			WithSubBuilder(pkgconf.NewSettingsBuilder("scheduler", "").
-				WithTemplated(pkgconf.TemplateKeySchedulerStartInterval, pkgconf.TemplateFlagSchedulerStartInterval, DefaultTailCutterStartInterval, "%s start interval").
-				WithTemplated(pkgconf.TemplateKeySchedulerScheduleInterval, pkgconf.TemplateFlagSchedulerScheduleInterval, DefaultTailCutterScheduleInterval, "%s schedule interval").
-				WithTemplated(pkgconf.TemplateKeySchedulerStopTimeout, pkgconf.TemplateFlagSchedulerDispatcherSchedulerStopTimeout, DefaultTailCutterStopTimeout, "%s stop timeout"))).
+				WithTemplated(transport.TemplateKeySchedulerStartInterval, transport.TemplateFlagSchedulerStartInterval, DefaultTailCutterStartInterval, "%s start interval").
+				WithTemplated(transport.TemplateKeySchedulerScheduleInterval, transport.TemplateFlagSchedulerScheduleInterval, DefaultTailCutterScheduleInterval, "%s schedule interval").
+				WithTemplated(transport.TemplateKeySchedulerStopTimeout, transport.TemplateFlagSchedulerDispatcherSchedulerStopTimeout, DefaultTailCutterStopTimeout, "%s stop timeout"))).
 		WithTemplated(TemplateKeyTailCutterTailLimit, TemplateFlagTailCutterTailLimit, DefaultTailCutterTailLimit, "%s tail limit").
 		WithTemplated(TemplateKeyTailCutterTailInterval, TemplateFlagTailCutterTailInterval, DefaultTailCutterTailInterval, "%s tail interval").
 		WithTemplated(TemplateKeyTailCutterTailCut, TemplateFlagTailCutterTailCut, DefaultTailCutterTailCut, "%s tail cut")

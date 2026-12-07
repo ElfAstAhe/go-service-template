@@ -5,6 +5,8 @@ import (
 	"strings"
 
 	pkgconf "github.com/ElfAstAhe/go-service-template/pkg/config"
+	pkgcfgdb "github.com/ElfAstAhe/go-service-template/pkg/config/db"
+	pkgcfgtrn "github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/spf13/pflag"
@@ -21,10 +23,10 @@ const (
 // Config — корневой объект
 type Config struct {
 	App       *AppConfig               `mapstructure:"app" json:"app,omitempty" yaml:"app,omitempty" toml:"app,omitempty"`
-	HTTP      *pkgconf.HTTPConfig      `mapstructure:"http" json:"http,omitempty" yaml:"http,omitempty" toml:"http,omitempty"`
-	GRPC      *pkgconf.GRPCConfig      `mapstructure:"grpc" json:"grpc,omitempty" yaml:"grpc,omitempty" toml:"grpc,omitempty"`
+	HTTP      *pkgcfgtrn.HTTPConfig    `mapstructure:"http" json:"http,omitempty" yaml:"http,omitempty" toml:"http,omitempty"`
+	GRPC      *pkgcfgtrn.GRPCConfig    `mapstructure:"grpc" json:"grpc,omitempty" yaml:"grpc,omitempty" toml:"grpc,omitempty"`
 	Log       *LogConfig               `mapstructure:"log" json:"log,omitempty" yaml:"log,omitempty" toml:"log,omitempty"`
-	DB        *pkgconf.PgDBConfig      `mapstructure:"db" json:"db,omitempty" yaml:"db,omitempty" toml:"db,omitempty"`
+	DB        *pkgcfgdb.PgConfig       `mapstructure:"db" json:"db,omitempty" yaml:"db,omitempty" toml:"db,omitempty"`
 	Telemetry *pkgconf.TelemetryConfig `mapstructure:"telemetry" json:"telemetry,omitempty" yaml:"telemetry,omitempty" toml:"telemetry,omitempty"`
 }
 
@@ -39,10 +41,10 @@ var (
 
 func NewConfig(
 	app *AppConfig,
-	HTTP *pkgconf.HTTPConfig,
-	GRPC *pkgconf.GRPCConfig,
+	HTTP *pkgcfgtrn.HTTPConfig,
+	GRPC *pkgcfgtrn.GRPCConfig,
 	log *LogConfig,
-	db *pkgconf.PgDBConfig,
+	db *pkgcfgdb.PgConfig,
 	telemetry *pkgconf.TelemetryConfig,
 ) *Config {
 	return &Config{
@@ -58,13 +60,13 @@ func NewConfig(
 func NewDefaultConfig() *Config {
 	defTelemetryConf := pkgconf.NewDefaultTelemetryConfig()
 	defTelemetryConf.ServiceName = defaultTelemetryServiceName
-	defDBConf := pkgconf.NewDefaultPgDBConfig()
+	defDBConf := pkgcfgdb.NewDefaultPgConfig()
 	defDBConf.DSN = defaultDBDSN
 
 	return NewConfig(
 		NewDefaultAppConfig(),
-		pkgconf.NewDefaultHTTPConfig(),
-		pkgconf.NewDefaultGRPCConfig(),
+		pkgcfgtrn.NewDefaultHTTPConfig(),
+		pkgcfgtrn.NewDefaultGRPCConfig(),
 		NewDefaultLogConfig(),
 		defDBConf,
 		defTelemetryConf,

@@ -1,4 +1,4 @@
-package config
+package auth
 
 import (
 	"encoding/base64"
@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	pkghlpjwt "github.com/ElfAstAhe/go-service-template/pkg/helper/jwt"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
@@ -73,7 +74,7 @@ type JWTFactoryConfig struct {
 	ExpireInterval time.Duration `mapstructure:"expire_interval" json:"expire_interval,omitempty" yaml:"expire_interval,omitempty" toml:"expire_interval,omitempty"`
 }
 
-var _ Validator = (*JWTFactoryConfig)(nil)
+var _ config.Validator = (*JWTFactoryConfig)(nil)
 
 // NewJWTFactoryConfig создает и инициализирует новый экземпляр [JWTFactoryConfig]
 // с явно заданными параметрами ключа, алгоритма подписи, издателя, получателей и времени жизни токена.
@@ -184,8 +185,8 @@ func (fc *JWTFactoryConfig) Validate() error {
 
 // DefaultJWTFactorySettingsBuilder создает построитель настроек [SettingsBuilder] для опциональных
 // параметров фабрики JWT-токенов (signing_key, signing_method, expire_interval) со значениями по умолчанию.
-func DefaultJWTFactorySettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return NewSettingsBuilder(keyPrefix, flagPrefix).
+func DefaultJWTFactorySettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return config.NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyJWTFactorySigningKey, TemplateFlagJWTFactorySigningKey, DefaultJWTFactorySigningKey, "%s base64 signing key").
 		WithTemplated(TemplateKeyJWTFactorySigningMethod, TemplateFlagJWTFactorySigningMethod, DefaultJWTFactorySigningMethod, "%s signing method").
 		WithTemplated(TemplateKeyJWTFactoryExpireInterval, TemplateFlagJWTFactoryExpireInterval, DefaultJWTFactoryExpireInterval, "%s expire interval")
@@ -193,7 +194,7 @@ func DefaultJWTFactorySettingsBuilder(keyPrefix, flagPrefix string) *SettingsBui
 
 // FullJWTFactorySettingsBuilder расширяет [DefaultJWTFactorySettingsBuilder] параметрами пути к приватному ключу,
 // издателя и целевых получателей (private_key_path, issuer, audiences) для полной регистрации параметров JWT.
-func FullJWTFactorySettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+func FullJWTFactorySettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
 	return DefaultJWTFactorySettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyJWTFactoryPrivateKeyPath, TemplateFlagJWTFactoryPrivateKeyPath, "", "%s private key PEM file path").
 		WithTemplated(TemplateKeyJWTFactoryIssuer, TemplateFlagJWTFactoryIssuer, "", "%s issuer").

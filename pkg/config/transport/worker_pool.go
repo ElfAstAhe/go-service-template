@@ -1,8 +1,9 @@
-package config
+package transport
 
 import (
 	"time"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
@@ -96,8 +97,8 @@ func (wpc *WorkerPoolConfig) Validate() error {
 
 // DefaultWorkerPoolSettingsBuilder регистрирует базовый набор ключей и CLI-флагов
 // для конфигурации пула воркеров с заданными префиксами.
-func DefaultWorkerPoolSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return NewSettingsBuilder(keyPrefix, flagPrefix).
+func DefaultWorkerPoolSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return config.NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyPoolWorkerCount, TemplateFlagPoolWorkerCount, DefaultPoolWorkerCount, "%s worker count").
 		WithTemplated(TemplateKeyPoolDataCapacity, TemplateFlagPoolDataCapacity, DefaultPoolDataCapacity, "%s data capacity").
 		WithTemplated(TemplateKeyPoolCompleteProcess, TemplateFlagPoolCompleteProcess, DefaultPoolCompleteProcess, "%s complete process").
@@ -106,6 +107,6 @@ func DefaultWorkerPoolSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBui
 
 // FullWorkerPoolSettingsBuilder регистрирует полный набор ключей и CLI-флагов
 // для конфигурации пула воркеров с заданными префиксами.
-func FullWorkerPoolSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+func FullWorkerPoolSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
 	return DefaultWorkerPoolSettingsBuilder(keyPrefix, flagPrefix)
 }

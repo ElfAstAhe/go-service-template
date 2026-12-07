@@ -1,8 +1,9 @@
-package config
+package transport
 
 import (
 	"time"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
@@ -88,14 +89,14 @@ func (sdc *SchedulerDispatcherConfig) Validate() error {
 
 // DefaultSchedulerDispatcherSettingsBuilder регистрирует базовый набор ключей и CLI-флагов
 // для конфигурации диспетчера задач (пула воркеров и планировщика) с заданными префиксами.
-func DefaultSchedulerDispatcherSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return NewSettingsBuilder(keyPrefix, flagPrefix).
-		WithSubBuilder(NewSettingsBuilder("pool", "").
+func DefaultSchedulerDispatcherSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return config.NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithSubBuilder(config.NewSettingsBuilder("pool", "").
 			WithTemplated(TemplateKeyPoolWorkerCount, TemplateFlagPoolWorkerCount, DefaultSchedulerDispatcherWorkerCount, "%s worker count").
 			WithTemplated(TemplateKeyPoolDataCapacity, TemplateFlagPoolDataCapacity, DefaultSchedulerDispatcherDataCapacity, "%s data capacity").
 			WithTemplated(TemplateKeyPoolCompleteProcess, TemplateFlagPoolCompleteProcess, DefaultSchedulerDispatcherCompleteProcess, "%s complete processing").
 			WithTemplated(TemplateKeyPoolStopTimeout, TemplateFlagSchedulerDispatcherPoolStopTimeout, DefaultSchedulerDispatcherStopTimeout, "%s stop timeout")).
-		WithSubBuilder(NewSettingsBuilder("scheduler", "").
+		WithSubBuilder(config.NewSettingsBuilder("scheduler", "").
 			WithTemplated(TemplateKeySchedulerStartInterval, TemplateFlagSchedulerStartInterval, DefaultSchedulerDispatcherStartInterval, "%s start interval").
 			WithTemplated(TemplateKeySchedulerScheduleInterval, TemplateFlagSchedulerScheduleInterval, DefaultSchedulerDispatcherScheduleInterval, "%s schedule interval").
 			WithTemplated(TemplateKeySchedulerStopTimeout, TemplateFlagSchedulerDispatcherSchedulerStopTimeout, DefaultSchedulerDispatcherStopTimeout, "%s stop timeout"))
@@ -103,6 +104,6 @@ func DefaultSchedulerDispatcherSettingsBuilder(keyPrefix, flagPrefix string) *Se
 
 // FullSchedulerDispatcherSettingsBuilder регистрирует полный набор ключей и CLI-флагов
 // для конфигурации диспетчера задач с заданными префиксами.
-func FullSchedulerDispatcherSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+func FullSchedulerDispatcherSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
 	return DefaultSchedulerDispatcherSettingsBuilder(keyPrefix, flagPrefix)
 }

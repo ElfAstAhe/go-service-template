@@ -3,7 +3,7 @@ package grpc
 import (
 	"time"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/config"
+	"github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 )
 
 // Option определяет сигнатуру функциональной опции (конфигуратора) для гибкой настройки параметров gRPC-раннера (Fluent API).
@@ -17,7 +17,7 @@ func WithName(name string) Option {
 }
 
 // WithConfig инжектирует предварительно собранную и валидированную структуру конфигурации GRPCConfig.
-func WithConfig(conf *config.GRPCConfig) Option {
+func WithConfig(conf *transport.GRPCConfig) Option {
 	return func(r *Runner) {
 		r.conf = conf
 	}

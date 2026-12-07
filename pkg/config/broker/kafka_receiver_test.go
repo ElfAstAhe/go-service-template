@@ -1,9 +1,10 @@
-package config
+package broker
 
 import (
 	"testing"
 	"time"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config/auth"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -19,7 +20,7 @@ func TestKafkaReceiverConfig_Validate_Group_Success(t *testing.T) {
 		1024,
 		1048576,
 		500*time.Millisecond,
-		NewBasicCredentialConfig("", ""),
+		auth.NewBasicCredentialConfig("", ""),
 		3*time.Second,
 		30*time.Second,
 		60*time.Second,
@@ -45,7 +46,7 @@ func TestKafkaReceiverConfig_Validate_Standalone_Success(t *testing.T) {
 		1024,
 		1048576,
 		500*time.Millisecond,
-		NewBasicCredentialConfig("", ""),
+		auth.NewBasicCredentialConfig("", ""),
 		3*time.Second,
 		30*time.Second,
 		60*time.Second,
@@ -73,7 +74,7 @@ func TestKafkaReceiverConfig_Validate_Failures(t *testing.T) {
 			1024,
 			1048576,
 			500*time.Millisecond,
-			NewBasicCredentialConfig("", ""),
+			auth.NewBasicCredentialConfig("", ""),
 			3*time.Second,
 			30*time.Second,
 			60*time.Second,

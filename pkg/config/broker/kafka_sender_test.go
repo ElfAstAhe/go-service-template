@@ -1,9 +1,11 @@
-package config
+package broker
 
 import (
 	"testing"
 	"time"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config"
+	"github.com/ElfAstAhe/go-service-template/pkg/config/auth"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -18,7 +20,7 @@ func TestKafkaSenderConfig_Validate_Success(t *testing.T) {
 		3,
 		100*time.Millisecond,
 		2*time.Second,
-		NewBasicCredentialConfig("", ""), // Без авторизации для локалхоста
+		auth.NewBasicCredentialConfig("", ""), // Без авторизации для локалхоста
 		100,
 		1048576,
 		10*time.Millisecond,
@@ -35,7 +37,7 @@ func TestKafkaSenderConfig_NewDefault(t *testing.T) {
 	cfg := NewDefaultKafkaSenderConfig()
 
 	assert.NotNil(t, cfg)
-	assert.Equal(t, DefaultKafkaBrokers, cfg.Brokers)
+	assert.Equal(t, config.DefaultKafkaBrokers, cfg.Brokers)
 }
 
 // 3. Табличный тест на все негативные сценарии (Edge Cases)
@@ -51,7 +53,7 @@ func TestKafkaSenderConfig_Validate_Failures(t *testing.T) {
 			3,
 			100*time.Millisecond,
 			2*time.Second,
-			NewBasicCredentialConfig("", ""),
+			auth.NewBasicCredentialConfig("", ""),
 			100,
 			1048576,
 			10*time.Millisecond,

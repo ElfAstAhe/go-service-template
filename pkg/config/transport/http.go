@@ -1,9 +1,10 @@
-package config
+package transport
 
 import (
 	"os"
 	"time"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
@@ -145,8 +146,8 @@ func (hc *HTTPConfig) Validate() error {
 }
 
 // DefaultHTTPSettingsBuilder HTTP settings with defaults SettingsBuilder
-func DefaultHTTPSettingsBuilder(keyPrefix string, flagPrefix string) *SettingsBuilder {
-	return NewSettingsBuilder(keyPrefix, flagPrefix).
+func DefaultHTTPSettingsBuilder(keyPrefix string, flagPrefix string) *config.SettingsBuilder {
+	return config.NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyHTTPAddress, TemplateFlagHTTPAddress, DefaultHTTPAddress, "%s HTTP address").
 		WithTemplated(TemplateKeyHTTPReadTimeout, TemplateFlagHTTPReadTimeout, DefaultHTTPReadTimeout, "%s HTTP read timeout").
 		WithTemplated(TemplateKeyHTTPWriteTimeout, TemplateFlagHTTPWriteTimeout, DefaultHTTPWriteTimeout, "%s HTTP write timeout").
@@ -157,7 +158,7 @@ func DefaultHTTPSettingsBuilder(keyPrefix string, flagPrefix string) *SettingsBu
 }
 
 // FullHTTPSettingsBuilder HTTP all settings SettingsBuilder
-func FullHTTPSettingsBuilder(keyPrefix string, flagPrefix string) *SettingsBuilder {
+func FullHTTPSettingsBuilder(keyPrefix string, flagPrefix string) *config.SettingsBuilder {
 	return DefaultHTTPSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyHTTPPrivateKeyPath, TemplateFlagHTTPPrivateKeyPath, "", "%s HTTP private key path").
 		WithTemplated(TemplateKeyHTTPCertificatePath, TemplateFlagHTTPCertificatePath, "", "%s HTTP certificate path")

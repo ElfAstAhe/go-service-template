@@ -1,9 +1,10 @@
-package config
+package auth
 
 import (
 	"os"
 	"strings"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
@@ -11,35 +12,35 @@ import (
 //
 //nolint:gosec // G101 : это флаги (параметры)
 const (
-	TemplateFlagAuthCertEnabled string = "%s-cert"    // CLI-флаг включения аутентификации по клиентским сертификатам
-	TemplateFlagAuthCertCAPath  string = "%s-ca-path" // CLI-флаг пути к корневому CA-сертификату проверки клиентов
+	TemplateFlagCertEnabled string = "%s-cert"    // CLI-флаг включения аутентификации по клиентским сертификатам
+	TemplateFlagCertCAPath  string = "%s-ca-path" // CLI-флаг пути к корневому CA-сертификату проверки клиентов
 
 	//TemplateFlagAuthCertAllowedCNs string = "%s-auth-cert-allowed-cns" // CLI-флаг списка разрешённых Common Name (CN)
 
-	TemplateFlagAuthCertRequired string = "%s-auth-cert-required" // CLI-флаг обязательности предъявления сертификата на уровне TLS
+	TemplateFlagCertRequired string = "%s-auth-cert-required" // CLI-флаг обязательности предъявления сертификата на уровне TLS
 )
 
 // Строковые ключи Viper-маппинга для иерархического связывания параметров mTLS.
 //
 //nolint:gosec // G101 : это ключи
 const (
-	TemplateKeyAuthCertEnabled string = "%s.enabled"
-	TemplateKeyAuthCertCAPath  string = "%s.ca_path"
+	TemplateKeyCertEnabled string = "%s.enabled"
+	TemplateKeyCertCAPath  string = "%s.ca_path"
 
 	//TemplateKeyAuthCertAllowedCNs string = "%s.allowed_cns"
 
-	TemplateKeyAuthCertRequired string = "%s.required"
+	TemplateKeyCertRequired string = "%s.required"
 )
 
 // Значения по умолчанию для клиентской TLS-аутентификации.
 const (
-	DefaultAuthCertEnabled  bool = false
-	DefaultAuthCertRequired bool = false
+	DefaultCertEnabled  bool = false
+	DefaultCertRequired bool = false
 )
 
-// AuthCertConfig инкапсулирует параметры проверки клиентских X.509-сертификатов (mTLS)
+// CertConfig инкапсулирует параметры проверки клиентских X.509-сертификатов (mTLS)
 // для подсистемы безопасности (IAM/Auth).
-type AuthCertConfig struct {
+type CertConfig struct {
 	// Enabled признак использования аутентификации по клиентским сертификатам
 	Enabled bool `mapstructure:"enabled" json:"enabled,omitempty" yaml:"enabled,omitempty" toml:"enabled,omitempty"`
 
@@ -53,14 +54,14 @@ type AuthCertConfig struct {
 	Required bool `mapstructure:"required" json:"required,omitempty" yaml:"required,omitempty" toml:"required,omitempty"`
 }
 
-// NewAuthCertConfig — фабричный конструктор конфигурации клиентской TLS-аутентификации.
-func NewAuthCertConfig(
+// NewCertConfig — фабричный конструктор конфигурации клиентской TLS-аутентификации.
+func NewCertConfig(
 	enabled bool,
 	caPath string,
 	//allowedCNs []string,
 	required bool,
-) *AuthCertConfig {
-	return &AuthCertConfig{
+) *CertConfig {
+	return &CertConfig{
 		Enabled: enabled,
 		CAPath:  caPath,
 		//AllowedCNs: allowedCNs,
@@ -68,18 +69,18 @@ func NewAuthCertConfig(
 	}
 }
 
-// NewDefaultAuthCertConfig собирает конфигурацию mTLS по умолчанию.
-func NewDefaultAuthCertConfig() *AuthCertConfig {
-	return NewAuthCertConfig(
-		DefaultAuthCertEnabled,
+// NewDefaultCertConfig собирает конфигурацию mTLS по умолчанию.
+func NewDefaultCertConfig() *CertConfig {
+	return NewCertConfig(
+		DefaultCertEnabled,
 		"",
 		//nil,
-		DefaultAuthCertRequired,
+		DefaultCertRequired,
 	)
 }
 
 // Validate осуществляет семантическую и системную проверку путей к CA-сертификату на этапе запуска (Fail-Fast).
-func (acc *AuthCertConfig) Validate() error {
+func (acc *CertConfig) Validate() error {
 	if !acc.Enabled {
 		return nil
 	}
@@ -97,15 +98,15 @@ func (acc *AuthCertConfig) Validate() error {
 	return nil
 }
 
-// DefaultAuthCertSettingsBuilder Auth Cert settings with defaults SettingsBuilder
-func DefaultAuthCertSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return NewSettingsBuilder(keyPrefix, flagPrefix).
-		WithTemplated(TemplateKeyAuthCertEnabled, TemplateFlagAuthCertEnabled, DefaultAuthCertEnabled, "%s use cert auth").
-		WithTemplated(TemplateKeyAuthCertRequired, TemplateFlagAuthCertRequired, DefaultAuthCertRequired, "%s require client certificate")
+// DefaultCertSettingsBuilder Auth Cert settings with defaults SettingsBuilder
+func DefaultCertSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return config.NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyCertEnabled, TemplateFlagCertEnabled, DefaultCertEnabled, "%s use cert auth").
+		WithTemplated(TemplateKeyCertRequired, TemplateFlagCertRequired, DefaultCertRequired, "%s require client certificate")
 }
 
-// FullAuthCertSettingsBuilder Auth Cert all settings SettingsBuilder
-func FullAuthCertSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return DefaultAuthCertSettingsBuilder(keyPrefix, flagPrefix).
-		WithTemplated(TemplateKeyAuthCertCAPath, TemplateFlagAuthCertCAPath, "", "%s CA cert path")
+// FullCertSettingsBuilder Auth Cert all settings SettingsBuilder
+func FullCertSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return DefaultCertSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyCertCAPath, TemplateFlagCertCAPath, "", "%s CA cert path")
 }

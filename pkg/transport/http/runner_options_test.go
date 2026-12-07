@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/config"
+	"github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/transport/http/mocks"
 	"github.com/stretchr/testify/assert"
 )
@@ -40,7 +40,7 @@ func TestFunctionalOptions_WithNewTypesAndMocks(t *testing.T) {
 	t.Run("WithConfig успешно инжектирует структуру конфигурации", func(t *testing.T) {
 		// Arrange
 		r := &Runner{}
-		cfg := &config.HTTPConfig{
+		cfg := &transport.HTTPConfig{
 			ShutdownTimeout: 5 * time.Second,
 		}
 
@@ -56,7 +56,7 @@ func TestFunctionalOptions_WithNewTypesAndMocks(t *testing.T) {
 		// Arrange
 		r := &Runner{}
 		// Новая сигнатура: принимает router и conf, возвращает server и error
-		var dummyProvider ServerProvider = func(router Router, conf *config.HTTPConfig) (*http.Server, error) {
+		var dummyProvider ServerProvider = func(router Router, conf *transport.HTTPConfig) (*http.Server, error) {
 			return &http.Server{}, nil
 		}
 
@@ -68,7 +68,7 @@ func TestFunctionalOptions_WithNewTypesAndMocks(t *testing.T) {
 		assert.NotNil(t, r.serverProvider)
 
 		// Дополнительно проверяем, что сигнатура вызывается корректно
-		srv, err := r.serverProvider(mocks2.NewMockRouter(t), &config.HTTPConfig{})
+		srv, err := r.serverProvider(mocks2.NewMockRouter(t), &transport.HTTPConfig{})
 		assert.NoError(t, err)
 		assert.NotNil(t, srv)
 	})
@@ -77,7 +77,7 @@ func TestFunctionalOptions_WithNewTypesAndMocks(t *testing.T) {
 		// Arrange
 		r := &Runner{}
 		// Новая сигнатура: принимает server и conf, возвращает error
-		var dummyLauncher ServerLauncher = func(server *http.Server, conf *config.HTTPConfig) error {
+		var dummyLauncher ServerLauncher = func(server *http.Server, conf *transport.HTTPConfig) error {
 			return nil
 		}
 
@@ -89,14 +89,14 @@ func TestFunctionalOptions_WithNewTypesAndMocks(t *testing.T) {
 		assert.NotNil(t, r.serverLauncher)
 
 		// Дополнительно проверяем вызов сигнатуры лаунчера
-		err := r.serverLauncher(&http.Server{}, &config.HTTPConfig{})
+		err := r.serverLauncher(&http.Server{}, &transport.HTTPConfig{})
 		assert.NoError(t, err)
 	})
 
 	t.Run("WithShutdownTimeout меняет таймаут конфигурации", func(t *testing.T) {
 		// Arrange
 		r := &Runner{
-			conf: &config.HTTPConfig{
+			conf: &transport.HTTPConfig{
 				ShutdownTimeout: 2 * time.Second,
 			},
 		}

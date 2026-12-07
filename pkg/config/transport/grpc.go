@@ -1,8 +1,9 @@
-package config
+package transport
 
 import (
 	"time"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
@@ -138,8 +139,8 @@ func (gc *GRPCConfig) Validate() error {
 }
 
 // DefaultGRPCSettingsBuilder gRPC settings with defaults SettingsBuilder
-func DefaultGRPCSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return NewSettingsBuilder(keyPrefix, flagPrefix).
+func DefaultGRPCSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return config.NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyGRPCAddress, TemplateFlagGRPCAddress, DefaultGRPCAddress, "% gRPC address").
 		WithTemplated(TemplateKeyGRPCMaxConnIdle, TemplateFlagGRPCMaxConnIdle, DefaultGRPCMaxConnIdle, "%s gRPC max connection idle time").
 		WithTemplated(TemplateKeyGRPCMaxConnAge, TemplateFlagGRPCMaxConnAge, DefaultGRPCMaxConnAge, "%s gRPC max connection age timeout").
@@ -151,6 +152,6 @@ func DefaultGRPCSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
 }
 
 // FullGRPCSettingsBuilder gRPC all settings SettingsBuilder (for backward compatibility)
-func FullGRPCSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+func FullGRPCSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
 	return DefaultGRPCSettingsBuilder(keyPrefix, flagPrefix)
 }

@@ -1,9 +1,11 @@
-package config
+package broker
 
 import (
 	"strings"
 	"time"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config"
+	"github.com/ElfAstAhe/go-service-template/pkg/config/auth"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
@@ -61,7 +63,7 @@ type AMQPConnectorConfig struct {
 	// host,port
 	URL string `mapstructure:"url" json:"url,omitempty" yaml:"url,omitempty"` // Хост и порт брокера (например, "localhost:5672")
 	// security
-	Creds *BasicCredentialConfig `mapstructure:"creds" json:"creds,omitempty" yaml:"creds,omitempty"`
+	Creds *auth.BasicCredentialConfig `mapstructure:"creds" json:"creds,omitempty" yaml:"creds,omitempty"`
 
 	// Сетевые таймауты отправителя (Prod Way)
 	ConnectTimeout  time.Duration `mapstructure:"connect_timeout" json:"connect_timeout,omitempty" yaml:"connect_timeout,omitempty" toml:"connect_timeout,omitempty"`
@@ -73,7 +75,7 @@ type AMQPConnectorConfig struct {
 // NewAMQPConnectorConfig конструктор
 func NewAMQPConnectorConfig(
 	url string,
-	creds *BasicCredentialConfig,
+	creds *auth.BasicCredentialConfig,
 	connectTimeout time.Duration,
 	IdleTimeout time.Duration,
 	writeTimeout time.Duration,
@@ -93,7 +95,7 @@ func NewAMQPConnectorConfig(
 func NewDefaultAMQPConnectorConfig() *AMQPConnectorConfig {
 	return NewAMQPConnectorConfig(
 		DefaultAMQPConnectorURL,
-		NewDefaultBasicCredentialConfig(),
+		auth.NewDefaultBasicCredentialConfig(),
 		DefaultAMQPConnectorConnectTimeout,
 		DefaultAMQPConnectorIdleTimeout,
 		DefaultAMQPConnectorWriteTimeout,
@@ -124,8 +126,8 @@ func (cc *AMQPConnectorConfig) Validate() error {
 }
 
 // DefaultAMQPConnectorSettingsBuilder AMQP Connector settings with defaults SettingsBuilder
-func DefaultAMQPConnectorSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return NewSettingsBuilder(keyPrefix, flagPrefix).
+func DefaultAMQPConnectorSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return config.NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyAMQPConnectorURL, TemplateFlagAMQPConnectorURL, DefaultAMQPConnectorURL, "%s AMQP server URL").
 		WithTemplated(TemplateKeyAMQPConnectorConnectTimeout, TemplateFlagAMQPConnectorConnectTimeout, DefaultAMQPConnectorConnectTimeout, "%s AMQP connect timeout").
 		WithTemplated(TemplateKeyAMQPConnectorIdleTimeout, TemplateFlagAMQPConnectorIdleTimeout, DefaultAMQPConnectorIdleTimeout, "%s AMQP idle timeout").
@@ -134,9 +136,9 @@ func DefaultAMQPConnectorSettingsBuilder(keyPrefix, flagPrefix string) *Settings
 }
 
 // FullAMQPConnectorSettingsBuilder AMQP Connector all settings SettingsBuilder
-func FullAMQPConnectorSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+func FullAMQPConnectorSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
 	return DefaultAMQPConnectorSettingsBuilder(keyPrefix, flagPrefix).
-		WithSubBuilder(NewSettingsBuilder("creds", "").
-			WithTemplated(TemplateKeyBasicCredsUsername, TemplateFlagAMQPConnectorUsername, "", "%s AMQP server username").
-			WithTemplated(TemplateKeyBasicCredsPassword, TemplateFlagAMQPConnectorPassword, "", "%s AMQP server password"))
+		WithSubBuilder(config.NewSettingsBuilder("creds", "").
+			WithTemplated(auth.TemplateKeyBasicCredsUsername, TemplateFlagAMQPConnectorUsername, "", "%s AMQP server username").
+			WithTemplated(auth.TemplateKeyBasicCredsPassword, TemplateFlagAMQPConnectorPassword, "", "%s AMQP server password"))
 }

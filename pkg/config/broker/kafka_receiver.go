@@ -1,9 +1,11 @@
-package config
+package broker
 
 import (
 	"strings"
 	"time"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config"
+	"github.com/ElfAstAhe/go-service-template/pkg/config/auth"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
@@ -164,7 +166,7 @@ type KafkaReceiverConfig struct {
 	// Безопасность и Аутентификация (SASL/PLAIN + TLS контур)
 
 	// Creds basic server credentials
-	Creds *BasicCredentialConfig `mapstructure:"creds" json:"creds,omitempty" yaml:"creds,omitempty" toml:"creds,omitempty"`
+	Creds *auth.BasicCredentialConfig `mapstructure:"creds" json:"creds,omitempty" yaml:"creds,omitempty" toml:"creds,omitempty"`
 
 	// Расширенные таймауты координации группы и сокетов
 
@@ -198,7 +200,7 @@ func NewKafkaReceiverConfig(
 	minBytes int,
 	maxBytes int,
 	maxWait time.Duration,
-	creds *BasicCredentialConfig,
+	creds *auth.BasicCredentialConfig,
 	heartbeatInterval time.Duration,
 	sessionTimeout time.Duration,
 	rebalanceTimeout time.Duration,
@@ -231,7 +233,7 @@ func NewKafkaReceiverConfig(
 // NewDefaultKafkaReceiverConfig собирает конфигурацию консьюмера по умолчанию с наполнением системными дефолтами.
 func NewDefaultKafkaReceiverConfig() *KafkaReceiverConfig {
 	return NewKafkaReceiverConfig(
-		DefaultKafkaBrokers,
+		config.DefaultKafkaBrokers,
 		"",
 		"",
 		DefaultKafkaReceiverPartition, // Дефолтный маркер отсутствия явной партиции (включает режим GroupID)
@@ -240,7 +242,7 @@ func NewDefaultKafkaReceiverConfig() *KafkaReceiverConfig {
 		DefaultKafkaReceiverMinBytes,
 		DefaultKafkaReceiverMaxBytes,
 		DefaultKafkaReceiverMaxWait,
-		NewDefaultBasicCredentialConfig(),
+		auth.NewDefaultBasicCredentialConfig(),
 		DefaultKafkaReceiverHeartbeatInterval,
 		DefaultKafkaReceiverSessionTimeout,
 		DefaultKafkaReceiverRebalanceTimeout,
@@ -299,9 +301,9 @@ func (krc *KafkaReceiverConfig) Validate() error {
 }
 
 // DefaultKafkaReceiverSettingsBuilder kafka receiver settings with default SettingsBuilder
-func DefaultKafkaReceiverSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return NewSettingsBuilder(keyPrefix, flagPrefix).
-		WithTemplated(TemplateKeyKafkaReceiverBrokers, TemplateFlagKafkaReceiverBrokers, DefaultKafkaBrokers, "%s kafka brokers, separated by comma, like: localhost:9092,localhost:9093").
+func DefaultKafkaReceiverSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return config.NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyKafkaReceiverBrokers, TemplateFlagKafkaReceiverBrokers, config.DefaultKafkaBrokers, "%s kafka brokers, separated by comma, like: localhost:9092,localhost:9093").
 		WithTemplated(TemplateKeyKafkaReceiverPartition, TemplateFlagKafkaReceiverPartition, DefaultKafkaReceiverPartition, "%s kafka partition").
 		WithTemplated(TemplateKeyKafkaReceiverConnectTimeout, TemplateFlagKafkaReceiverConnectTimeout, DefaultKafkaReceiverConnectTimeout, "%s kafka connect timeout").
 		WithTemplated(TemplateKeyKafkaReceiverShutdownTimeout, TemplateFlagKafkaReceiverShutdownTimeout, DefaultKafkaReceiverShutdownTimeout, "%s kafka shutdown timeout").
@@ -318,12 +320,12 @@ func DefaultKafkaReceiverSettingsBuilder(keyPrefix, flagPrefix string) *Settings
 }
 
 // FullKafkaReceiverSettingsBuilder kafka receiver all settings SettingsBuilder
-func FullKafkaReceiverSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+func FullKafkaReceiverSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
 	return DefaultKafkaReceiverSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyKafkaReceiverTargetName, TemplateFlagKafkaReceiverTargetName, "", "%s kafka queue/topic name").
 		WithTemplated(TemplateKeyKafkaReceiverGroupID, TemplateFlagKafkaReceiverGroupID, "", "%s kafka consumer group id").
-		WithSubBuilder(NewSettingsBuilder("creds", "").
-			WithTemplated(TemplateKeyBasicCredsUsername, TemplateFlagKafkaReceiverUsername, "", "%s kafka server username").
-			WithTemplated(TemplateKeyBasicCredsPassword, TemplateFlagKafkaReceiverPassword, "", "%s kafka server password"),
+		WithSubBuilder(config.NewSettingsBuilder("creds", "").
+			WithTemplated(auth.TemplateKeyBasicCredsUsername, TemplateFlagKafkaReceiverUsername, "", "%s kafka server username").
+			WithTemplated(auth.TemplateKeyBasicCredsPassword, TemplateFlagKafkaReceiverPassword, "", "%s kafka server password"),
 		)
 }
