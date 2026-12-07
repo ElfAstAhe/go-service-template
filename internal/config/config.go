@@ -2,15 +2,12 @@ package config
 
 import (
 	"errors"
-	"strings"
 
 	pkgconf "github.com/ElfAstAhe/go-service-template/pkg/config"
 	pkgcfgdb "github.com/ElfAstAhe/go-service-template/pkg/config/db"
 	pkgcfgtrn "github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	"github.com/ElfAstAhe/go-service-template/pkg/logger"
-	"github.com/spf13/pflag"
-	"github.com/spf13/viper"
+	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
 const (
@@ -74,22 +71,31 @@ func NewDefaultConfig() *Config {
 }
 
 func (c *Config) Validate() error {
-	validators := []pkgconf.Validator{
-		c.App,
-		//		c.Auth,
-		c.HTTP,
-		c.GRPC,
-		c.Log,
-		c.DB,
-		c.Telemetry,
+	if utils.IsNil(c) {
+		return errs.NewConfigValidateError("config", "config", "config is nil", nil)
+	}
+
+	validators := []struct {
+		name string
+		val  pkgconf.Validator
+	}{
+		{"app", c.App},
+		{"http", c.HTTP},
+		{"grpc", c.GRPC},
+		{"log", c.Log},
+		{"db", c.DB},
+		{"telemetry", c.Telemetry},
 	}
 
 	var validateErrs []error
-	for _, validator := range validators {
-		validateErrs = append(validateErrs, validator.Validate())
+	for _, item := range validators {
+		if utils.IsNil(item.val) {
+			validateErrs = append(validateErrs, errs.NewConfigValidateError("config", item.name, "is required", nil))
+			continue
+		}
+		validateErrs = append(validateErrs, item.val.Validate())
 	}
-	err := errors.Join(validateErrs...)
-	if err != nil {
+	if err := errors.Join(validateErrs...); err != nil {
 		return errs.NewConfigValidateError("config", "config", "all config validation failed", err)
 	}
 
@@ -98,52 +104,5 @@ func (c *Config) Validate() error {
 
 // Load собирает конфигурацию из: Flags -> ENV -> YAML -> Defaults
 func Load() (*Config, error) {
-	// 0. logger
-	log := logger.GetLogger("config")
-
-	// 1. Instances.
-	settings := buildSettings()
-	v := viper.New()
-	fs := pflag.NewFlagSet("app-cmd-flags", pflag.PanicOnError)
-
-	// 2. Init flags.
-	if err := settings.InitFlags(fs); err != nil {
-		return nil, errs.NewConfigError("flags initialization failed", err)
-	}
-
-	// 3. Init keys.
-	if err := settings.InitKeys(v); err != nil {
-		return nil, errs.NewConfigError("keys initialization failed", err)
-	}
-
-	// 4. Binds.
-	if err := settings.BindKeysAndFlags(v, fs); err != nil {
-		return nil, errs.NewConfigError("keys and flags binding failed", err)
-	}
-
-	// 5. Настройка Переменных окружения (ENV). Используем механизм AutomaticEnv
-	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_", "-", "_"))
-	v.AutomaticEnv()
-
-	// 6. Чтение файла конфигурации
-	confPath := v.GetString(pkgconf.KeyConfig)
-	v.SetConfigFile(confPath)
-
-	if err := v.ReadInConfig(); err != nil {
-		// Если файла нет — это предупреждение, но не фатальная ошибка (могут быть ENV)
-		log.Warnf("config file not found [%s]\n", confPath)
-	}
-
-	// 7. Маппинг в структуру
-	var res = NewDefaultConfig()
-	if err := v.Unmarshal(res); err != nil {
-		return nil, errs.NewConfigError("failed to unmarshal config struct", err)
-	}
-
-	// 8. Итоговая валидация по всем слоям
-	if err := res.Validate(); err != nil {
-		return nil, errs.NewConfigError("config validation failed", err)
-	}
-
-	return res, nil
+	return pkgconf.Load(buildSettings, NewDefaultConfig)
 }
