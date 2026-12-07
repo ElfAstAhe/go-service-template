@@ -2,6 +2,8 @@ package config
 
 import (
 	pkgconf "github.com/ElfAstAhe/go-service-template/pkg/config"
+	"github.com/ElfAstAhe/go-service-template/pkg/config/db"
+	"github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 )
 
 const (
@@ -15,8 +17,8 @@ func buildSettings() pkgconf.Settings {
 	return pkgconf.NewRootSettingsBuilder().
 		WithSetting(pkgconf.KeyConfig, pkgconf.FlagConfig, defaultConfigFile, "application config file").
 		WithSubBuilder(appSettingsBuilder("app", "app")).
-		WithSubBuilder(pkgconf.FullHTTPSettingsBuilder("http", "http")).
-		WithSubBuilder(pkgconf.FullGRPCSettingsBuilder("grpc", "grpc")).
+		WithSubBuilder(transport.FullHTTPSettingsBuilder("http", "http")).
+		WithSubBuilder(transport.FullGRPCSettingsBuilder("grpc", "grpc")).
 		WithSubBuilder(logSettingsBuilder("log", "log")).
 		WithSubBuilder(dbSettingsBuilder()).
 		WithSubBuilder(telemetrySettingsBuilder()).
@@ -24,8 +26,8 @@ func buildSettings() pkgconf.Settings {
 }
 
 func dbSettingsBuilder() *pkgconf.SettingsBuilder {
-	return pkgconf.DefaultPgDBSettingsBuilder("db", "db").
-		WithTemplated(pkgconf.TemplateKeyDBDSN, pkgconf.TemplateFlagDBDSN, defaultDBDSN, "%s DB connection string")
+	return db.DefaultPgSettingsBuilder("db", "db").
+		WithTemplated(db.TemplateKeyDSN, db.TemplateFlagDSN, defaultDBDSN, "%s DB connection string")
 }
 
 func telemetrySettingsBuilder() *pkgconf.SettingsBuilder {

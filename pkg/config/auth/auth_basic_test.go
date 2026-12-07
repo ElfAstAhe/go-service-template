@@ -1,4 +1,4 @@
-package config
+package auth
 
 import (
 	"testing"
@@ -9,29 +9,29 @@ import (
 )
 
 func TestNewDefaultAuthBasicConfig(t *testing.T) {
-	cfg := NewDefaultAuthBasicConfig()
+	cfg := NewDefaultBasicConfig()
 
 	require.NotNil(t, cfg)
-	assert.Equal(t, DefaultAuthBasicEnabled, cfg.Enabled)
-	assert.Equal(t, DefaultAuthBasicRealm, cfg.Realm)
+	assert.Equal(t, DefaultBasicEnabled, cfg.Enabled)
+	assert.Equal(t, DefaultBasicRealm, cfg.Realm)
 }
 
 func TestAuthBasicConfig_Validate(t *testing.T) {
 	tests := []struct {
 		name      string
-		cfg       *AuthBasicConfig
+		cfg       *BasicConfig
 		expectErr bool
 	}{
 		{
 			name: "success - disabled config skips validation",
-			cfg: &AuthBasicConfig{
+			cfg: &BasicConfig{
 				Enabled: false,
 			},
 			expectErr: false,
 		},
 		{
 			name: "success - valid enabled config",
-			cfg: NewAuthBasicConfig(
+			cfg: NewBasicConfig(
 				true,
 				"Admin Area",
 			),
@@ -39,7 +39,7 @@ func TestAuthBasicConfig_Validate(t *testing.T) {
 		},
 		{
 			name: "failed - empty realm",
-			cfg: NewAuthBasicConfig(
+			cfg: NewBasicConfig(
 				true,
 				"   ",
 			),

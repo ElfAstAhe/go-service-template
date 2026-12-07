@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/config"
+	"github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/transport/http/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -21,7 +21,7 @@ func TestHTTPRunner_Lifecycle(t *testing.T) {
 		close(routerCalled)
 	}).Return(http.NewServeMux()).Once()
 
-	conf := config.NewDefaultHTTPConfig()
+	conf := transport.NewDefaultHTTPConfig()
 	conf.Address = "127.0.0.1:0" // Свободный порт
 
 	runner, err := NewRunner(
@@ -64,7 +64,7 @@ func TestHTTPRunner_Start_IgnoreClosedError(t *testing.T) {
 
 	runner, err := NewRunner(
 		WithRouter(mockRouter),
-		WithServerLauncher(func(s *http.Server, c *config.HTTPConfig) error {
+		WithServerLauncher(func(s *http.Server, c *transport.HTTPConfig) error {
 			return http.ErrServerClosed // Имитируем моментальный стоп
 		}),
 	)

@@ -1,9 +1,10 @@
-package config
+package broker
 
 import (
 	"strings"
 	"time"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
@@ -130,8 +131,8 @@ func (sc *AMQPSenderConfig) Validate() error {
 }
 
 // DefaultAMQPSenderSettingsBuilder AMQP Sender settings with defaults SettingsBuilder
-func DefaultAMQPSenderSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return NewSettingsBuilder(keyPrefix, flagPrefix).
+func DefaultAMQPSenderSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return config.NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyAMQPSenderConnectTimeout, TemplateFlagAMQPSenderConnectTimeout, DefaultAMQPSenderConnectTimeout, "%s AMQP connect timeout").
 		WithTemplated(TemplateKeyAMQPSenderShutdownTimeout, TemplateFlagAMQPSenderShutdownTimeout, DefaultAMQPSenderShutdownTimeout, "%s AMQP shutdown timeout").
 		WithTemplated(TemplateKeyAMQPSenderPublishMaxTryAttempts, TemplateFlagAMQPSenderPublishMaxTryAttempts, DefaultAMQPSenderPublishMaxTryAttempts, "%s AMQP publish max send tries").
@@ -140,7 +141,7 @@ func DefaultAMQPSenderSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBui
 }
 
 // FullAMQPSenderSettingsBuilder AMQP Sender all settings SettingsBuilder
-func FullAMQPSenderSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+func FullAMQPSenderSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
 	return DefaultAMQPSenderSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyAMQPSenderTargetName, TemplateFlagAMQPSenderTargetName, "", "%s AMQP sender target name")
 }

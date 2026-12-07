@@ -6,14 +6,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/config"
+	"github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
 )
 
 func TestGrpcRunner_Start_Success(t *testing.T) {
-	conf := config.NewDefaultGRPCConfig()
+	conf := transport.NewDefaultGRPCConfig()
 	conf.Address = ":0" // Автоматический порт
 
 	// Потокобезопасный флаг вызова регистрации сервиса
@@ -54,7 +54,7 @@ func TestGrpcRunner_Start_Success(t *testing.T) {
 func TestGrpcRunner_Start_FilteredError(t *testing.T) {
 	runner, err := NewRunner(
 		WithServiceRegister(func(s *grpc.Server) error { return nil }),
-		WithServerLauncher(func(s *grpc.Server, c *config.GRPCConfig) error {
+		WithServerLauncher(func(s *grpc.Server, c *transport.GRPCConfig) error {
 			return grpc.ErrServerStopped // Имитируем остановку
 		}),
 	)

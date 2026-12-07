@@ -1,4 +1,4 @@
-package config
+package auth
 
 import (
 	"encoding/base64"
@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	pkghlpjwt "github.com/ElfAstAhe/go-service-template/pkg/helper/jwt"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
@@ -18,51 +19,51 @@ import (
 //
 //nolint:gosec // G101 : auth jwt config flag templates
 const (
-	TemplateFlagAuthJWTEnabled       string = "%s-jwt"
-	TemplateFlagAuthJWTSigningKey    string = "%s-signing-key"     // CLI-флаг ключа проверки JWT в кодировке Base64
-	TemplateFlagAuthJWTPublicKeyPath string = "%s-public-key-path" // CLI-флаг пути к PEM-файлу публичного (или приватного) ключа
-	TemplateFlagAuthJWTSigningMethod string = "%s-signing-method"  // CLI-флаг алгоритма подписи JWT (например, HS256, RS256)
-	TemplateFlagAuthJWTLeeway        string = "%s-leeway"          // CLI-флаг допустимого расхождения часов (leeway) при валидации exp/nbf/iat
+	TemplateFlagJWTEnabled       string = "%s-jwt"
+	TemplateFlagJWTSigningKey    string = "%s-signing-key"     // CLI-флаг ключа проверки JWT в кодировке Base64
+	TemplateFlagJWTPublicKeyPath string = "%s-public-key-path" // CLI-флаг пути к PEM-файлу публичного (или приватного) ключа
+	TemplateFlagJWTSigningMethod string = "%s-signing-method"  // CLI-флаг алгоритма подписи JWT (например, HS256, RS256)
+	TemplateFlagJWTLeeway        string = "%s-leeway"          // CLI-флаг допустимого расхождения часов (leeway) при валидации exp/nbf/iat
 )
 
 // Шаблоны строковых ключей конфигурации (Viper/YAML/JSON/TOML/ENV) подсистемы безопасности и IAM.
 //
 //nolint:gosec // G101 : auth jwt config key templates
 const (
-	TemplateKeyAuthJWTEnabled       string = "%s.enabled"
-	TemplateKeyAuthJWTSigningKey    string = "%s.signing_key"
-	TemplateKeyAuthJWTPublicKeyPath string = "%s.public_key_path"
-	TemplateKeyAuthJWTSigningMethod string = "%s.signing_method"
-	TemplateKeyAuthJWTLeeway        string = "%s.leeway"
+	TemplateKeyJWTEnabled       string = "%s.enabled"
+	TemplateKeyJWTSigningKey    string = "%s.signing_key"
+	TemplateKeyJWTPublicKeyPath string = "%s.public_key_path"
+	TemplateKeyJWTSigningMethod string = "%s.signing_method"
+	TemplateKeyJWTLeeway        string = "%s.leeway"
 )
 
 // Значения по умолчанию для конфигурации проверки JWT-токенов (Prod-Ready конфигурация).
 //
 //nolint:gosec // G101 : dev/test default conf vals
 const (
-	// DefaultAuthJWTEnabled определяет активность JWT-аутентификации по умолчанию.
-	DefaultAuthJWTEnabled bool = false
-	// DefaultAuthJWTSigningKey задаёт тестовый Base64-ключ длиной 32 байта (256 бит) для dev/test окружений.
-	DefaultAuthJWTSigningKey string = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
-	// DefaultAuthJWTSigningMethod задаёт ожидаемый алгоритм подписи токенов по умолчанию (HMAC-SHA256).
-	DefaultAuthJWTSigningMethod string = "HS256"
-	// DefaultAuthJWTLeeway задаёт допустимый временной зазор (clock skew) при проверке временных меток токена.
-	DefaultAuthJWTLeeway time.Duration = 30 * time.Second
+	// DefaultJWTEnabled определяет активность JWT-аутентификации по умолчанию.
+	DefaultJWTEnabled bool = false
+	// DefaultJWTSigningKey задаёт тестовый Base64-ключ длиной 32 байта (256 бит) для dev/test окружений.
+	DefaultJWTSigningKey string = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+	// DefaultJWTSigningMethod задаёт ожидаемый алгоритм подписи токенов по умолчанию (HMAC-SHA256).
+	DefaultJWTSigningMethod string = "HS256"
+	// DefaultJWTLeeway задаёт допустимый временной зазор (clock skew) при проверке временных меток токена.
+	DefaultJWTLeeway time.Duration = 30 * time.Second
 )
 
-// AuthJWTConfig инкапсулирует параметры проверки цифровой подписи, алгоритмов и временных допусков
+// JWTConfig инкапсулирует параметры проверки цифровой подписи, алгоритмов и временных допусков
 // для валидации входящих JWT-токенов в подсистеме аутентификации (IAM/Auth).
-type AuthJWTConfig struct {
+type JWTConfig struct {
 	// Enabled определяет, включена ли проверка JWT-токенов.
 	Enabled bool `mapstructure:"enabled" json:"enabled,omitempty" yaml:"enabled,omitempty" toml:"enabled,omitempty"`
 
 	// SigningKey задаёт секретный ключ (для HMAC) или публичный/приватный PEM-ключ в кодировке Base64.
-	// Взаимоисключающее поле с [AuthJWTConfig.PublicKeyPath].
+	// Взаимоисключающее поле с [JWTConfig.PublicKeyPath].
 	SigningKey string `mapstructure:"signing_key" json:"signing_key,omitempty" yaml:"signing_key,omitempty" toml:"signing_key,omitempty"`
 
 	// PublicKeyPath задаёт путь в файловой системе к PEM-файлу публичного (или приватного) ключа
 	// для асимметричных алгоритмов (RSA, RSA-PSS, ECDSA, EdDSA).
-	// Взаимоисключающее поле с [AuthJWTConfig.SigningKey].
+	// Взаимоисключающее поле с [JWTConfig.SigningKey].
 	PublicKeyPath string `mapstructure:"public_key_path" json:"public_key_path,omitempty" yaml:"public_key_path,omitempty" toml:"public_key_path,omitempty"`
 
 	// SigningMethod задаёт строковое имя ожидаемого алгоритма подписи (например, "HS256", "RS256", "ES256", "EdDSA").
@@ -72,18 +73,18 @@ type AuthJWTConfig struct {
 	Leeway time.Duration `mapstructure:"leeway" json:"leeway,omitempty" yaml:"leeway,omitempty" toml:"leeway,omitempty"`
 }
 
-var _ Validator = (*AuthJWTConfig)(nil)
+var _ config.Validator = (*JWTConfig)(nil)
 
-// NewAuthJWTConfig создает и инициализирует новый экземпляр [AuthJWTConfig]
+// NewJWTConfig создает и инициализирует новый экземпляр [JWTConfig]
 // с явно заданными параметрами ключа проверки, алгоритма подписи и допуска времени.
-func NewAuthJWTConfig(
+func NewJWTConfig(
 	enabled bool,
 	signingKey string,
 	publicKeyPath string,
 	signingMethod string,
 	leeway time.Duration,
-) *AuthJWTConfig {
-	return &AuthJWTConfig{
+) *JWTConfig {
+	return &JWTConfig{
 		Enabled:       enabled,
 		SigningKey:    signingKey,
 		PublicKeyPath: publicKeyPath,
@@ -92,22 +93,22 @@ func NewAuthJWTConfig(
 	}
 }
 
-// NewDefaultAuthJWTConfig создает экземпляр [AuthJWTConfig] со значениями по умолчанию
+// NewDefaultJWTConfig создает экземпляр [JWTConfig] со значениями по умолчанию
 // ([DefaultAuthJWTEnabled], [DefaultAuthJWTSigningMethod], [DefaultAuthJWTLeeway])
 // и пустыми полями ключей, требующими явного заполнения при включении аутентификации.
-func NewDefaultAuthJWTConfig() *AuthJWTConfig {
-	return NewAuthJWTConfig(
-		DefaultAuthJWTEnabled,
+func NewDefaultJWTConfig() *JWTConfig {
+	return NewJWTConfig(
+		DefaultJWTEnabled,
 		"",
 		"",
-		DefaultAuthJWTSigningMethod,
-		DefaultAuthJWTLeeway,
+		DefaultJWTSigningMethod,
+		DefaultJWTLeeway,
 	)
 }
 
-// ResolveKey извлекает сырые байты ключа проверки подписи из PEM-файла ([AuthJWTConfig.PublicKeyPath])
-// либо декодирует Base64-строку из [AuthJWTConfig.SigningKey].
-func (jac *AuthJWTConfig) ResolveKey() ([]byte, error) {
+// ResolveKey извлекает сырые байты ключа проверки подписи из PEM-файла ([JWTConfig.PublicKeyPath])
+// либо декодирует Base64-строку из [JWTConfig.SigningKey].
+func (jac *JWTConfig) ResolveKey() ([]byte, error) {
 	if utils.IsNil(jac) {
 		return nil, errs.NewConfigValidateError("jwt auth", "config", "config is nil", nil)
 	}
@@ -143,10 +144,10 @@ func (jac *AuthJWTConfig) ResolveKey() ([]byte, error) {
 
 // Validate осуществляет семантическую и системную проверку параметров проверки JWT на этапе запуска (Bootstrap Phase).
 //
-// Если [AuthJWTConfig.Enabled] равно false, валидация пропускается.
+// Если [JWTConfig.Enabled] равно false, валидация пропускается.
 // При включённой проверке гарантирует корректность алгоритма подписи, наличие и минимальную длину
-// ключа (для HMAC), существование и непустоту файла ключа (для PEM) и неотрицательный [AuthJWTConfig.Leeway].
-func (jac *AuthJWTConfig) Validate() error {
+// ключа (для HMAC), существование и непустоту файла ключа (для PEM) и неотрицательный [JWTConfig.Leeway].
+func (jac *JWTConfig) Validate() error {
 	if utils.IsNil(jac) {
 		return errs.NewConfigValidateError("jwt auth", "config", "config is nil", nil)
 	}
@@ -180,19 +181,19 @@ func (jac *AuthJWTConfig) Validate() error {
 	return nil
 }
 
-// DefaultAuthJWTSettingsBuilder создает построитель настроек [SettingsBuilder] для опциональных
+// DefaultJWTSettingsBuilder создает построитель настроек [SettingsBuilder] для опциональных
 // параметров JWT-аутентификации (enabled, signing_key, signing_method, leeway) со значениями по умолчанию.
-func DefaultAuthJWTSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return NewSettingsBuilder(keyPrefix, flagPrefix).
-		WithTemplated(TemplateKeyAuthJWTEnabled, TemplateFlagAuthJWTEnabled, DefaultAuthJWTEnabled, "%s use jwt auth").
-		WithTemplated(TemplateKeyAuthJWTSigningKey, TemplateFlagAuthJWTSigningKey, DefaultAuthJWTSigningKey, "%s base64 JWT signing/verify key").
-		WithTemplated(TemplateKeyAuthJWTSigningMethod, TemplateFlagAuthJWTSigningMethod, DefaultAuthJWTSigningMethod, "%s JWT signing method").
-		WithTemplated(TemplateKeyAuthJWTLeeway, TemplateFlagAuthJWTLeeway, DefaultAuthJWTLeeway, "%s JWT leeway time interval")
+func DefaultJWTSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return config.NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyJWTEnabled, TemplateFlagJWTEnabled, DefaultJWTEnabled, "%s use jwt auth").
+		WithTemplated(TemplateKeyJWTSigningKey, TemplateFlagJWTSigningKey, DefaultJWTSigningKey, "%s base64 JWT signing/verify key").
+		WithTemplated(TemplateKeyJWTSigningMethod, TemplateFlagJWTSigningMethod, DefaultJWTSigningMethod, "%s JWT signing method").
+		WithTemplated(TemplateKeyJWTLeeway, TemplateFlagJWTLeeway, DefaultJWTLeeway, "%s JWT leeway time interval")
 }
 
-// FullAuthJWTSettingsBuilder расширяет [DefaultAuthJWTSettingsBuilder] параметром пути к PEM-файлу
+// FullJWTSettingsBuilder расширяет [DefaultJWTSettingsBuilder] параметром пути к PEM-файлу
 // публичного ключа ([TemplateKeyAuthJWTPublicKeyPath]) для полной регистрации параметров JWT-аутентификации.
-func FullAuthJWTSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return DefaultAuthJWTSettingsBuilder(keyPrefix, flagPrefix).
-		WithTemplated(TemplateKeyAuthJWTPublicKeyPath, TemplateFlagAuthJWTPublicKeyPath, "", "%s JWT public key PEM file path")
+func FullJWTSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return DefaultJWTSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyJWTPublicKeyPath, TemplateFlagJWTPublicKeyPath, "", "%s JWT public key PEM file path")
 }

@@ -3,7 +3,7 @@ package http
 import (
 	"time"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/config"
+	"github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 )
 
 // Option определяет сигнатуру функциональной опции (конфигуратора) для гибкой настройки параметров HTTP-раннера (Fluent API).
@@ -24,7 +24,7 @@ func WithRouter(router Router) Option {
 }
 
 // WithConfig инжектирует предварительно собранную и валидированную структуру конфигурации HTTPConfig веб-сервера.
-func WithConfig(conf *config.HTTPConfig) Option {
+func WithConfig(conf *transport.HTTPConfig) Option {
 	return func(r *Runner) {
 		r.conf = conf
 	}

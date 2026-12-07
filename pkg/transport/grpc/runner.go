@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/config"
+	"github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	"github.com/ElfAstAhe/go-service-template/pkg/logger"
@@ -26,13 +27,13 @@ import (
 )
 
 // ServerProvider определяет сигнатуру функции-фабрики для сборки инстанса gRPC сервера.
-type ServerProvider func(conf *config.GRPCConfig) (*grpc.Server, error)
+type ServerProvider func(conf *transport.GRPCConfig) (*grpc.Server, error)
 
 // ServiceRegister определяет сигнатуру функции привязки protobuf-сервисов к серверу gRPC.
 type ServiceRegister func(server *grpc.Server) error
 
 // ServerLauncher определяет сигнатуру функции запуска TCP-слушателя сетевого gRPC сокета.
-type ServerLauncher func(server *grpc.Server, conf *config.GRPCConfig) error
+type ServerLauncher func(server *grpc.Server, conf *transport.GRPCConfig) error
 
 // Runner реализует интерфейс [container.Runner], координируя жизненный цикл gRPC-сервера.
 // Инкапсулирует KeepAlive параметры, цепочки интерцепторов и логику Graceful Shutdown.
@@ -40,7 +41,7 @@ type Runner struct {
 	name            string
 	serverMu        sync.Mutex
 	server          *grpc.Server
-	conf            *config.GRPCConfig
+	conf            *transport.GRPCConfig
 	running         *atomic.Bool
 	serverProvider  ServerProvider
 	serviceRegister ServiceRegister
@@ -56,7 +57,7 @@ var _ container.Runner = (*Runner)(nil)
 func NewRunner(opts ...Option) (*Runner, error) {
 	res := &Runner{
 		name:    "default gRPC",
-		conf:    config.NewDefaultGRPCConfig(),
+		conf:    transport.NewDefaultGRPCConfig(),
 		running: new(atomic.Bool),
 		env:     config.AppEnvProduction,
 	}
@@ -184,7 +185,7 @@ func (r *Runner) GetName() string {
 }
 
 // defaultServerProvider — внутренний метод конфигурации KeepAlive параметров, трассировки и интерцепторов.
-func (r *Runner) defaultServerProvider(conf *config.GRPCConfig) (*grpc.Server, error) {
+func (r *Runner) defaultServerProvider(conf *transport.GRPCConfig) (*grpc.Server, error) {
 	kasp := keepalive.ServerParameters{
 		MaxConnectionIdle:     conf.MaxConnIdle,
 		MaxConnectionAge:      conf.MaxConnAge,
@@ -243,7 +244,7 @@ func (r *Runner) defaultServerProvider(conf *config.GRPCConfig) (*grpc.Server, e
 }
 
 // defaultServerLauncher — внутренний метод аллокации сетевого TCP-слушателя net.Listen и запуска сервера.
-func (r *Runner) defaultServerLauncher(server *grpc.Server, conf *config.GRPCConfig) error {
+func (r *Runner) defaultServerLauncher(server *grpc.Server, conf *transport.GRPCConfig) error {
 	r.log.Debugf("Runner.defaultServerLauncher %s start", r.GetName())
 	defer r.log.Debugf("Runner.defaultServerLauncher %s finish", r.GetName())
 

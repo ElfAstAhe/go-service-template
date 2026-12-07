@@ -6,7 +6,7 @@ import (
 	"github.com/ElfAstAhe/go-service-template/internal/facade"
 	"github.com/ElfAstAhe/go-service-template/internal/facade/dto"
 	pb "github.com/ElfAstAhe/go-service-template/pkg/api/grpc/example/v1/example-service/v1"
-	conf "github.com/ElfAstAhe/go-service-template/pkg/config"
+	conf "github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/transport/grpc"
 	"google.golang.org/protobuf/types/known/emptypb"

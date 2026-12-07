@@ -1,9 +1,11 @@
-package config
+package broker
 
 import (
 	"strings"
 	"time"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config"
+	"github.com/ElfAstAhe/go-service-template/pkg/config/auth"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
@@ -119,7 +121,7 @@ type KafkaSenderConfig struct {
 	// Безопасность и Аутентификация (SASL/PLAIN + TLS контур)
 
 	// Creds basic auth credentials
-	Creds *BasicCredentialConfig `mapstructure:"creds" json:"creds,omitempty" yaml:"creds,omitempty" toml:"creds,omitempty"`
+	Creds *auth.BasicCredentialConfig `mapstructure:"creds" json:"creds,omitempty" yaml:"creds,omitempty" toml:"creds,omitempty"`
 
 	// Тонкие настройки асинхронного пакетирования (Батчинга) рантайма библиотеки kafka-go
 
@@ -145,7 +147,7 @@ func NewKafkaSenderConfig(
 	publishMaxTryAttempts int,
 	publishBaseRetryDelay time.Duration,
 	publishMaxRetryDelay time.Duration,
-	creds *BasicCredentialConfig,
+	creds *auth.BasicCredentialConfig,
 	batchSize int,
 	batchBytes int,
 	batchTimeout time.Duration,
@@ -173,7 +175,7 @@ func NewKafkaSenderConfig(
 // NewDefaultKafkaSenderConfig конструктор структуры конфигурации со значениями по умолчанию фреймворка.
 func NewDefaultKafkaSenderConfig() *KafkaSenderConfig {
 	return NewKafkaSenderConfig(
-		DefaultKafkaBrokers,
+		config.DefaultKafkaBrokers,
 		"", // Намеренно оставляем пустым для обязательного переопределения через файлы конфигурации среды
 		DefaultKafkaSenderConnectTimeout,
 		DefaultKafkaSenderIdleTimeout,
@@ -181,7 +183,7 @@ func NewDefaultKafkaSenderConfig() *KafkaSenderConfig {
 		DefaultKafkaSenderPublishMaxTryAttempts,
 		DefaultKafkaSenderPublishBaseRetryDelay,
 		DefaultKafkaSenderPublishMaxRetryDelay,
-		NewDefaultBasicCredentialConfig(),
+		auth.NewDefaultBasicCredentialConfig(),
 		DefaultKafkaSenderBatchSize,
 		DefaultKafkaSenderBatchBytes,
 		DefaultKafkaSenderBatchTimeout,
@@ -226,9 +228,9 @@ func (ksc *KafkaSenderConfig) Validate() error {
 }
 
 // DefaultKafkaSenderSettingsBuilder kafka sender settings with defaults SettingsBuilder
-func DefaultKafkaSenderSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return NewSettingsBuilder(keyPrefix, flagPrefix).
-		WithTemplated(TemplateKeyKafkaSenderBrokers, TemplateFlagKafkaSenderBrokers, DefaultKafkaBrokers, "%s kafka brokers, separated by comma, like: localhost:9092,localhost:9093").
+func DefaultKafkaSenderSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return config.NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyKafkaSenderBrokers, TemplateFlagKafkaSenderBrokers, config.DefaultKafkaBrokers, "%s kafka brokers, separated by comma, like: localhost:9092,localhost:9093").
 		WithTemplated(TemplateKeyKafkaSenderConnectTimeout, TemplateFlagKafkaSenderConnectTimeout, DefaultKafkaSenderConnectTimeout, "%s kafka connect timeout").
 		WithTemplated(TemplateKeyKafkaSenderIdleTimeout, TemplateFlagKafkaSenderIdleTimeout, DefaultKafkaSenderIdleTimeout, "%s kafka idle timeout").
 		WithTemplated(TemplateKeyKafkaSenderShutdownTimeout, TemplateFlagKafkaSenderShutdownTimeout, DefaultKafkaSenderShutdownTimeout, "%s kafka shutdown timeout").
@@ -243,10 +245,10 @@ func DefaultKafkaSenderSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBu
 }
 
 // FullKafkaSenderSettingsBuilder kafka sender all settings SettingsBuilder
-func FullKafkaSenderSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+func FullKafkaSenderSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
 	return DefaultKafkaSenderSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyKafkaSenderTargetName, TemplateFlagKafkaSenderTargetName, "", "%s kafka queue/topic name").
-		WithSubBuilder(NewSettingsBuilder("creds", "").
-			WithTemplated(TemplateKeyBasicCredsUsername, TemplateFlagKafkaSenderUsername, "", "%s kafka server username").
-			WithTemplated(TemplateKeyBasicCredsPassword, TemplateFlagKafkaSenderPassword, "", "%s kafka server password"))
+		WithSubBuilder(config.NewSettingsBuilder("creds", "").
+			WithTemplated(auth.TemplateKeyBasicCredsUsername, TemplateFlagKafkaSenderUsername, "", "%s kafka server username").
+			WithTemplated(auth.TemplateKeyBasicCredsPassword, TemplateFlagKafkaSenderPassword, "", "%s kafka server password"))
 }

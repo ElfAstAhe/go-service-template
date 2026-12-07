@@ -1,9 +1,10 @@
-package config
+package db
 
 import (
 	"strings"
 	"time"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
@@ -11,35 +12,35 @@ import (
 // Шаблоны CLI-флагов для низкоуровневых параметров подключения и тюнинга пула реляционной СУБД.
 // В плейсхолдер %s подставляется префикс флагов (например, "db" или "pg").
 const (
-	TemplateFlagDBDriver              string = "%s-driver"            // CLI-флаг типа SQL-драйвера (pgx, postgres, mysql, sqlite и др.)
-	TemplateFlagDBDSN                 string = "%s-dsn"               // CLI-флаг строки подключения Data Source Name
-	TemplateFlagDBMaxOpenConns        string = "%s-max-open-conns"    // CLI-флаг верхнего лимита открытых соединений с СУБД
-	TemplateFlagDBMaxIdleConns        string = "%s-max-idle-conns"    // CLI-флаг лимита удерживаемых idle-соединений в пуле
-	TemplateFlagDBConnMaxIdleLifetime string = "%s-max-idle-lifetime" // CLI-флаг максимального времени простоя idle-соединения
-	TemplateFlagDBConnMaxLifetime     string = "%s-max-lifetime"      // CLI-флаг максимального времени жизни соединения
+	TemplateFlagDriver              string = "%s-driver"            // CLI-флаг типа SQL-драйвера (pgx, postgres, mysql, sqlite и др.)
+	TemplateFlagDSN                 string = "%s-dsn"               // CLI-флаг строки подключения Data Source Name
+	TemplateFlagMaxOpenConns        string = "%s-max-open-conns"    // CLI-флаг верхнего лимита открытых соединений с СУБД
+	TemplateFlagMaxIdleConns        string = "%s-max-idle-conns"    // CLI-флаг лимита удерживаемых idle-соединений в пуле
+	TemplateFlagConnMaxIdleLifetime string = "%s-max-idle-lifetime" // CLI-флаг максимального времени простоя idle-соединения
+	TemplateFlagConnMaxLifetime     string = "%s-max-lifetime"      // CLI-флаг максимального времени жизни соединения
 )
 
 // Шаблоны строковых ключей конфигурации (Viper/YAML/JSON/TOML/ENV) для параметров реляционной СУБД.
 const (
-	TemplateKeyDBDriver              string = "%s.driver"
-	TemplateKeyDBDSN                 string = "%s.dsn"
-	TemplateKeyDBMaxOpenConns        string = "%s.max_open_conns"
-	TemplateKeyDBMaxIdleConns        string = "%s.max_idle_conns"
-	TemplateKeyDBConnMaxIdleLifetime string = "%s.conn_max_idle_lifetime"
-	TemplateKeyDBConnMaxLifetime     string = "%s.conn_max_lifetime"
+	TemplateKeyDriver              string = "%s.driver"
+	TemplateKeyDSN                 string = "%s.dsn"
+	TemplateKeyMaxOpenConns        string = "%s.max_open_conns"
+	TemplateKeyMaxIdleConns        string = "%s.max_idle_conns"
+	TemplateKeyConnMaxIdleLifetime string = "%s.conn_max_idle_lifetime"
+	TemplateKeyConnMaxLifetime     string = "%s.conn_max_lifetime"
 )
 
 // Значения по умолчанию для пула соединений реляционной базы данных (Prod-Ready конфигурация).
 const (
-	DefaultDBDriver              string        = "postgres"       // Имя SQL-драйвера по умолчанию
-	DefaultDBMaxOpenConns        int           = 8                // Верхний лимит одновременно открытых сетевых соединений с СУБД
-	DefaultDBMaxIdleConns        int           = 4                // Лимит удерживаемых простаивающих соединений в пуле
-	DefaultDBConnMaxIdleLifetime time.Duration = 60 * time.Second // Лимит времени жизни idle-сессий для защиты от разрыва балансировщиком
-	DefaultDBConnMaxLifetime     time.Duration = 5 * time.Minute  // Максимальное время жизни соединения с момента создания
+	DefaultDriver              string        = "postgres"       // Имя SQL-драйвера по умолчанию
+	DefaultMaxOpenConns        int           = 8                // Верхний лимит одновременно открытых сетевых соединений с СУБД
+	DefaultMaxIdleConns        int           = 4                // Лимит удерживаемых простаивающих соединений в пуле
+	DefaultConnMaxIdleLifetime time.Duration = 60 * time.Second // Лимит времени жизни idle-сессий для защиты от разрыва балансировщиком
+	DefaultConnMaxLifetime     time.Duration = 5 * time.Minute  // Максимальное время жизни соединения с момента создания
 )
 
-// DBConfig содержит параметры подключения и настройки пула соединений реляционной СУБД.
-type DBConfig struct {
+// Config содержит параметры подключения и настройки пула соединений реляционной СУБД.
+type Config struct {
 	// Driver задаёт имя используемого SQL-драйвера (например, "pgx", "postgres", "mysql", "sqlite").
 	Driver string `mapstructure:"driver" json:"driver,omitempty" yaml:"driver,omitempty" toml:"driver,omitempty"`
 	// DSN задаёт строку подключения к базе данных (Data Source Name).
@@ -54,16 +55,16 @@ type DBConfig struct {
 	ConnMaxLifetime time.Duration `mapstructure:"conn_max_lifetime" json:"conn_max_lifetime,omitempty" yaml:"conn_max_lifetime,omitempty" toml:"conn_max_lifetime,omitempty"`
 }
 
-// NewDBConfig создает и инициализирует новый экземпляр [DBConfig] с явно заданными параметрами пула соединений.
-func NewDBConfig(
+// NewConfig создает и инициализирует новый экземпляр [Config] с явно заданными параметрами пула соединений.
+func NewConfig(
 	driver string,
 	dsn string,
 	maxOpenConns int,
 	maxIdleConns int,
 	connMaxIdleLifetime time.Duration,
 	connMaxLifetime time.Duration,
-) *DBConfig {
-	return &DBConfig{
+) *Config {
+	return &Config{
 		Driver:              driver,
 		DSN:                 dsn,
 		MaxOpenConns:        maxOpenConns,
@@ -73,26 +74,26 @@ func NewDBConfig(
 	}
 }
 
-// DefaultDBConfig создает экземпляр [DBConfig] со значениями по умолчанию ([DefaultDBDriver],
-// [DefaultDBMaxOpenConns], [DefaultDBMaxIdleConns], [DefaultDBConnMaxIdleLifetime], [DefaultDBConnMaxLifetime])
+// DefaultConfig создает экземпляр [Config] со значениями по умолчанию ([DefaultDriver],
+// [DefaultMaxOpenConns], [DefaultMaxIdleConns], [DefaultConnMaxIdleLifetime], [DefaultConnMaxLifetime])
 // и пустым DSN, требующим явного заполнения.
-func DefaultDBConfig() *DBConfig {
-	return NewDBConfig(
-		DefaultDBDriver,
+func DefaultConfig() *Config {
+	return NewConfig(
+		DefaultDriver,
 		"",
-		DefaultDBMaxOpenConns,
-		DefaultDBMaxIdleConns,
-		DefaultDBConnMaxIdleLifetime,
-		DefaultDBConnMaxLifetime,
+		DefaultMaxOpenConns,
+		DefaultMaxIdleConns,
+		DefaultConnMaxIdleLifetime,
+		DefaultConnMaxLifetime,
 	)
 }
 
 // Validate осуществляет семантическую проверку параметров пула соединений на этапе запуска микросервиса (Bootstrap Phase).
 //
-// Возвращает ошибку валидации конфигурации, если экземпляр равен nil, не заданы [DBConfig.Driver]
-// или [DBConfig.DSN], нарушены лимиты соединений (MaxOpenConns <= 0, MaxIdleConns <= 0,
+// Возвращает ошибку валидации конфигурации, если экземпляр равен nil, не заданы [Config.Driver]
+// или [Config.DSN], нарушены лимиты соединений (MaxOpenConns <= 0, MaxIdleConns <= 0,
 // MaxIdleConns > MaxOpenConns) либо заданы некорректные таймауты жизни соединений.
-func (db *DBConfig) Validate() error {
+func (db *Config) Validate() error {
 	if utils.IsNil(db) {
 		return errs.NewConfigValidateError("db", "config", "config is nil", nil)
 	}
@@ -121,20 +122,20 @@ func (db *DBConfig) Validate() error {
 	return nil
 }
 
-// DefaultDBSettingsBuilder создает построитель настроек [SettingsBuilder] для опциональных параметров пула БД
+// DefaultConfigSettingsBuilder создает построитель настроек [SettingsBuilder] для опциональных параметров пула БД
 // (driver, max_open_conns, max_idle_conns, conn_max_idle_lifetime, conn_max_lifetime) со значениями по умолчанию.
-func DefaultDBSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return NewSettingsBuilder(keyPrefix, flagPrefix).
-		WithTemplated(TemplateKeyDBDriver, TemplateFlagDBDriver, DefaultDBDriver, "%s DB driver name (pgx, postgres, mysql, sqlite, etc.)").
-		WithTemplated(TemplateKeyDBMaxOpenConns, TemplateFlagDBMaxOpenConns, DefaultDBMaxOpenConns, "%s DB max open connections").
-		WithTemplated(TemplateKeyDBMaxIdleConns, TemplateFlagDBMaxIdleConns, DefaultDBMaxIdleConns, "%s DB max idle connections").
-		WithTemplated(TemplateKeyDBConnMaxIdleLifetime, TemplateFlagDBConnMaxIdleLifetime, DefaultDBConnMaxIdleLifetime, "%s DB max idle connection lifetime").
-		WithTemplated(TemplateKeyDBConnMaxLifetime, TemplateFlagDBConnMaxLifetime, DefaultDBConnMaxLifetime, "%s DB max connection lifetime")
+func DefaultConfigSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return config.NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyDriver, TemplateFlagDriver, DefaultDriver, "%s DB driver name (pgx, postgres, mysql, sqlite, etc.)").
+		WithTemplated(TemplateKeyMaxOpenConns, TemplateFlagMaxOpenConns, DefaultMaxOpenConns, "%s DB max open connections").
+		WithTemplated(TemplateKeyMaxIdleConns, TemplateFlagMaxIdleConns, DefaultMaxIdleConns, "%s DB max idle connections").
+		WithTemplated(TemplateKeyConnMaxIdleLifetime, TemplateFlagConnMaxIdleLifetime, DefaultConnMaxIdleLifetime, "%s DB max idle connection lifetime").
+		WithTemplated(TemplateKeyConnMaxLifetime, TemplateFlagConnMaxLifetime, DefaultConnMaxLifetime, "%s DB max connection lifetime")
 }
 
-// FullDBSettingsBuilder расширяет [DefaultDBSettingsBuilder] обязательным параметром строки подключения (DSN)
+// FullConfigSettingsBuilder расширяет [DefaultConfigSettingsBuilder] обязательным параметром строки подключения (DSN)
 // для полной регистрации CLI-флагов и ключей конфигурации базы данных.
-func FullDBSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return DefaultDBSettingsBuilder(keyPrefix, flagPrefix).
-		WithTemplated(TemplateKeyDBDSN, TemplateFlagDBDSN, "", "%s DB DSN")
+func FullConfigSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return DefaultConfigSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyDSN, TemplateFlagDSN, "", "%s DB DSN")
 }

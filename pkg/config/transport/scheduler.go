@@ -1,8 +1,9 @@
-package config
+package transport
 
 import (
 	"time"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
@@ -85,8 +86,8 @@ func (sc *SchedulerConfig) Validate() error {
 
 // DefaultSchedulerSettingsBuilder регистрирует базовый набор ключей и CLI-флагов
 // для конфигурации планировщика задач с заданными префиксами.
-func DefaultSchedulerSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return NewSettingsBuilder(keyPrefix, flagPrefix).
+func DefaultSchedulerSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return config.NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeySchedulerStartInterval, TemplateFlagSchedulerStartInterval, DefaultSchedulerStartInterval, "%s start interval").
 		WithTemplated(TemplateKeySchedulerScheduleInterval, TemplateFlagSchedulerScheduleInterval, DefaultSchedulerScheduleInterval, "%s schedule interval").
 		WithTemplated(TemplateKeySchedulerStopTimeout, TemplateFlagSchedulerStopTimeout, DefaultSchedulerStopTimeout, "%s stop timeout")
@@ -94,6 +95,6 @@ func DefaultSchedulerSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuil
 
 // FullSchedulerSettingsBuilder регистрирует полный набор ключей и CLI-флагов
 // для конфигурации планировщика задач с заданными префиксами.
-func FullSchedulerSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+func FullSchedulerSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
 	return DefaultSchedulerSettingsBuilder(keyPrefix, flagPrefix)
 }

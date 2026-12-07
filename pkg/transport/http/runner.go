@@ -8,7 +8,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/config"
+	"github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	"github.com/ElfAstAhe/go-service-template/pkg/logger"
@@ -16,10 +16,10 @@ import (
 )
 
 // ServerProvider определяет сигнатуру фабричной функции-провайдера для сборки экземпляра веб-сервера.
-type ServerProvider func(router Router, conf *config.HTTPConfig) (*http.Server, error)
+type ServerProvider func(router Router, conf *transport.HTTPConfig) (*http.Server, error)
 
 // ServerLauncher определяет сигнатуру функции запуска слушателя сетевых сокетов HTTP-сервера.
-type ServerLauncher func(server *http.Server, conf *config.HTTPConfig) error
+type ServerLauncher func(server *http.Server, conf *transport.HTTPConfig) error
 
 // Runner реализует интерфейс [container.Runner], выступая в роли низкоуровневого оркестратора
 // и диспетчера жизненного цикла HTTP/REST веб-сервера приложения.
@@ -27,15 +27,15 @@ type ServerLauncher func(server *http.Server, conf *config.HTTPConfig) error
 // Инкапсулирует сетевые конфигурации пулов сокетов, инжектированные роутеры,
 // кастомные лаунчеры и обеспечивает атомарную координацию фазы мягкого гашения (Graceful Shutdown).
 type Runner struct {
-	name           string             // Уникальное текстовое имя раннера для построения контекстов логирования
-	router         Router             // Инжектированный сетевой роутер, предоставляющий http.Handler
-	serverMu       sync.Mutex         // Мьютекс для потокобезопасного доступа к полю server
-	server         *http.Server       // Живой низкоуровневый экземпляр веб-сервера стандартной библиотеки Go
-	conf           *config.HTTPConfig // Ссылка на конфигурационный паспорт параметров сетевого HTTP-слоя
-	running        *atomic.Bool       // Атомарный флаг активности, защищающий от двойного запуска/останова
-	serverProvider ServerProvider     // Инжектированная стратегия сборки параметров сервера
-	serverLauncher ServerLauncher     // Инжектированная стратегия запуска сетевого слушателя
-	log            logger.Logger      // Изолированный структурированный логгер компонента
+	name           string                // Уникальное текстовое имя раннера для построения контекстов логирования
+	router         Router                // Инжектированный сетевой роутер, предоставляющий http.Handler
+	serverMu       sync.Mutex            // Мьютекс для потокобезопасного доступа к полю server
+	server         *http.Server          // Живой низкоуровневый экземпляр веб-сервера стандартной библиотеки Go
+	conf           *transport.HTTPConfig // Ссылка на конфигурационный паспорт параметров сетевого HTTP-слоя
+	running        *atomic.Bool          // Атомарный флаг активности, защищающий от двойного запуска/останова
+	serverProvider ServerProvider        // Инжектированная стратегия сборки параметров сервера
+	serverLauncher ServerLauncher        // Инжектированная стратегия запуска сетевого слушателя
+	log            logger.Logger         // Изолированный структурированный логгер компонента
 }
 
 // Гарантируем строгое соответствие контракту Runner на этапе компиляции.
@@ -48,7 +48,7 @@ func NewRunner(
 ) (*Runner, error) {
 	res := &Runner{
 		name:    "default http",
-		conf:    config.NewDefaultHTTPConfig(),
+		conf:    transport.NewDefaultHTTPConfig(),
 		running: new(atomic.Bool),
 	}
 	res.running.Store(false)
@@ -158,7 +158,7 @@ func (r *Runner) IsRunning() bool {
 }
 
 // defaultServerProvider — внутренний (неэкспортируемый) базовый сборщик параметров [http.Server].
-func (r *Runner) defaultServerProvider(router Router, conf *config.HTTPConfig) (*http.Server, error) {
+func (r *Runner) defaultServerProvider(router Router, conf *transport.HTTPConfig) (*http.Server, error) {
 	r.log.Debugf("Runner.defaultServerProvider %s start", r.GetName())
 	defer r.log.Debugf("Runner.defaultServerProvider %s finish", r.GetName())
 
@@ -172,7 +172,7 @@ func (r *Runner) defaultServerProvider(router Router, conf *config.HTTPConfig) (
 }
 
 // defaultServerLauncher — внутренний (неэкспортируемый) базовый исполнитель ListenAndServe сетевого сокета.
-func (r *Runner) defaultServerLauncher(server *http.Server, conf *config.HTTPConfig) error {
+func (r *Runner) defaultServerLauncher(server *http.Server, conf *transport.HTTPConfig) error {
 	r.log.Debugf("Runner.defaultServerLauncher %s start", r.GetName())
 	defer r.log.Debugf("Runner.defaultServerLauncher %s finish", r.GetName())
 

@@ -1,9 +1,10 @@
-package config
+package broker
 
 import (
 	"strings"
 	"time"
 
+	"github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
@@ -112,15 +113,15 @@ func (rc *AMQPReceiverConfig) Validate() error {
 }
 
 // DefaultAMQPReceiverSettingsBuilder AMQP Receiver settings with defaults SettingsBuilder
-func DefaultAMQPReceiverSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
-	return NewSettingsBuilder(keyPrefix, flagPrefix).
+func DefaultAMQPReceiverSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
+	return config.NewSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyAMQPReceiverConnectTimeout, TemplateFlagAMQPReceiverConnectTimeout, DefaultAMQPReceiverConnectTimeout, "%s AMQP connect timeout").
 		WithTemplated(TemplateKeyAMQPReceiverShutdownTimeout, TemplateFlagAMQPReceiverShutdownTimeout, DefaultAMQPReceiverShutdownTimeout, "%s AMQP shutdown timeout").
 		WithTemplated(TemplateKeyAMQPReceiverPrefetchCredit, TemplateFlagAMQPReceiverPrefetchCredit, DefaultAMQPReceiverPrefetchCredit, "%s AMQP prefetch credit")
 }
 
 // FullAMQPReceiverSettingsBuilder AMQP Receiver all settings SettingsBuilder
-func FullAMQPReceiverSettingsBuilder(keyPrefix, flagPrefix string) *SettingsBuilder {
+func FullAMQPReceiverSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
 	return DefaultAMQPReceiverSettingsBuilder(keyPrefix, flagPrefix).
 		WithTemplated(TemplateKeyAMQPReceiverTargetName, TemplateFlagAMQPReceiverTargetName, "", "% AMQP receiver target name")
 }
