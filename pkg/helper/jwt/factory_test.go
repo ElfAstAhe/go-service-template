@@ -27,7 +27,7 @@ func TestNewFactory(t *testing.T) {
 	audiences := []string{"tiny-audit-service", "billing-service"}
 
 	t.Run("success creation with default id builder", func(t *testing.T) {
-		factory, err := NewFactory("tiny-auth-service", audiences, "HS256", secret, time.Hour, nil)
+		factory, err := NewFactory("tiny-auth-service", audiences, "HS256", secret, time.Hour, nil, nil)
 
 		require.NoError(t, err)
 		require.NotNil(t, factory)
@@ -38,7 +38,7 @@ func TestNewFactory(t *testing.T) {
 	})
 
 	t.Run("failed creation with invalid signing method", func(t *testing.T) {
-		factory, err := NewFactory("tiny-auth-service", audiences, "INVALID_METHOD", secret, time.Hour, nil)
+		factory, err := NewFactory("tiny-auth-service", audiences, "INVALID_METHOD", secret, time.Hour, nil, nil)
 
 		var jwtErr *errs.UtlJWTError
 		require.Error(t, err)
@@ -50,7 +50,7 @@ func TestNewFactory(t *testing.T) {
 		m := new(mockTokenIDBuilder)
 		m.On("Generate").Return("mocked-jti-123", nil).Once()
 
-		factory, err := NewFactory("tiny-auth-service", audiences, "HS256", secret, time.Hour, m.Generate)
+		factory, err := NewFactory("tiny-auth-service", audiences, "HS256", secret, time.Hour, m.Generate, nil)
 
 		require.NoError(t, err)
 		require.NotNil(t, factory)
@@ -71,7 +71,7 @@ func TestFactory_Claims(t *testing.T) {
 		m := new(mockTokenIDBuilder)
 		m.On("Generate").Return("jti-777", nil).Once()
 
-		factory, err := NewFactory("tiny-auth-service", audiences, "HS256", secret, ttl, m.Generate)
+		factory, err := NewFactory("tiny-auth-service", audiences, "HS256", secret, ttl, m.Generate, nil)
 		require.NoError(t, err)
 
 		builder := NewSubjectClaimsBuilder().
@@ -106,7 +106,7 @@ func TestFactory_Claims(t *testing.T) {
 	})
 
 	t.Run("nil builder returns InvalidArgumentError", func(t *testing.T) {
-		factory, err := NewFactory("tiny-auth-service", audiences, "HS256", secret, ttl, nil)
+		factory, err := NewFactory("tiny-auth-service", audiences, "HS256", secret, ttl, nil, nil)
 		require.NoError(t, err)
 
 		claims, err := factory.Claims(nil)
@@ -121,7 +121,7 @@ func TestFactory_Claims(t *testing.T) {
 		m := new(mockTokenIDBuilder)
 		m.On("Generate").Return("", errors.New("entropy failure")).Once()
 
-		factory, err := NewFactory("tiny-auth-service", audiences, "HS256", secret, ttl, m.Generate)
+		factory, err := NewFactory("tiny-auth-service", audiences, "HS256", secret, ttl, m.Generate, nil)
 		require.NoError(t, err)
 
 		builder := NewSubjectClaimsBuilder().
@@ -138,7 +138,7 @@ func TestFactory_Claims(t *testing.T) {
 	})
 
 	t.Run("invalid subject validation fails inside factory", func(t *testing.T) {
-		factory, err := NewFactory("tiny-auth-service", audiences, "HS256", secret, ttl, nil)
+		factory, err := NewFactory("tiny-auth-service", audiences, "HS256", secret, ttl, nil, nil)
 		require.NoError(t, err)
 
 		builder := NewSubjectClaimsBuilder().WithSubject("")
@@ -154,7 +154,7 @@ func TestFactory_Claims(t *testing.T) {
 
 func TestFactory_Token(t *testing.T) {
 	secret := []byte("super-secret-key-1234567890123456")
-	factory, err := NewFactory("tiny-auth-service", []string{"audit"}, "HS256", secret, time.Hour, nil)
+	factory, err := NewFactory("tiny-auth-service", []string{"audit"}, "HS256", secret, time.Hour, nil, nil)
 	require.NoError(t, err)
 
 	t.Run("success create jwt.Token object", func(t *testing.T) {
@@ -180,7 +180,7 @@ func TestFactory_Token(t *testing.T) {
 
 func TestFactory_TokenString(t *testing.T) {
 	secret := []byte("super-secret-key-1234567890123456")
-	factory, err := NewFactory("tiny-auth-service", []string{"audit"}, "HS256", secret, time.Hour, nil)
+	factory, err := NewFactory("tiny-auth-service", []string{"audit"}, "HS256", secret, time.Hour, nil, nil)
 	require.NoError(t, err)
 
 	t.Run("success full signing cycle", func(t *testing.T) {

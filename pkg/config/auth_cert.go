@@ -11,8 +11,8 @@ import (
 //
 //nolint:gosec // G101 : это флаги (параметры)
 const (
-	TemplateFlagAuthCertEnabled string = "%s-cert"         // CLI-флаг включения аутентификации по клиентским сертификатам
-	TemplateFlagAuthCertCAPath  string = "%s-cert-ca-path" // CLI-флаг пути к корневому CA-сертификату проверки клиентов
+	TemplateFlagAuthCertEnabled string = "%s-cert"    // CLI-флаг включения аутентификации по клиентским сертификатам
+	TemplateFlagAuthCertCAPath  string = "%s-ca-path" // CLI-флаг пути к корневому CA-сертификату проверки клиентов
 
 	//TemplateFlagAuthCertAllowedCNs string = "%s-auth-cert-allowed-cns" // CLI-флаг списка разрешённых Common Name (CN)
 

@@ -10,8 +10,8 @@ import (
 //
 //nolint:gosec // G101 : это флаги (параметры)
 const (
-	TemplateFlagAuthBasicEnabled string = "%s-basic"       // CLI-флаг включения Basic-аутентификации
-	TemplateFlagAuthBasicRealm   string = "%s-basic-realm" // CLI-флаг наименования защищаемой зоны (Realm)
+	TemplateFlagAuthBasicEnabled string = "%s-basic" // CLI-флаг включения Basic-аутентификации
+	TemplateFlagAuthBasicRealm   string = "%s-realm" // CLI-флаг наименования защищаемой зоны (Realm)
 )
 
 // Строковые ключи Viper-маппинга для иерархического связывания параметров Basic Auth.
@@ -20,7 +20,6 @@ const (
 const (
 	TemplateKeyAuthBasicEnabled string = "%s.enabled"
 	TemplateKeyAuthBasicRealm   string = "%s.realm"
-	//TemplateKeyAuthBasicUsers   string = "%s.users"
 )
 
 // Значения по умолчанию для Basic-аутентификации.
@@ -37,9 +36,6 @@ type AuthBasicConfig struct {
 
 	// Realm строковый идентификатор защищаемой области безопасности (заголовок WWW-Authenticate)
 	Realm string `mapstructure:"realm" json:"realm,omitempty" yaml:"realm,omitempty" toml:"realm,omitempty"`
-
-	//// Users словарь учетных записей (login -> password или хэш пароля)
-	//Users map[string]string `mapstructure:"users" json:"users,omitempty" yaml:"users,omitempty" toml:"users,omitempty"`
 }
 
 // NewAuthBasicConfig — фабричный конструктор конфигурации Basic-аутентификации.
@@ -51,7 +47,6 @@ func NewAuthBasicConfig(
 	return &AuthBasicConfig{
 		Enabled: enabled,
 		Realm:   realm,
-		//Users:   users,
 	}
 }
 
@@ -60,7 +55,6 @@ func NewDefaultAuthBasicConfig() *AuthBasicConfig {
 	return NewAuthBasicConfig(
 		DefaultAuthBasicEnabled,
 		DefaultAuthBasicRealm,
-		//make(map[string]string),
 	)
 }
 
@@ -70,19 +64,8 @@ func (abc *AuthBasicConfig) Validate() error {
 		return nil
 	}
 	if strings.TrimSpace(abc.Realm) == "" {
-		return errs.NewConfigValidateError("basic auth", "Realm", "is required", nil)
+		return errs.NewConfigValidateError("basic auth", "realm", "is required", nil)
 	}
-	//if len(abc.Users) == 0 {
-	//	return errs.NewConfigValidateError("basic auth", "Users", "must contain at least one user", nil)
-	//}
-	//for login, pass := range abc.Users {
-	//	if strings.TrimSpace(login) == "" {
-	//		return errs.NewConfigValidateError("basic auth", "Users", "login must not be empty", nil)
-	//	}
-	//	if strings.TrimSpace(pass) == "" {
-	//		return errs.NewConfigValidateError("basic auth", "Users", fmt.Sprintf("password for user [%s] must not be empty", login), nil)
-	//	}
-	//}
 
 	return nil
 }

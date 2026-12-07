@@ -68,7 +68,6 @@ func (pc *PgContainer) Init(initCtx context.Context) error {
 	}
 	// init db metrics
 	metrics.InitDBMetrics(dbInst)
-
 	// data migration
 	migratorInst, err := container.GetInstance[migration.Migrator](InstanceDBMigrator)
 	if err != nil {

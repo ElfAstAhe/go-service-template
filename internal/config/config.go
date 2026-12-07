@@ -11,6 +11,13 @@ import (
 	"github.com/spf13/viper"
 )
 
+const (
+	// AppGroupName определяет константное системное имя группы горизонтально масштабированных микросервисов
+	AppGroupName string = "example-service"
+	// ApplicationName определяет константное системное имя текущего микросервиса, реальное наименование будет в Config.App.NodeName
+	ApplicationName string = "example-service"
+)
+
 // Config — корневой объект
 type Config struct {
 	App       *AppConfig               `mapstructure:"app" json:"app,omitempty" yaml:"app,omitempty" toml:"app,omitempty"`
