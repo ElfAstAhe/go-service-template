@@ -4,122 +4,177 @@ import (
 	"context"
 	"errors"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/auth"
+	pkgauth "github.com/ElfAstAhe/go-service-template/pkg/auth"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/logger"
+	"github.com/ElfAstAhe/go-service-template/pkg/transport/grpc/auth"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
+	middleware "github.com/grpc-ecosystem/go-grpc-middleware/v2"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
-// ErrCredentialsNotFound сигнализирует конвейеру, что в gRPC-контексте отсутствуют
-// учётные данные для данного способа аутентификации.
-var ErrCredentialsNotFound = errors.New("credentials not found in grpc context")
+// GRPCAuthSkipFunc определяет сигнатуру предиката исключения RPC-вызова из строгой аутентификации.
+// Возвращает true, если запрос без учётных данных допускается как [pkgauth.Guest].
+type GRPCAuthSkipFunc func(ctx context.Context, fullMethod string) bool
 
-// GRPCCredentialsExtractor извлекает сырые учётные данные из входящего gRPC-контекста.
-type GRPCCredentialsExtractor func(ctx context.Context) (any, error)
+// GRPCAuthErrorHandler позволяет кастомизировать возвращаемую gRPC-ошибку при отказе аутентификации.
+type GRPCAuthErrorHandler func(ctx context.Context, fullMethod string, err error) error
 
-// GRPCAuthProvider связывает извлечение кредов из gRPC-контекста и их проверку через auth.Authenticator.
-type GRPCAuthProvider struct {
-	Extract       GRPCCredentialsExtractor
-	Authenticator auth.Authenticator
-}
-
-// GRPCAuthErrorHandler позволяет кастомизировать преобразование ошибки аутентификации в gRPC status.
-type GRPCAuthErrorHandler func(ctx context.Context, err error) error
-
-// AuthUnaryInterceptor создаёт gRPC UnaryServerInterceptor для аутентификации запросов.
-func AuthUnaryInterceptor(
-	providers []GRPCAuthProvider,
+// UnaryAuthInterceptor создает gRPC UnaryServerInterceptor для аутентификации входящих запросов.
+//
+// Последовательно опрашивает провайдеры из providers для извлечения субъекта и прокидывает его через [pkgauth.WithSubject].
+// Если аутентификация не выполнена:
+//   - в строгом режиме (strict == true и skipAuth вернул false/nil) возвращает ошибку через errHandler;
+//   - в нестрогом режиме (strict == false или skipAuth вернул true) устанавливает [pkgauth.Guest] и пропускает вызов дальше.
+func UnaryAuthInterceptor(
+	providers []*auth.GRPCAuthProvider,
 	strict bool,
+	skipAuth GRPCAuthSkipFunc,
 	errHandler GRPCAuthErrorHandler,
 ) grpc.UnaryServerInterceptor {
-	if errHandler == nil {
+	if utils.IsNil(errHandler) {
 		errHandler = defaultGRPCAuthErrorHandler
 	}
+	chain := filterValidGRPCProviders(providers)
 
 	return func(
 		ctx context.Context,
 		req any,
-		_ *grpc.UnaryServerInfo,
+		info *grpc.UnaryServerInfo,
 		handler grpc.UnaryHandler,
 	) (any, error) {
-		authCtx, err := authenticateGRPCContext(ctx, providers, strict)
+		log := logger.GetLogger("grpc unary auth interceptor")
+		log.Debug("interceptor started")
+		defer log.Debug("interceptor finished")
+
+		fullMethod := ""
+		if !utils.IsNil(info) {
+			fullMethod = info.FullMethod
+		}
+
+		authCtx, err := authenticateGRPCContext(ctx, log, chain, fullMethod, strict, skipAuth, errHandler)
 		if err != nil {
-			return nil, errHandler(ctx, err)
+			return nil, err
 		}
 
 		return handler(authCtx, req)
 	}
 }
 
-// AuthStreamInterceptor создаёт gRPC StreamServerInterceptor для аутентификации потоковых вызовов.
-func AuthStreamInterceptor(
-	providers []GRPCAuthProvider,
+// StreamAuthInterceptor создает gRPC StreamServerInterceptor для аутентификации потоковых RPC-вызовов.
+func StreamAuthInterceptor(
+	providers []*auth.GRPCAuthProvider,
 	strict bool,
+	skipAuth GRPCAuthSkipFunc,
 	errHandler GRPCAuthErrorHandler,
 ) grpc.StreamServerInterceptor {
-	if errHandler == nil {
+	if utils.IsNil(errHandler) {
 		errHandler = defaultGRPCAuthErrorHandler
 	}
+	chain := filterValidGRPCProviders(providers)
 
 	return func(
 		srv any,
 		ss grpc.ServerStream,
-		_ *grpc.StreamServerInfo,
+		info *grpc.StreamServerInfo,
 		handler grpc.StreamHandler,
 	) error {
-		ctx := ss.Context()
-		authCtx, err := authenticateGRPCContext(ctx, providers, strict)
-		if err != nil {
-			return errHandler(ctx, err)
+		log := logger.GetLogger("grpc stream auth interceptor")
+		log.Debug("interceptor started")
+		defer log.Debug("interceptor finished")
+
+		fullMethod := ""
+		if !utils.IsNil(info) {
+			fullMethod = info.FullMethod
 		}
 
-		return handler(srv, &serverStream{
-			ServerStream: ss,
-			ctx:          authCtx,
+		authCtx, err := authenticateGRPCContext(ss.Context(), log, chain, fullMethod, strict, skipAuth, errHandler)
+		if err != nil {
+			return err
+		}
+
+		return handler(srv, &middleware.WrappedServerStream{
+			ServerStream:   ss,
+			WrappedContext: authCtx,
 		})
 	}
 }
 
 func authenticateGRPCContext(
 	ctx context.Context,
-	providers []GRPCAuthProvider,
+	log logger.Logger,
+	chain []*auth.GRPCAuthProvider,
+	fullMethod string,
 	strict bool,
+	skipAuth GRPCAuthSkipFunc,
+	errHandler GRPCAuthErrorHandler,
 ) (context.Context, error) {
-	// Если субъект уже установлен выше по цепочке — просто пропускаем дальше
-	if subj, err := auth.FromContext(ctx); err == nil && subj != nil && subj.IsAuthenticated() {
+	// 1. Если субъект уже установлен выше по цепочке — пропускаем дальше
+	subj, err := pkgauth.FromContext(ctx)
+	if err == nil && !utils.IsNil(subj) && subj.IsAuthenticated() {
 		return ctx, nil
 	}
 
-	for _, p := range providers {
-		if utils.IsNil(p.Extract) || utils.IsNil(p.Authenticator) {
-			continue
-		}
+	allowGuest := !strict || (!utils.IsNil(skipAuth) && skipAuth(ctx, fullMethod))
 
+	// 2. Пытаемся аутентифицировать запрос через цепочку провайдеров
+	for _, p := range chain {
 		creds, err := p.Extract(ctx)
 		if err != nil {
-			if errors.Is(err, ErrCredentialsNotFound) {
+			if _, ok := errors.AsType[*errs.TlCredentialsNotFoundError](err); ok {
 				continue
 			}
-			return nil, err
+			if allowGuest {
+				log.Debugf("credentials extraction failed in non-strict mode [%s], fallback to guest: %v", fullMethod, err)
+				break
+			}
+			log.Debugf("credentials extraction failed [%s]: %v", fullMethod, err)
+			return nil, errHandler(ctx, fullMethod, err)
 		}
 
 		subject, err := p.Authenticator.Authenticate(ctx, creds)
 		if err != nil {
-			return nil, err
+			if allowGuest {
+				log.Debugf("authentication failed in non-strict mode [%s], fallback to guest: %v", fullMethod, err)
+				break
+			}
+			log.Debugf("authentication failed [%s]: %v", fullMethod, err)
+			return nil, errHandler(ctx, fullMethod, err)
+		}
+		if utils.IsNil(subject) {
+			if allowGuest {
+				log.Warnf("authenticator returned nil subject in non-strict mode [%s], fallback to guest", fullMethod)
+				break
+			}
+			log.Warnf("authenticator returned nil subject [%s]", fullMethod)
+			return nil, errHandler(ctx, fullMethod, errs.NewUtlAuthError("authenticator returned nil subject", nil))
 		}
 
-		return auth.WithSubject(ctx, subject), nil
+		return pkgauth.WithSubject(ctx, subject), nil
 	}
 
-	if strict {
-		return nil, errs.NewUtlAuthError("authentication credentials required", nil)
+	// 3. Аутентификация не выполнена: решаем, пускать ли гостя
+	if !allowGuest {
+		log.Debugf("authentication credentials required [%s]", fullMethod)
+		return nil, errHandler(ctx, fullMethod, errs.NewUtlAuthError("authentication credentials required", nil))
 	}
 
-	return auth.WithSubject(ctx, auth.Guest), nil
+	return pkgauth.WithSubject(ctx, pkgauth.Guest), nil
 }
 
-func defaultGRPCAuthErrorHandler(_ context.Context, err error) error {
-	return status.Error(codes.Unauthenticated, err.Error())
+func filterValidGRPCProviders(providers []*auth.GRPCAuthProvider) []*auth.GRPCAuthProvider {
+	chain := make([]*auth.GRPCAuthProvider, 0, len(providers))
+	for _, p := range providers {
+		if !utils.IsNil(p) && !utils.IsNil(p.Extract) && !utils.IsNil(p.Authenticator) {
+			chain = append(chain, p)
+		}
+	}
+
+	return chain
+}
+
+func defaultGRPCAuthErrorHandler(_ context.Context, _ string, _ error) error {
+	return status.Error(codes.Unauthenticated, "unauthenticated")
 }

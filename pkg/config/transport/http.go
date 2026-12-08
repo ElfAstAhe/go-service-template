@@ -6,6 +6,7 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
 // CLI-флаги для настройки HTTP/REST веб-сервера (размеры тела запросов, TLS и таймауты).
@@ -63,6 +64,7 @@ type HTTPConfig struct {
 	CertificatePath    string        `mapstructure:"certificate_path" json:"certificate_path,omitempty" yaml:"certificate_path,omitempty" toml:"certificate_path,omitempty"`
 	Secure             bool          `mapstructure:"secure" json:"secure,omitempty" yaml:"secure,omitempty" toml:"secure,omitempty"`
 	MaxRequestBodySize int           `mapstructure:"max_request_body_size" json:"max_request_body_size,omitempty" yaml:"max_request_body_size,omitempty" toml:"max_request_body_size,omitempty"`
+	CORS               *CORSConfig   `mapstructure:"cors" json:"cors,omitempty" yaml:"cors,omitempty" toml:"cors,omitempty"`
 }
 
 // NewHTTPConfig конструктор
@@ -76,6 +78,7 @@ func NewHTTPConfig(
 	certificatePath string,
 	secure bool,
 	maxRequestBodySize int,
+	cors *CORSConfig,
 ) *HTTPConfig {
 	return &HTTPConfig{
 		Address:            address,
@@ -87,6 +90,7 @@ func NewHTTPConfig(
 		CertificatePath:    certificatePath,
 		Secure:             secure,
 		MaxRequestBodySize: maxRequestBodySize,
+		CORS:               cors,
 	}
 }
 
@@ -102,6 +106,7 @@ func NewDefaultHTTPConfig() *HTTPConfig {
 		"",
 		DefaultHTTPSecure,
 		DefaultHTTPMaxRequestBodySize,
+		NewDefaultCORSConfig(),
 	)
 }
 
@@ -140,6 +145,12 @@ func (hc *HTTPConfig) Validate() error {
 	}
 	if hc.MaxRequestBodySize < 0 {
 		return errs.NewConfigValidateError("http", "max_request_body_size", "must be greater or equal than zero", nil)
+	}
+	// CORS
+	if !utils.IsNil(hc.CORS) {
+		if err := hc.CORS.Validate(); err != nil {
+			return errs.NewConfigValidateError("http", "cors", "validation failed", err)
+		}
 	}
 
 	return nil
