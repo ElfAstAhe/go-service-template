@@ -28,7 +28,7 @@ type HTTPAuthErrorHandler func(w http.ResponseWriter, r *http.Request, err error
 // AuthMiddleware создаёт стандартный net/http middleware для аутентификации запросов.
 // Если strict == false, запросы без учётных данных пропускаются дальше как auth.Guest.
 func AuthMiddleware(
-	providers []HTTPAuthProvider,
+	providers []*HTTPAuthProvider,
 	strict bool,
 	errHandler HTTPAuthErrorHandler,
 ) func(http.Handler) http.Handler {
