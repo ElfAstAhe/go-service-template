@@ -76,42 +76,35 @@ func (cr *AppChiRouter) GetRouter() http.Handler {
 }
 
 func (cr *AppChiRouter) setupMiddleware() {
-	// recoverer
+	// 1. Recoverer — самый внешний слой, ловит паники во всех нижних middleware и хендлерах
 	cr.router.Use(middleware.Recoverer)
 
-	// income/outcome logger
+	// 2. Идентификация запроса и клиента (до логгера и трассировки)
+	cr.router.Use(pkgmware.NewDefaultRealIPExtractor().Handler)
+	cr.router.Use(middleware.RequestID)
+	cr.router.Use(pkgmware.NewDefaultRequestIDExtractor().Handler)
+
+	// 3. OpenTelemetry Tracing и извлечение TraceID
+	cr.router.Use(otelchi.Middleware(cr.telemetryConfig.ServiceName, otelchi.WithChiRoutes(cr.router)))
+	cr.router.Use(pkgmware.NewDefaultTraceIDExtractor().Handler)
+
+	// 4. Метрики и HTTP-логгер (теперь в контексте уже есть request_id, trace_id и real_ip)
+	cr.router.Use(pkgmware.MetricsMiddleware)
 	cr.router.Use(pkgmware.NewHTTPRequestLogger().Handle)
 
-	// tracing
-	cr.router.Use(otelchi.Middleware(cr.telemetryConfig.ServiceName, otelchi.WithChiRoutes(cr.router)))
-	// metrics
-	cr.router.Use(pkgmware.MetricsMiddleware)
+	// 5. CORS (строго до AuthMiddleware, чтобы preflight OPTIONS проходил без токена)
+	// cr.router.Use(cors.Handler(...))
 
-	// requestID (chi middleware)
-	cr.router.Use(middleware.RequestID)
-	// requestID (own implementation)
-	cr.router.Use(pkgmware.NewDefaultRequestIDExtractor().Handler)
-	// traceID (own implementation)
-	cr.router.Use(pkgmware.NewDefaultTraceIDExtractor().Handler)
-	// realIP (own implementation)
-	cr.router.Use(pkgmware.NewDefaultRealIPExtractor().Handler)
-
-	// realIP
-	//cr.router.Use(middleware.RealIP)
-	cr.router.Use(pkgmware.NewRealIPExtractor().Handler)
-
-	// timeout
+	// 6. Таймауты и сжатие трафика
 	cr.router.Use(middleware.Timeout(cr.config.ReadTimeout))
-	// compress (add any content-types)
 	cr.router.Use(pkgmware.NewCompress(
 		pkghttp.MediaTypeApplicationJSON,
 		pkghttp.MediaTypeTextPlain,
-		"plain/text",
 	).Handle)
-	// decompress
 	cr.router.Use(pkgmware.NewDecompress(int64(cr.config.MaxRequestBodySize)).Handle)
-	// jwt auth extractor - extract user info from token
-	// .. cr.router.Use(appmware.NewAuthExtractorMiddleware(cr.authHelper, cr.jwtHTTPHelper, logger).Handle)
+
+	// 7. Аутентификация (извлечение Subject / Guest)
+	// cr.router.Use(pkgmware.AuthMiddleware(cr.authProviders, cr.authStrict, cr.authSkipFunc, cr.authErrHandler))
 }
 
 func (cr *AppChiRouter) setupRoutes() {

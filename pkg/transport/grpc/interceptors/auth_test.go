@@ -9,9 +9,10 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/auth"
+	pkgauth "github.com/ElfAstAhe/go-service-template/pkg/auth"
+	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/transport/grpc/auth"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -21,16 +22,12 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-type mockAuthenticator struct {
-	mock.Mock
+type stubGRPCAuthenticator struct {
+	fn func(ctx context.Context, credentials any) (*pkgauth.Subject, error)
 }
 
-func (m *mockAuthenticator) Authenticate(ctx context.Context, credentials any) (*auth.Subject, error) {
-	args := m.Called(ctx, credentials)
-	if args.Get(0) == nil {
-		return nil, args.Error(1)
-	}
-	return args.Get(0).(*auth.Subject), args.Error(1)
+func (s *stubGRPCAuthenticator) Authenticate(ctx context.Context, credentials any) (*pkgauth.Subject, error) {
+	return s.fn(ctx, credentials)
 }
 
 type mockServerStream struct {
@@ -42,111 +39,236 @@ func (m *mockServerStream) Context() context.Context {
 	return m.ctx
 }
 
-func TestAuthUnaryInterceptor(t *testing.T) {
-	userSubj := auth.NewSubject("u-1", "ivan", auth.SubjectUser, []string{"admin"}, nil)
+func newGRPCTestSubject(id string) *pkgauth.Subject {
+	return pkgauth.NewSubject(id, id, pkgauth.SubjectUser, []string{"admin"}, nil)
+}
 
-	t.Run("success authentication injects subject into context", func(t *testing.T) {
-		authMock := new(mockAuthenticator)
-		authMock.On("Authenticate", mock.Anything, "valid-creds").Return(userSubj, nil).Once()
+func TestUnaryAuthInterceptor(t *testing.T) {
+	userSubj := newGRPCTestSubject("u-1")
 
-		interceptor := AuthUnaryInterceptor([]GRPCAuthProvider{
-			{
-				Extract:       func(_ context.Context) (any, error) { return "valid-creds", nil },
-				Authenticator: authMock,
+	t.Run("already authenticated in context skips providers", func(t *testing.T) {
+		extractorCalled := false
+		provider := &auth.GRPCAuthProvider{
+			Scheme: "jwt",
+			Extract: func(_ context.Context) (any, error) {
+				extractorCalled = true
+				return nil, nil
 			},
-		}, true, nil)
+			Authenticator: &stubGRPCAuthenticator{
+				fn: func(_ context.Context, _ any) (*pkgauth.Subject, error) {
+					t.Fatal("authenticator must not be called")
+					return nil, nil
+				},
+			},
+		}
 
-		var gotSubj *auth.Subject
-		resp, err := interceptor(context.Background(), "req", &grpc.UnaryServerInfo{}, func(ctx context.Context, _ any) (any, error) {
-			gotSubj, _ = auth.FromContext(ctx)
+		interceptor := UnaryAuthInterceptor([]*auth.GRPCAuthProvider{provider}, true, nil, nil)
+		inCtx := pkgauth.WithSubject(context.Background(), userSubj)
+
+		var gotSubj *pkgauth.Subject
+		resp, err := interceptor(inCtx, "req", &grpc.UnaryServerInfo{FullMethod: "/svc.Test/Do"}, func(ctx context.Context, _ any) (any, error) {
+			gotSubj, _ = pkgauth.FromContext(ctx)
+			return "ok", nil
+		})
+
+		require.NoError(t, err)
+		assert.Equal(t, "ok", resp)
+		assert.False(t, extractorCalled)
+		assert.Equal(t, userSubj, gotSubj)
+	})
+
+	t.Run("provider chain fallback and success injects subject", func(t *testing.T) {
+		first := &auth.GRPCAuthProvider{
+			Scheme: "basic",
+			Extract: func(_ context.Context) (any, error) {
+				return nil, errs.NewTlCredentialsNotFoundError("basic")
+			},
+			Authenticator: &stubGRPCAuthenticator{
+				fn: func(_ context.Context, _ any) (*pkgauth.Subject, error) {
+					t.Fatal("first authenticator must not be called")
+					return nil, nil
+				},
+			},
+		}
+
+		second := &auth.GRPCAuthProvider{
+			Scheme: "jwt",
+			Extract: func(_ context.Context) (any, error) {
+				return "valid-creds", nil
+			},
+			Authenticator: &stubGRPCAuthenticator{
+				fn: func(_ context.Context, creds any) (*pkgauth.Subject, error) {
+					assert.Equal(t, "valid-creds", creds)
+					return userSubj, nil
+				},
+			},
+		}
+
+		providers := []*auth.GRPCAuthProvider{nil, first, {}, second}
+		interceptor := UnaryAuthInterceptor(providers, true, nil, nil)
+		providers[3] = nil
+
+		var gotSubj *pkgauth.Subject
+		resp, err := interceptor(context.Background(), "req", &grpc.UnaryServerInfo{FullMethod: "/svc.Test/Do"}, func(ctx context.Context, _ any) (any, error) {
+			gotSubj, _ = pkgauth.FromContext(ctx)
 			return "ok", nil
 		})
 
 		require.NoError(t, err)
 		assert.Equal(t, "ok", resp)
 		assert.Equal(t, userSubj, gotSubj)
-		authMock.AssertExpectations(t)
 	})
 
-	t.Run("failed authentication returns Unauthenticated status", func(t *testing.T) {
-		authMock := new(mockAuthenticator)
-		authMock.On("Authenticate", mock.Anything, "bad-creds").Return(nil, errors.New("bad token")).Once()
+	t.Run("strict mode without credentials returns Unauthenticated", func(t *testing.T) {
+		interceptor := UnaryAuthInterceptor(nil, true, nil, nil)
 
-		interceptor := AuthUnaryInterceptor([]GRPCAuthProvider{
-			{
-				Extract:       func(_ context.Context) (any, error) { return "bad-creds", nil },
-				Authenticator: authMock,
+		_, err := interceptor(context.Background(), "req", &grpc.UnaryServerInfo{FullMethod: "/svc.Test/Private"}, func(_ context.Context, _ any) (any, error) {
+			t.Fatal("handler must not be called")
+			return nil, nil
+		})
+
+		require.Error(t, err)
+		assert.Equal(t, codes.Unauthenticated, status.Code(err))
+	})
+
+	t.Run("strict mode with matching skipAuth injects Guest", func(t *testing.T) {
+		skipLogin := func(_ context.Context, fullMethod string) bool {
+			return fullMethod == "/auth.v1.AuthService/Login"
+		}
+		interceptor := UnaryAuthInterceptor(nil, true, skipLogin, nil)
+
+		var gotSubj *pkgauth.Subject
+		resp, err := interceptor(context.Background(), "req", &grpc.UnaryServerInfo{FullMethod: "/auth.v1.AuthService/Login"}, func(ctx context.Context, _ any) (any, error) {
+			gotSubj, _ = pkgauth.FromContext(ctx)
+			return "logged-in", nil
+		})
+
+		require.NoError(t, err)
+		assert.Equal(t, "logged-in", resp)
+		assert.Equal(t, pkgauth.Guest, gotSubj)
+	})
+
+	t.Run("non-strict mode with expired token falls back to Guest", func(t *testing.T) {
+		provider := &auth.GRPCAuthProvider{
+			Scheme:  "jwt",
+			Extract: func(_ context.Context) (any, error) { return "expired-token", nil },
+			Authenticator: &stubGRPCAuthenticator{
+				fn: func(_ context.Context, _ any) (*pkgauth.Subject, error) {
+					return nil, errors.New("token expired")
+				},
 			},
-		}, false, nil)
+		}
 
-		resp, err := interceptor(context.Background(), "req", &grpc.UnaryServerInfo{}, func(_ context.Context, _ any) (any, error) {
+		interceptor := UnaryAuthInterceptor([]*auth.GRPCAuthProvider{provider}, false, nil, nil)
+
+		var gotSubj *pkgauth.Subject
+		resp, err := interceptor(context.Background(), "req", &grpc.UnaryServerInfo{FullMethod: "/svc.Test/Public"}, func(ctx context.Context, _ any) (any, error) {
+			gotSubj, _ = pkgauth.FromContext(ctx)
+			return "ok", nil
+		})
+
+		require.NoError(t, err)
+		assert.Equal(t, "ok", resp)
+		assert.Equal(t, pkgauth.Guest, gotSubj)
+	})
+
+	t.Run("strict mode with failed authentication invokes custom errHandler", func(t *testing.T) {
+		wantErr := errors.New("bad token")
+		provider := &auth.GRPCAuthProvider{
+			Scheme:  "jwt",
+			Extract: func(_ context.Context) (any, error) { return "bad-creds", nil },
+			Authenticator: &stubGRPCAuthenticator{
+				fn: func(_ context.Context, _ any) (*pkgauth.Subject, error) {
+					return nil, wantErr
+				},
+			},
+		}
+
+		customErrHandler := func(_ context.Context, fullMethod string, err error) error {
+			assert.Equal(t, "/svc.Test/Secret", fullMethod)
+			assert.ErrorIs(t, err, wantErr)
+			return status.Error(codes.PermissionDenied, "custom denied")
+		}
+
+		interceptor := UnaryAuthInterceptor([]*auth.GRPCAuthProvider{provider}, true, nil, customErrHandler)
+
+		resp, err := interceptor(context.Background(), "req", &grpc.UnaryServerInfo{FullMethod: "/svc.Test/Secret"}, func(_ context.Context, _ any) (any, error) {
 			t.Fatal("handler must not be called")
 			return nil, nil
 		})
 
 		require.Error(t, err)
 		assert.Nil(t, resp)
-		assert.Equal(t, codes.Unauthenticated, status.Code(err))
+		assert.Equal(t, codes.PermissionDenied, status.Code(err))
 	})
+}
 
-	t.Run("permissive mode without credentials injects auth.Guest", func(t *testing.T) {
-		interceptor := AuthUnaryInterceptor(nil, false, nil)
+func TestStreamAuthInterceptor(t *testing.T) {
+	userSubj := newGRPCTestSubject("u-stream")
 
-		var gotSubj *auth.Subject
-		_, err := interceptor(context.Background(), "req", &grpc.UnaryServerInfo{}, func(ctx context.Context, _ any) (any, error) {
-			gotSubj, _ = auth.FromContext(ctx)
-			return "ok", nil
+	t.Run("success authentication injects subject into wrapped stream context", func(t *testing.T) {
+		provider := &auth.GRPCAuthProvider{
+			Scheme:  "jwt",
+			Extract: func(_ context.Context) (any, error) { return "stream-creds", nil },
+			Authenticator: &stubGRPCAuthenticator{
+				fn: func(_ context.Context, creds any) (*pkgauth.Subject, error) {
+					assert.Equal(t, "stream-creds", creds)
+					return userSubj, nil
+				},
+			},
+		}
+
+		interceptor := StreamAuthInterceptor([]*auth.GRPCAuthProvider{provider}, true, nil, nil)
+		stream := &mockServerStream{ctx: context.Background()}
+
+		var gotSubj *pkgauth.Subject
+		err := interceptor(nil, stream, &grpc.StreamServerInfo{FullMethod: "/svc.Test/Stream"}, func(_ any, ss grpc.ServerStream) error {
+			gotSubj, _ = pkgauth.FromContext(ss.Context())
+			return nil
 		})
 
 		require.NoError(t, err)
-		assert.Equal(t, auth.Guest, gotSubj)
+		assert.Equal(t, userSubj, gotSubj)
 	})
 
 	t.Run("strict mode without credentials returns Unauthenticated", func(t *testing.T) {
-		interceptor := AuthUnaryInterceptor(nil, true, nil)
+		interceptor := StreamAuthInterceptor(nil, true, nil, nil)
+		stream := &mockServerStream{ctx: context.Background()}
 
-		_, err := interceptor(context.Background(), "req", &grpc.UnaryServerInfo{}, func(_ context.Context, _ any) (any, error) {
+		err := interceptor(nil, stream, &grpc.StreamServerInfo{FullMethod: "/svc.Test/Stream"}, func(_ any, _ grpc.ServerStream) error {
 			t.Fatal("handler must not be called")
-			return nil, nil
+			return nil
 		})
 
 		require.Error(t, err)
 		assert.Equal(t, codes.Unauthenticated, status.Code(err))
 	})
-}
 
-func TestAuthStreamInterceptor(t *testing.T) {
-	userSubj := auth.NewSubject("u-1", "ivan", auth.SubjectUser, []string{"admin"}, nil)
+	t.Run("skipped stream method injects Guest", func(t *testing.T) {
+		skipStream := func(_ context.Context, fullMethod string) bool {
+			return fullMethod == "/svc.Test/PublicStream"
+		}
+		interceptor := StreamAuthInterceptor(nil, true, skipStream, nil)
+		stream := &mockServerStream{ctx: context.Background()}
 
-	authMock := new(mockAuthenticator)
-	authMock.On("Authenticate", mock.Anything, "stream-creds").Return(userSubj, nil).Once()
+		var gotSubj *pkgauth.Subject
+		err := interceptor(nil, stream, &grpc.StreamServerInfo{FullMethod: "/svc.Test/PublicStream"}, func(_ any, ss grpc.ServerStream) error {
+			gotSubj, _ = pkgauth.FromContext(ss.Context())
+			return nil
+		})
 
-	interceptor := AuthStreamInterceptor([]GRPCAuthProvider{
-		{
-			Extract:       func(_ context.Context) (any, error) { return "stream-creds", nil },
-			Authenticator: authMock,
-		},
-	}, true, nil)
-
-	stream := &mockServerStream{ctx: context.Background()}
-	var gotSubj *auth.Subject
-
-	err := interceptor(nil, stream, &grpc.StreamServerInfo{}, func(_ any, ss grpc.ServerStream) error {
-		gotSubj, _ = auth.FromContext(ss.Context())
-		return nil
+		require.NoError(t, err)
+		assert.Equal(t, pkgauth.Guest, gotSubj)
 	})
-
-	require.NoError(t, err)
-	assert.Equal(t, userSubj, gotSubj)
-	authMock.AssertExpectations(t)
 }
 
 func TestGRPCExtractors(t *testing.T) {
 	t.Run("NewGRPCBasicExtractor", func(t *testing.T) {
-		extract := NewGRPCBasicExtractor("")
+		extract := auth.NewGRPCBasicExtractor("")
 
 		_, err := extract(context.Background())
-		assert.ErrorIs(t, err, ErrCredentialsNotFound)
+		_, isNotFound := errors.AsType[*errs.TlCredentialsNotFoundError](err)
+		assert.True(t, isNotFound)
 
 		encoded := base64.StdEncoding.EncodeToString([]byte("svc-user:svc-pass"))
 		md := metadata.Pairs("authorization", "Basic "+encoded)
@@ -154,14 +276,15 @@ func TestGRPCExtractors(t *testing.T) {
 
 		creds, err := extract(ctx)
 		require.NoError(t, err)
-		assert.Equal(t, &auth.BasicCredentials{Username: "svc-user", Password: "svc-pass"}, creds)
+		assert.Equal(t, &pkgauth.BasicCredentials{Username: "svc-user", Password: "svc-pass"}, creds)
 	})
 
 	t.Run("NewGRPCCertExtractor", func(t *testing.T) {
-		extract := NewGRPCCertExtractor()
+		extract := auth.NewGRPCCertExtractor()
 
 		_, err := extract(context.Background())
-		assert.ErrorIs(t, err, ErrCredentialsNotFound)
+		_, isNotFound := errors.AsType[*errs.TlCredentialsNotFoundError](err)
+		assert.True(t, isNotFound)
 
 		cert := &x509.Certificate{Subject: pkix.Name{CommonName: "audit-client"}}
 		p := &peer.Peer{
@@ -175,6 +298,6 @@ func TestGRPCExtractors(t *testing.T) {
 
 		creds, err := extract(ctx)
 		require.NoError(t, err)
-		assert.Equal(t, &auth.CertCredentials{Certificate: cert}, creds)
+		assert.Equal(t, &pkgauth.CertCredentials{Certificate: cert}, creds)
 	})
 }
