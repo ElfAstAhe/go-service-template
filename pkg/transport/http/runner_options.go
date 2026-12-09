@@ -1,52 +1,129 @@
 package http
 
 import (
+	"net/http"
 	"time"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/config/transport"
+	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
-// Option определяет сигнатуру функциональной опции (конфигуратора) для гибкой настройки параметров HTTP-раннера (Fluent API).
-type Option func(*Runner)
+// Значения параметров HTTP-раннера по умолчанию.
+const (
+	DefaultRunnerName      string        = "http-runner"
+	DefaultShutdownTimeout time.Duration = 15 * time.Second
+)
 
-// WithName задает уникальное строковое имя для HTTP-раннера (используется для изоляции контекстов логирования и метрик).
-func WithName(name string) Option {
-	return func(r *Runner) {
-		r.name = name
+// RunnerOption определяет функциональную опцию настройки [RunnerOptions].
+type RunnerOption[T ServerOptionsHolder] func(*RunnerOptions[T])
+
+// RunnerOptions инкапсулирует параметры жизненного цикла HTTP-раннера,
+// конфигурацию сервера, параметры запуска и стратегии сборки/прослушивания.
+type RunnerOptions[T ServerOptionsHolder] struct {
+	Name            string
+	ShutdownTimeout time.Duration
+	ServerOptions   T
+	LaunchOptions   *ServerLaunchOptions
+	ServerProvider  ServerProvider[T] // Инжектированная стратегия сборки экземпляра сервера
+	ServerLauncher  ServerLauncher    // Инжектированная стратегия запуска сетевого слушателя
+}
+
+// NewRunnerOptions возвращает экземпляр [RunnerOptions] со значениями и стратегиями по умолчанию.
+func NewRunnerOptions[T ServerOptionsHolder]() *RunnerOptions[T] {
+	return &RunnerOptions[T]{
+		Name:            DefaultRunnerName,
+		ShutdownTimeout: DefaultShutdownTimeout,
+		LaunchOptions:   NewServerLaunchOptions(),
+		ServerProvider: func(opts T) (*http.Server, error) {
+			return ServerFactory(opts.GetOptions())
+		},
+		ServerLauncher: ServerLaunch,
 	}
 }
 
-// WithRouter инжектирует в раннер реализацию интерфейса Router, предоставляющую готовый сетевой http.Handler.
-func WithRouter(router Router) Option {
-	return func(r *Runner) {
-		r.router = router
+// Validate проверяет согласованность параметров HTTP-раннера, сервера и параметров запуска.
+//
+// Возвращает [*errs.InvalidArgumentError], если структура равна nil, не задано имя раннера,
+// указан неположительный таймаут остановки либо невалидны опции сервера/запуска.
+func (ro *RunnerOptions[T]) Validate() error {
+	if utils.IsNil(ro) {
+		return errs.NewInvalidArgumentError("runnerOptions", "is nil")
+	}
+	if ro.Name == "" {
+		return errs.NewInvalidArgumentError("name", "must not be empty")
+	}
+	if ro.ShutdownTimeout <= 0 {
+		return errs.NewInvalidArgumentError("shutdownTimeout", "must be greater than zero")
+	}
+	if utils.IsNil(ro.ServerOptions) {
+		return errs.NewInvalidArgumentError("serverOptions", "is required")
+	}
+	if err := ro.ServerOptions.Validate(); err != nil {
+		return err
+	}
+	if !utils.IsNil(ro.LaunchOptions) {
+		if err := ro.LaunchOptions.Validate(); err != nil {
+			return err
+		}
+	}
+	if utils.IsNil(ro.ServerProvider) {
+		return errs.NewInvalidArgumentError("serverProvider", "is required")
+	}
+	if utils.IsNil(ro.ServerLauncher) {
+		return errs.NewInvalidArgumentError("serverLauncher", "is required")
+	}
+
+	return nil
+}
+
+// WithRunnerName задаёт уникальное строковое имя для HTTP-раннера
+// (используется для изоляции контекстов логирования и метрик).
+func WithRunnerName[T ServerOptionsHolder](name string) RunnerOption[T] {
+	return func(r *RunnerOptions[T]) {
+		r.Name = name
 	}
 }
 
-// WithConfig инжектирует предварительно собранную и валидированную структуру конфигурации HTTPConfig веб-сервера.
-func WithConfig(conf *transport.HTTPConfig) Option {
-	return func(r *Runner) {
-		r.conf = conf
+// WithRunnerServerOptions создаёт и настраивает параметры HTTP-сервера с помощью фабрики и опций [ServerOption].
+func WithRunnerServerOptions[T ServerOptionsHolder](factory func() T, options ...ServerOption[T]) RunnerOption[T] {
+	return func(r *RunnerOptions[T]) {
+		opts := factory()
+		for _, option := range options {
+			option(opts)
+		}
+		r.ServerOptions = opts
+	}
+}
+
+// WithRunnerLaunchOptions создаёт и настраивает параметры запуска слушателя с помощью опций [ServerLaunchOption].
+func WithRunnerLaunchOptions[T ServerOptionsHolder](options ...ServerLaunchOption) RunnerOption[T] {
+	return func(r *RunnerOptions[T]) {
+		opts := NewServerLaunchOptions()
+		for _, option := range options {
+			option(opts)
+		}
+		r.LaunchOptions = opts
 	}
 }
 
 // WithServerProvider инжектирует фабричную функцию (провайдер) для кастомной сборки экземпляра веб-сервера.
-func WithServerProvider(provider ServerProvider) Option {
-	return func(r *Runner) {
-		r.serverProvider = provider
+func WithServerProvider[T ServerOptionsHolder](provider ServerProvider[T]) RunnerOption[T] {
+	return func(r *RunnerOptions[T]) {
+		r.ServerProvider = provider
 	}
 }
 
-// WithServerLauncher инжектирует кастомную стратегию запуска сетевого слушателя (например, для мокирования сокетов).
-func WithServerLauncher(launcher ServerLauncher) Option {
-	return func(r *Runner) {
-		r.serverLauncher = launcher
+// WithServerLauncher инжектирует кастомную стратегию запуска сетевого слушателя
+// (например, для TLS или мокирования сокетов в тестах).
+func WithServerLauncher[T ServerOptionsHolder](launcher ServerLauncher) RunnerOption[T] {
+	return func(r *RunnerOptions[T]) {
+		r.ServerLauncher = launcher
 	}
 }
 
-// WithShutdownTimeout гранулярно переопределяет временной потолок на мягкое закрытие (Graceful Shutdown) HTTP-сервера.
-func WithShutdownTimeout(timeout time.Duration) Option {
-	return func(r *Runner) {
-		r.conf.ShutdownTimeout = timeout
+// WithShutdownTimeout переопределяет таймаут плавного завершения (Graceful Shutdown) HTTP-сервера.
+func WithShutdownTimeout[T ServerOptionsHolder](timeout time.Duration) RunnerOption[T] {
+	return func(r *RunnerOptions[T]) {
+		r.ShutdownTimeout = timeout
 	}
 }

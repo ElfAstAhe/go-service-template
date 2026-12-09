@@ -2,6 +2,7 @@ package auth
 
 import (
 	"fmt"
+	"maps"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
@@ -79,10 +80,7 @@ func NewSubject(id, name string, subjectType SubjectType, roles []string, metada
 	}
 
 	// Выполняем глубокое копирование метаданных во избежание сайд-эффектов разделяемой памяти
-	mapMetadata := make(map[string]string, len(metadata))
-	for k, v := range metadata {
-		mapMetadata[k] = v
-	}
+	mapMetadata := maps.Clone(metadata)
 
 	return &Subject{
 		ID:       id,
@@ -95,8 +93,43 @@ func NewSubject(id, name string, subjectType SubjectType, roles []string, metada
 
 // HasRole проверяет наличие у субъекта запрашиваемой роли за O(1) (аналог JAAS securityContext.isCallerInRole).
 func (s *Subject) HasRole(role string) bool {
+	if s == nil || len(s.Roles) == 0 {
+		return false
+	}
 	_, ok := s.Roles[role]
+
 	return ok
+}
+
+// HasAnyRole возвращает true, если субъект обладает хотя бы одной из перечисленных ролей (логика OR).
+func (s *Subject) HasAnyRole(roles ...string) bool {
+	if s == nil || len(s.Roles) == 0 || len(roles) == 0 {
+		return false
+	}
+	for _, role := range roles {
+		if _, ok := s.Roles[role]; ok {
+			return true
+		}
+	}
+
+	return false
+}
+
+// HasAllRoles возвращает true, если субъект обладает всеми перечисленными ролями одновременно (логика AND).
+func (s *Subject) HasAllRoles(roles ...string) bool {
+	if s == nil || len(roles) == 0 {
+		return false
+	}
+	if len(s.Roles) < len(roles) {
+		return false
+	}
+	for _, role := range roles {
+		if _, ok := s.Roles[role]; !ok {
+			return false
+		}
+	}
+
+	return true
 }
 
 // IsAuthenticated проверяет, прошел ли данный субъект криптографическую проверку подлинности (что он не Anonymous).

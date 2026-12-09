@@ -165,7 +165,8 @@ func DefaultHTTPSettingsBuilder(keyPrefix string, flagPrefix string) *config.Set
 		WithTemplated(TemplateKeyHTTPIdleTimeout, TemplateFlagHTTPIdleTimeout, DefaultHTTPIdleTimeout, "%s HTTP idle timeout").
 		WithTemplated(TemplateKeyHTTPSecure, TemplateFlagHTTPSecure, DefaultHTTPSecure, "%s HTTP secure mode").
 		WithTemplated(TemplateKeyHTTPMaxRequestBodySize, TemplateFlagHTTPMaxRequestBodySize, DefaultHTTPMaxRequestBodySize, "%s HTTP max request body size").
-		WithTemplated(TemplateKeyHTTPShutdownTimeout, TemplateFlagHTTPShutdownTimeout, DefaultHTTPShutdownTimeout, "%s HTTP shutdown timeout")
+		WithTemplated(TemplateKeyHTTPShutdownTimeout, TemplateFlagHTTPShutdownTimeout, DefaultHTTPShutdownTimeout, "%s HTTP shutdown timeout").
+		WithSubBuilder(DefaultCORSSettingsBuilder("cors", ""))
 }
 
 // FullHTTPSettingsBuilder HTTP all settings SettingsBuilder

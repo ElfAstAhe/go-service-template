@@ -7,7 +7,66 @@ import (
 
 	pkgconf "github.com/ElfAstAhe/go-service-template/pkg/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	pkghttp "github.com/ElfAstAhe/go-service-template/pkg/transport/http"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
+)
+
+// Шаблоны имён CLI-флагов для настройки политики CORS.
+const (
+	TemplateFlagCORSEnabled          string = "%s-cors"
+	TemplateFlagCORSAllowedOrigins   string = "%s-allowed-origins"
+	TemplateFlagCORSAllowedMethods   string = "%s-allowed-methods"
+	TemplateFlagCORSAllowedHeaders   string = "%s-allowed-headers"
+	TemplateFlagCORSExposedHeaders   string = "%s-exposed-headers"
+	TemplateFlagCORSAllowCredentials string = "%s-cors-allow-credentials"
+	TemplateFlagCORSMaxAge           string = "%s-cors-max-age"
+)
+
+// Шаблоны ключей конфигурационного файла (mapstructure / viper) для настройки политики CORS.
+const (
+	TemplateKeyCORSEnabled          string = "%s.enabled"
+	TemplateKeyCORSAllowedOrigins   string = "%s.allowed_origins"
+	TemplateKeyCORSAllowedMethods   string = "%s.allowed_methods"
+	TemplateKeyCORSAllowedHeaders   string = "%s.allowed_headers"
+	TemplateKeyCORSExposedHeaders   string = "%s.exposed_headers"
+	TemplateKeyCORSAllowCredentials string = "%s.allow_credentials"
+	TemplateKeyCORSMaxAge           string = "%s.max_age"
+)
+
+// Значения скалярных параметров CORS по умолчанию.
+const (
+	DefaultCORSEnabled          bool = false
+	DefaultCORSAllowCredentials bool = false
+	DefaultCORSMaxAge           int  = 300
+)
+
+// Значения списочных параметров CORS по умолчанию.
+var (
+	// DefaultCORSAllowedOrigins задаёт список разрешённых источников (Origin) по умолчанию.
+	DefaultCORSAllowedOrigins = []string{"*"}
+
+	// DefaultCORSAllowedMethods задаёт список разрешённых HTTP-методов по умолчанию.
+	DefaultCORSAllowedMethods = []string{
+		http.MethodGet,
+		http.MethodPost,
+		http.MethodPut,
+		http.MethodPatch,
+		http.MethodDelete,
+		http.MethodOptions,
+	}
+
+	// DefaultCORSAllowedHeaders задаёт список разрешённых заголовков запроса по умолчанию.
+	DefaultCORSAllowedHeaders = []string{
+		pkghttp.HeaderAccept,
+		pkghttp.HeaderAuthorization,
+		pkghttp.HeaderContentType,
+		pkghttp.HeaderXRequestID,
+	}
+
+	// DefaultCORSExposedHeaders задаёт список заголовков ответа, доступных клиентскому скрипту, по умолчанию.
+	DefaultCORSExposedHeaders = []string{
+		pkghttp.HeaderXRequestID,
+	}
 )
 
 // CORSConfig описывает настройки политики совместного использования ресурсов между источниками (CORS).
@@ -27,17 +86,21 @@ var _ pkgconf.Validator = (*CORSConfig)(nil)
 // По умолчанию CORS отключен (Enabled: false).
 func NewDefaultCORSConfig() *CORSConfig {
 	return &CORSConfig{
-		Enabled:          false,
-		AllowedOrigins:   []string{"*"},
-		AllowedMethods:   []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete, http.MethodOptions},
-		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-Request-ID"},
-		ExposedHeaders:   []string{"X-Request-ID"},
-		AllowCredentials: false,
-		MaxAge:           300,
+		Enabled:          DefaultCORSEnabled,
+		AllowedOrigins:   slices.Clone(DefaultCORSAllowedOrigins),
+		AllowedMethods:   slices.Clone(DefaultCORSAllowedMethods),
+		AllowedHeaders:   slices.Clone(DefaultCORSAllowedHeaders),
+		ExposedHeaders:   slices.Clone(DefaultCORSExposedHeaders),
+		AllowCredentials: DefaultCORSAllowCredentials,
+		MaxAge:           DefaultCORSMaxAge,
 	}
 }
 
 // Validate проверяет согласованность параметров CORS-конфигурации.
+//
+// Возвращает [*errs.ConfigValidateError], если конфигурация равна nil либо при включённом CORS
+// не задан ни один источник, используется wildcard "*" совместно с AllowCredentials == true
+// или указан отрицательный MaxAge.
 func (cc *CORSConfig) Validate() error {
 	if utils.IsNil(cc) {
 		return errs.NewConfigValidateError("cors", "cors", "config is nil", nil)
@@ -56,4 +119,21 @@ func (cc *CORSConfig) Validate() error {
 	}
 
 	return nil
+}
+
+// DefaultCORSSettingsBuilder регистрирует базовый набор ключей и CLI-флагов CORS в [pkgconf.SettingsBuilder].
+func DefaultCORSSettingsBuilder(keyPrefix, flagPrefix string) *pkgconf.SettingsBuilder {
+	return pkgconf.NewSettingsBuilder(keyPrefix, flagPrefix).
+		WithTemplated(TemplateKeyCORSEnabled, TemplateFlagCORSEnabled, DefaultCORSEnabled, "%s CORS enabled").
+		WithTemplated(TemplateKeyCORSAllowedOrigins, TemplateFlagCORSAllowedOrigins, DefaultCORSAllowedOrigins, `%s CORS allowed origins comma separated, like: "origin1,origin2,originN"`).
+		WithTemplated(TemplateKeyCORSAllowedMethods, TemplateFlagCORSAllowedMethods, DefaultCORSAllowedMethods, `%s CORS allowed methods comma separated, like: "meth1,meth2,methN"`).
+		WithTemplated(TemplateKeyCORSAllowedHeaders, TemplateFlagCORSAllowedHeaders, DefaultCORSAllowedHeaders, `%s CORS allowed headers comma separated, like: "header1,header2,headerN"`).
+		WithTemplated(TemplateKeyCORSExposedHeaders, TemplateFlagCORSExposedHeaders, DefaultCORSExposedHeaders, `%s CORS exposed headers comma separated, like: "header1,header2,headerN"`).
+		WithTemplated(TemplateKeyCORSAllowCredentials, TemplateFlagCORSAllowCredentials, DefaultCORSAllowCredentials, "%s CORS allow credentials").
+		WithTemplated(TemplateKeyCORSMaxAge, TemplateFlagCORSMaxAge, DefaultCORSMaxAge, "%s CORS max age")
+}
+
+// FullCORSSettingsBuilder регистрирует полный набор ключей и CLI-флагов CORS в [pkgconf.SettingsBuilder].
+func FullCORSSettingsBuilder(keyPrefix, flagPrefix string) *pkgconf.SettingsBuilder {
+	return DefaultCORSSettingsBuilder(keyPrefix, flagPrefix)
 }
