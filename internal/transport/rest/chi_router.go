@@ -9,6 +9,7 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	pkghttp "github.com/ElfAstAhe/go-service-template/pkg/transport/http"
+	chi2 "github.com/ElfAstAhe/go-service-template/pkg/transport/http/chi"
 	pkgmware "github.com/ElfAstAhe/go-service-template/pkg/transport/http/middleware"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -89,7 +90,7 @@ func (cr *AppChiRouter) setupMiddleware() {
 	cr.router.Use(pkgmware.NewDefaultTraceIDExtractor().Handler)
 
 	// 4. Метрики и HTTP-логгер (теперь в контексте уже есть request_id, trace_id и real_ip)
-	cr.router.Use(pkgmware.MetricsMiddleware)
+	cr.router.Use(pkgmware.MetricsMiddleware(chi2.RoutePatternExtractor))
 	cr.router.Use(pkgmware.NewHTTPRequestLogger().Handle)
 
 	// 5. CORS (строго до AuthMiddleware, чтобы preflight OPTIONS проходил без токена)

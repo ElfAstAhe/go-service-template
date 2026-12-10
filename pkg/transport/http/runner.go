@@ -98,6 +98,8 @@ func (r *Runner[T]) Start(ctx context.Context) error {
 // Stop инициирует процедуру каноничного мягкого гашения (Graceful Shutdown) веб-сервера.
 // Вырезает ссылку на активный сервер, создает изолированный контекст с таймаутом ShutdownTimeout
 // и плавно дожидается завершения обслуживания всех текущих сетевых HTTP-сессий клиентов.
+//
+//goland:noinspection DuplicatedCode
 func (r *Runner[T]) Stop(stopCtx context.Context) error {
 	r.log.Debugf("Runner.Stop %s start", r.GetName())
 	defer r.log.Debugf("Runner.Stop %s finish", r.GetName())

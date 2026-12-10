@@ -7,16 +7,12 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	"github.com/ElfAstAhe/go-service-template/pkg/transport/http/auth"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
-	"github.com/hellofresh/health-go/v5"
 )
 
 // Значения параметров HTTP-роутера по умолчанию.
 const (
-	DefaultRouterDebugPoint         bool = true
-	DefaultRouterSwaggerPoint       bool = true
-	DefaultRouterStatusPoint        bool = true
-	DefaultRouterMetricsPoint       bool = true
-	DefaultRouterMaxRequestBodySize int  = 1024 * 1024 * 4
+	// DefaultRouterMaxRequestBodySize max http body size 4Mb default
+	DefaultRouterMaxRequestBodySize int = 1024 * 1024 * 4
 )
 
 // RouterOptionsHolder обеспечивает доступ к встроенному экземпляру [RouterOptions].
@@ -34,17 +30,10 @@ type RouterOptions struct {
 	MaxRequestBodySize int
 	AuthProviders      []*auth.HTTPAuthProvider
 	Middlewares        []func(http.Handler) http.Handler
-	Mounts             map[string]http.Handler
+	Mounts             []*MountPoint
 	CORS               *CORSOptions
 	NonSecurePaths     *PathMatchers
 	SecurePaths        *PathMatchers
-	Health             *health.Health
-	Livez              LivezFunc
-	Readyz             ReadyzFunc
-	DebugPoint         bool
-	SwaggerPoint       bool
-	StatusPoint        bool
-	MetricsPoint       bool
 }
 
 var _ RouterOptionsHolder = (*RouterOptions)(nil)
@@ -53,11 +42,8 @@ var _ RouterOptionsHolder = (*RouterOptions)(nil)
 func NewRouterOptions() *RouterOptions {
 	return &RouterOptions{
 		MaxRequestBodySize: DefaultRouterMaxRequestBodySize,
+		Mounts:             make([]*MountPoint, 0),
 		CORS:               NewCORSOptions(),
-		DebugPoint:         DefaultRouterDebugPoint,
-		SwaggerPoint:       DefaultRouterSwaggerPoint,
-		StatusPoint:        DefaultRouterStatusPoint,
-		MetricsPoint:       DefaultRouterMetricsPoint,
 	}
 }
 
@@ -115,27 +101,6 @@ func WithRouterSecurePaths[T RouterOptionsHolder](matchers *PathMatchers) Router
 	}
 }
 
-// WithRouterHealth задаёт агрегатор проверок состояния сервиса ([health.Health]).
-func WithRouterHealth[T RouterOptionsHolder](health *health.Health) RouterOption[T] {
-	return func(t T) {
-		t.GetOptions().Health = health
-	}
-}
-
-// WithRouterLivez задаёт функцию проверки жизнеспособности (liveness probe).
-func WithRouterLivez[T RouterOptionsHolder](probe LivezFunc) RouterOption[T] {
-	return func(t T) {
-		t.GetOptions().Livez = probe
-	}
-}
-
-// WithRouterReadyz задаёт функцию проверки готовности к приёму трафика (readiness probe).
-func WithRouterReadyz[T RouterOptionsHolder](probe ReadyzFunc) RouterOption[T] {
-	return func(t T) {
-		t.GetOptions().Readyz = probe
-	}
-}
-
 // WithRouterMaxRequestBodySize задаёт максимальный допустимый размер тела входящего HTTP-запроса в байтах.
 func WithRouterMaxRequestBodySize[T RouterOptionsHolder](size int) RouterOption[T] {
 	return func(t T) {
@@ -150,30 +115,13 @@ func WithRouterMiddlewares[T RouterOptionsHolder](middlewares ...func(http.Handl
 	}
 }
 
-// WithRouterDebugPoint включает или отключает регистрацию отладочных эндпоинтов (например, pprof).
-func WithRouterDebugPoint[T RouterOptionsHolder](enabled bool) RouterOption[T] {
+// WithRouterMount регистрирует монтируемый HTTP-обработчик по указанному префиксу пути
+// с опциональным списком разрешённых ролей RBAC.
+func WithRouterMount[T RouterOptionsHolder](mount *MountPoint) RouterOption[T] {
 	return func(t T) {
-		t.GetOptions().DebugPoint = enabled
-	}
-}
-
-// WithRouterSwaggerPoint включает или отключает регистрацию эндпоинтов Swagger / OpenAPI UI.
-func WithRouterSwaggerPoint[T RouterOptionsHolder](enabled bool) RouterOption[T] {
-	return func(t T) {
-		t.GetOptions().SwaggerPoint = enabled
-	}
-}
-
-// WithRouterStatusPoint включает или отключает регистрацию эндпоинтов состояния сервиса (health/livez/readyz).
-func WithRouterStatusPoint[T RouterOptionsHolder](enabled bool) RouterOption[T] {
-	return func(t T) {
-		t.GetOptions().StatusPoint = enabled
-	}
-}
-
-// WithRouterMetricsPoint включает или отключает регистрацию эндпоинта Prometheus-метрик.
-func WithRouterMetricsPoint[T RouterOptionsHolder](enabled bool) RouterOption[T] {
-	return func(t T) {
-		t.GetOptions().MetricsPoint = enabled
+		if utils.IsNil(mount) {
+			return
+		}
+		t.GetOptions().Mounts = append(t.GetOptions().Mounts, mount)
 	}
 }

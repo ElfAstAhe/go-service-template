@@ -6,60 +6,90 @@ import (
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/infra/metrics"
-	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/chi/v5/middleware"
 	"github.com/prometheus/client_golang/prometheus"
 	"go.opentelemetry.io/otel/trace"
 )
 
-// MetricsMiddleware осуществляет сквозной перехват REST/HTTP запросов для сбора
-// телеметрии объема трафика и гистограмм задержек (Latency) в формате Prometheus.
+// RoutePatternExtractor определяет функцию извлечения шаблона маршрута (например, "/api/v1/users/{id}")
+// из входящего HTTP-запроса для предотвращения High Cardinality в метриках.
+type RoutePatternExtractor func(r *http.Request) string
+
+// MetricsMiddleware возвращает унифицированный HTTP middleware для сбора Prometheus-метрик
+// количества запросов и гистограмм задержек (Latency) с поддержкой OpenMetrics Exemplars.
 //
-// 📊 Реализованные паттерны наблюдаемости (Observability):
-//  1. Агрегация путей по маскам роутера (Route Pattern) для предотвращения High Cardinality взрыва памяти.
-//  2. Инжекция OpenTelemetry TraceID прямо в гистограммы Prometheus (Паттерн OpenMetrics Exemplars)
-//     для бесшовной сквозной корреляции графиков и распределенных трейсов в UI Grafana.
-func MetricsMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Обертка для перехвата статус-кода и размера ответа стандартной библиотеки
-		ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
-		start := time.Now()
+// Параметр patternExtractor позволяет подключить любой роутер (chi, gorilla/mux, std ServeMux)
+// без привязки middleware к конкретной реализации маршрутизатора.
+func MetricsMiddleware(patternExtractor RoutePatternExtractor) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ww := newMetricsResponseWriter(w)
+			start := time.Now()
 
-		// Defer-барьер гарантирует запись метрик даже в случае аварийного завершения запроса
-		defer func() {
-			// 1. Получаем шаблон пути: /api/test/{id} вместо /api/test/123
-			path := chi.RouteContext(r.Context()).RoutePattern()
-			if path == "" {
-				path = "unknown"
-			}
+			defer func() {
+				var path string
+				if patternExtractor != nil {
+					path = patternExtractor(r)
+				}
+				if path == "" {
+					path = "unknown"
+				}
 
-			duration := time.Since(start).Seconds()
-			status := strconv.Itoa(ww.Status())
+				duration := time.Since(start).Seconds()
+				status := strconv.Itoa(ww.statusCode)
 
-			// 2. Вытаскиваем TraceID для Exemplar из контекста OpenTelemetry
-			var exemplar prometheus.Labels
-			if span := trace.SpanContextFromContext(r.Context()); span.IsSampled() {
-				exemplar = prometheus.Labels{"traceID": span.TraceID().String()}
-			}
+				var exemplar prometheus.Labels
+				if span := trace.SpanContextFromContext(r.Context()); span.IsSampled() {
+					exemplar = prometheus.Labels{"traceID": span.TraceID().String()}
+				}
 
-			// 3. Записываем Counter общего количества входящих запросов по методам и путям
-			metrics.HTTPRequestsTotal.WithLabelValues(r.Method, path, status).Inc()
+				metrics.HTTPRequestsTotal.WithLabelValues(r.Method, path, status).Inc()
 
-			// 4. Записываем Histogram с Exemplar (Senior-way) для детального анализа перцентилей Latency
-			observer := metrics.HTTPRequestDuration.WithLabelValues(r.Method, path)
-			if exemplar != nil {
-				// Динамически проверяем поддержку интерфейса ExemplarObserver текущим драйвером
-				if ex, ok := observer.(prometheus.ExemplarObserver); ok {
-					ex.ObserveWithExemplar(duration, exemplar)
+				observer := metrics.HTTPRequestDuration.WithLabelValues(r.Method, path)
+				if exemplar != nil {
+					if ex, ok := observer.(prometheus.ExemplarObserver); ok {
+						ex.ObserveWithExemplar(duration, exemplar)
+					} else {
+						observer.Observe(duration)
+					}
 				} else {
 					observer.Observe(duration)
 				}
-			} else {
-				observer.Observe(duration)
-			}
-		}()
+			}()
 
-		// Передаем управление следующему обработчику в каскаде HTTP-декораторов
-		next.ServeHTTP(ww, r)
-	})
+			next.ServeHTTP(ww, r)
+		})
+	}
+}
+
+type metricsResponseWriter struct {
+	http.ResponseWriter
+	statusCode  int
+	wroteHeader bool
+}
+
+func newMetricsResponseWriter(w http.ResponseWriter) *metricsResponseWriter {
+	return &metricsResponseWriter{
+		ResponseWriter: w,
+		statusCode:     http.StatusOK,
+	}
+}
+
+func (w *metricsResponseWriter) WriteHeader(code int) {
+	if !w.wroteHeader {
+		w.statusCode = code
+		w.wroteHeader = true
+		w.ResponseWriter.WriteHeader(code)
+	}
+}
+
+func (w *metricsResponseWriter) Write(b []byte) (int, error) {
+	if !w.wroteHeader {
+		w.WriteHeader(http.StatusOK)
+	}
+	return w.ResponseWriter.Write(b)
+}
+
+// Unwrap возвращает исходный [http.ResponseWriter] для совместимости с [http.ResponseController].
+func (w *metricsResponseWriter) Unwrap() http.ResponseWriter {
+	return w.ResponseWriter
 }

@@ -55,5 +55,5 @@ func TestPMs_Match_CorrectData_AllCases(t *testing.T) {
 func buildPMS() *PathMatchers {
 	pm1 := NewPathMatcher(http.MethodGet, "/", `^/[^/]*$`)
 	pm2 := NewPathMatcher(http.MethodPost, "/", `/$`)
-	return NewHTTPPathMatchers([]*PathMatcher{pm1, pm2})
+	return NewPathMatchers(pm1, pm2)
 }

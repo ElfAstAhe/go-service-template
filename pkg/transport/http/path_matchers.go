@@ -2,6 +2,8 @@ package http
 
 import (
 	"strings"
+
+	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
 // PathMatchers инкапсулирует в себе иерархический реестр сгруппированных по HTTP-методам
@@ -13,12 +15,16 @@ type PathMatchers struct {
 	WatchPaths map[string][]*PathMatcher // Карта бакетов, сопоставляющая HTTP-метод со срезом его RegEx-паттернов
 }
 
-// NewHTTPPathMatchers — фабричный конструктор коллективного реестра селекторов путей.
+// NewPathMatchers — фабричный конструктор коллективного реестра селекторов путей.
 // Выполняет автоматическую дедупликацию идентичных паттернов на этапе сборки графа зависимостей.
-func NewHTTPPathMatchers(matchers []*PathMatcher) *PathMatchers {
+func NewPathMatchers(matchers ...*PathMatcher) *PathMatchers {
 	watchPaths := make(map[string][]*PathMatcher)
 
 	for _, matcher := range matchers {
+		if utils.IsNil(matcher) {
+			continue
+		}
+
 		slice, ok := watchPaths[matcher.Method]
 		if !ok {
 			slice = make([]*PathMatcher, 0)
@@ -41,6 +47,10 @@ func NewHTTPPathMatchers(matchers []*PathMatcher) *PathMatchers {
 // Match выполняет быстрый иерархический поиск по реестру, проверяя, удовлетворяет ли
 // входящий URL-путь хотя бы одному зарегистрированному регулярному выражению для данного HTTP-метода.
 func (hpm *PathMatchers) Match(method string, path string) bool {
+	if utils.IsNil(hpm) || len(hpm.WatchPaths) == 0 {
+		return false
+	}
+
 	pms, ok := hpm.WatchPaths[method]
 	if !ok {
 		return false // Fast-Path: если для такого HTTP-метода роутов нет, мгновенно выходим
