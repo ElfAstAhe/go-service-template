@@ -19,6 +19,7 @@ const (
 // Любая прикладная структура опций, встроившая *RouterOptions, реализует этот интерфейс автоматически.
 type RouterOptionsHolder interface {
 	GetOptions() *RouterOptions
+	Validate() error
 }
 
 // RouterOption определяет строго типизированную функциональную опцию настройки роутера.

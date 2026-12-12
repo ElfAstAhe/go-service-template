@@ -3,8 +3,8 @@ package main
 import (
 	"os"
 
-	"github.com/ElfAstAhe/go-service-template/internal/app"
-	"github.com/ElfAstAhe/go-service-template/internal/config"
+	"github.com/ElfAstAhe/go-service-template/internal/example/app"
+	"github.com/ElfAstAhe/go-service-template/internal/example/config"
 	pkgapp "github.com/ElfAstAhe/go-service-template/pkg/app"
 )
 
