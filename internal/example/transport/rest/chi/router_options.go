@@ -12,7 +12,7 @@ import (
 type RouterOptions struct {
 	*http.RouterOptions
 	TestFacade  facade.Test
-	Test2Facade facade.Test2
+	Test2Facade facade.Test2Facade
 }
 
 var _ http.RouterOptionsHolder = (*RouterOptions)(nil)
@@ -42,15 +42,15 @@ func (ro *RouterOptions) Validate() error {
 	return nil
 }
 
-// WithTestFacade задаёт прикладной фасад [facade.Test] для обработчиков роутера.
-func WithTestFacade(testFacade facade.Test) http.RouterOption[*RouterOptions] {
+// WithRouterTestFacade задаёт прикладной фасад [facade.Test] для обработчиков роутера.
+func WithRouterTestFacade(testFacade facade.Test) http.RouterOption[*RouterOptions] {
 	return func(opts *RouterOptions) {
 		opts.TestFacade = testFacade
 	}
 }
 
-// WithTest2Facade задаёт прикладной фасад [facade.Test2] для обработчиков роутера.
-func WithTest2Facade(test2Facade facade.Test2) http.RouterOption[*RouterOptions] {
+// WithRouterTest2Facade задаёт прикладной фасад [facade.Test2] для обработчиков роутера.
+func WithRouterTest2Facade(test2Facade facade.Test2Facade) http.RouterOption[*RouterOptions] {
 	return func(opts *RouterOptions) {
 		opts.Test2Facade = test2Facade
 	}

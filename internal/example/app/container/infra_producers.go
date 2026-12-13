@@ -9,7 +9,7 @@ import (
 	"github.com/hellofresh/health-go/v5"
 )
 
-func (ic *InfraContainer) providerHealthMonitoring() (any, error) {
+func (ic *InfraContainer) producerHealthMonitoring() (any, error) {
 	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
 	if err != nil {
 		return nil, errs.NewContainerError(ic.GetName(), "provider: retrieve instance failed", err)
@@ -22,7 +22,7 @@ func (ic *InfraContainer) providerHealthMonitoring() (any, error) {
 		}),
 	)
 	if err != nil {
-		return nil, errs.NewContainerError(ic.GetName(), fmt.Sprintf("provider: initialize %s instance failed", InstanceHealthMonitoring), err)
+		return nil, errs.NewContainerError(ic.GetName(), fmt.Sprintf("producer: initialize %s instance failed", InstanceHealthMonitoring), err)
 	}
 
 	return res, nil

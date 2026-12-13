@@ -28,7 +28,9 @@ type BaseApplication struct {
 	cancel       context.CancelFunc     // Функция-триггер для атомарной отмены контекста и запуска остановки подов
 	wg           sync.WaitGroup         // WaitGroup контроля завершения системных горутин верхнего уровня
 	ready        *atomic.Bool           // Атомарный флаг готовности (Readiness) для интеграции с Kubernetes Health Probes
-	errRunners   chan error             // Канал ошибок запуска Runner
+	alive        *atomic.Bool
+	started      *atomic.Bool
+	errRunners   chan error // Канал ошибок запуска Runner
 }
 
 var _ Application = (*BaseApplication)(nil)
@@ -39,11 +41,13 @@ func NewBaseApplication(opts ...Option) *BaseApplication {
 	ctx, cancel := context.WithCancel(context.Background())
 
 	res := &BaseApplication{
-		conf:   config.NewDefaultAppConfig(config.DefaultAppEnv), // Загружаем константные дефолты таймаутов рантайма
-		ctx:    ctx,
-		cancel: cancel,
-		ready:  new(atomic.Bool),
-		logger: logger.GetLogger("base application"),
+		conf:    config.NewDefaultAppConfig(config.DefaultAppEnv), // Загружаем константные дефолты таймаутов рантайма
+		ctx:     ctx,
+		cancel:  cancel,
+		ready:   new(atomic.Bool),
+		alive:   new(atomic.Bool),
+		started: new(atomic.Bool),
+		logger:  logger.GetLogger("base application"),
 	}
 
 	// Применяем мутаторы конфигурации Fluent API
@@ -51,6 +55,8 @@ func NewBaseApplication(opts ...Option) *BaseApplication {
 		opt(res)
 	}
 	res.ready.Store(false)
+	res.alive.Store(false)
+	res.started.Store(false)
 
 	return res
 }
@@ -84,7 +90,9 @@ func (app *BaseApplication) Run() error {
 	go app.GracefulShutdown()
 
 	// Выставляем атомарный флаг готовности к приему трафика кластера
+	app.started.Store(true)
 	app.ready.Store(true)
+	app.alive.Store(true)
 	app.logger.Info("application is running and waiting for events")
 
 	// 3. Блокируем главный поток main.go, ожидая сигнала отмены корневого контекста
@@ -105,6 +113,8 @@ func (app *BaseApplication) Run() error {
 	// Ожидаем физического завершения всех зарегистрированных горутин верхнего уровня
 	app.logger.Info("application is waiting for runners stopped")
 	app.WaitForStop()
+
+	app.alive.Store(false)
 
 	// Смыли за собой
 	app.errRunners = nil
@@ -279,4 +289,14 @@ func (app *BaseApplication) GetConfig() *config.AppConfig {
 // IsReady возвращает атомарный статус готовности приложения (Readiness статус) для K8s Health Probes.
 func (app *BaseApplication) IsReady() bool {
 	return app.ready.Load()
+}
+
+// IsAlive возвращает атомарный статус жизнеспособности приложения (Liveness Probe) для Kubernetes.
+func (app *BaseApplication) IsAlive() bool {
+	return app.alive.Load()
+}
+
+// IsStarted возвращает атомарный статус завершения инициализации приложения (Startup Probe) для Kubernetes.
+func (app *BaseApplication) IsStarted() bool {
+	return app.started.Load()
 }

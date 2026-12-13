@@ -70,3 +70,35 @@ func ServerLaunch(server *http.Server, opts *ServerLaunchOptions) error {
 	log.Infof("%s http nonsecure listen at %s", launchOpts.RunnerInfo, addrInfo)
 	return server.ListenAndServe()
 }
+
+// BuildAuthSkipFunc формирует функцию-предикат пропуска аутентификации на основе списков
+// публичных (nonSecure) и защищённых (secure) матчеров путей [PathMatchers].
+//
+// Логика принятия решения (возвращает true, если аутентификацию для запроса нужно пропустить):
+//  1. Если путь совпал с nonSecure — возвращает true (явное исключение из проверки).
+//  2. Если задан secure (режим whitelist защищённых путей) — возвращает true для всех путей вне secure.
+//  3. Если оба параметра пусты или nil — возвращает nil.
+func BuildAuthSkipFunc(nonSecure, secure *PathMatchers) func(*http.Request) bool {
+	hasNonSecure := !utils.IsNil(nonSecure) && len(nonSecure.WatchPaths) > 0
+	hasSecure := !utils.IsNil(secure) && len(secure.WatchPaths) > 0
+
+	if !hasNonSecure && !hasSecure {
+		return nil
+	}
+
+	return func(r *http.Request) bool {
+		if r == nil || r.URL == nil {
+			return false
+		}
+
+		if hasNonSecure && nonSecure.Match(r.Method, r.URL.Path) {
+			return true
+		}
+
+		if hasSecure {
+			return !secure.Match(r.Method, r.URL.Path)
+		}
+
+		return false
+	}
+}

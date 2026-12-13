@@ -30,7 +30,7 @@ func (gc *GRPCContainer) serviceRegister(server *grpc.Server) error {
 }
 
 //goland:noinspection DuplicatedCode
-func (gc *GRPCContainer) providerTestGRPCService() (any, error) {
+func (gc *GRPCContainer) producerTestGRPCService() (any, error) {
 	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
 	if err != nil {
 		return nil, errs.NewContainerError(gc.GetName(), "provider: retrieve instance failed", err)
@@ -44,7 +44,7 @@ func (gc *GRPCContainer) providerTestGRPCService() (any, error) {
 }
 
 //goland:noinspection DuplicatedCode
-func (gc *GRPCContainer) providerTest2GRPCService() (any, error) {
+func (gc *GRPCContainer) producerTest2GRPCService() (any, error) {
 	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
 	if err != nil {
 		return nil, errs.NewContainerError(gc.GetName(), "provider: retrieve instance failed", err)
@@ -58,7 +58,7 @@ func (gc *GRPCContainer) providerTest2GRPCService() (any, error) {
 }
 
 //goland:noinspection DuplicatedCode
-func (gc *GRPCContainer) providerGRPCRunner() (any, error) {
+func (gc *GRPCContainer) producerGRPCRunner() (any, error) {
 	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
 	if err != nil {
 		return nil, errs.NewContainerError(gc.GetName(), "provider: retrieve instance failed", err)
@@ -70,7 +70,7 @@ func (gc *GRPCContainer) providerGRPCRunner() (any, error) {
 		pkggrpc.WithServiceRegister(gc.serviceRegister),
 	)
 	if err != nil {
-		return nil, errs.NewContainerError(gc.GetName(), fmt.Sprintf("provider: create %s failed", InstanceGRPCRunner), err)
+		return nil, errs.NewContainerError(gc.GetName(), fmt.Sprintf("producer: create %s failed", InstanceGRPCRunner), err)
 	}
 
 	return runner, nil

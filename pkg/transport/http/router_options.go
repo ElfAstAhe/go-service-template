@@ -30,7 +30,7 @@ type RouterOption[T RouterOptionsHolder] func(T)
 type RouterOptions struct {
 	MaxRequestBodySize int
 	AuthProviders      []*auth.HTTPAuthProvider
-	Middlewares        []func(http.Handler) http.Handler
+	Middlewares        []any
 	Mounts             []*MountPoint
 	CORS               *CORSOptions
 	NonSecurePaths     *PathMatchers
@@ -43,6 +43,7 @@ var _ RouterOptionsHolder = (*RouterOptions)(nil)
 func NewRouterOptions() *RouterOptions {
 	return &RouterOptions{
 		MaxRequestBodySize: DefaultRouterMaxRequestBodySize,
+		Middlewares:        make([]any, 0),
 		Mounts:             make([]*MountPoint, 0),
 		CORS:               NewCORSOptions(),
 	}
@@ -109,10 +110,13 @@ func WithRouterMaxRequestBodySize[T RouterOptionsHolder](size int) RouterOption[
 	}
 }
 
-// WithRouterMiddlewares задаёт пользовательский конвейер HTTP middleware, заменяющий конвейер по умолчанию.
-func WithRouterMiddlewares[T RouterOptionsHolder](middlewares ...func(http.Handler) http.Handler) RouterOption[T] {
+// WithRouterMiddleware задаёт пользовательский конвейер HTTP middleware, заменяющий конвейер по умолчанию.
+func WithRouterMiddleware[T RouterOptionsHolder](middleware func(http.Handler) http.Handler) RouterOption[T] {
 	return func(t T) {
-		t.GetOptions().Middlewares = slices.Clone(middlewares)
+		if utils.IsNil(middleware) {
+			return
+		}
+		t.GetOptions().Middlewares = append(t.GetOptions().Middlewares, middleware)
 	}
 }
 

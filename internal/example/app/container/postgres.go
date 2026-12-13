@@ -46,12 +46,12 @@ func NewPgContainer(
 func (pc *PgContainer) Init(initCtx context.Context) error {
 	// add providers
 	err := errors.Join(
-		pc.RegisterProvider(InstanceDB, pc.providerDB),
-		pc.RegisterProvider(InstanceDBErrorDecipher, pc.providerDBErrorDecipher),
-		pc.RegisterProvider(InstanceDBExecutor, pc.providerDBExecutor),
-		pc.RegisterProvider(InstanceDBMigrator, pc.providerDBMigrator),
-		pc.RegisterProvider(InstanceTM, pc.providerTM),
-		pc.RegisterProvider(InstanceTMOpts, pc.providerTMOpts),
+		pc.RegisterProvider(InstanceDB, pc.producerDB),
+		pc.RegisterProvider(InstanceDBErrorDecipher, pc.producerDBErrorDecipher),
+		pc.RegisterProvider(InstanceDBExecutor, pc.producerDBExecutor),
+		pc.RegisterProvider(InstanceDBMigrator, pc.producerDBMigrator),
+		pc.RegisterProvider(InstanceTM, pc.producerTM),
+		pc.RegisterProvider(InstanceTMOpts, pc.producerTMOpts),
 	)
 	if err != nil {
 		return errs.NewContainerError(pc.GetName(), "container init: register providers failed", err)

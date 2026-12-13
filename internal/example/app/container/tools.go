@@ -9,30 +9,37 @@ import (
 )
 
 const (
-	InstanceJWTExtractor string = "JWT-extractor"
+	InstanceJWTExtractor  string = "JWT-extractor"
+	InstanceHTTPExtractor string = "HTTP-extractor"
+	InstanceGRPCExtractor string = "GRPC-extractor"
 )
 
 // ToolsContainer utils and helpers instances
 type ToolsContainer struct {
-	*container.BaseContainer
+	*container.BaseLazyContainer
 }
 
 var _ container.Container = (*ToolsContainer)(nil)
+var _ container.LazyContainer = (*ToolsContainer)(nil)
 
 func NewToolsContainer(
 	orchestrator container.Orchestrator,
 ) *ToolsContainer {
 	return &ToolsContainer{
-		BaseContainer: container.NewBaseContainer(
-			container.WithName(ToolsContainerName),
-			container.WithOrchestrator(orchestrator),
+		BaseLazyContainer: container.NewBaseLazyContainer(
+			container.WithLazyName(ToolsContainerName),
+			container.WithLazyOrchestrator(orchestrator),
 		),
 	}
 }
 
 func (tc *ToolsContainer) Init(ctx context.Context) error {
 	// add providers
-	err := errors.Join()
+	err := errors.Join(
+		tc.RegisterProvider(InstanceJWTExtractor, tc.producerJWTExtractor),
+		tc.RegisterProvider(InstanceHTTPExtractor, tc.producerHTTPExtractor),
+		tc.RegisterProvider(InstanceGRPCExtractor, tc.producerGRPCExtractor),
+	)
 	if err != nil {
 		return errs.NewContainerError(tc.GetName(), "container init: register providers failed", err)
 	}

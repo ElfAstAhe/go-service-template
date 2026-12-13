@@ -41,12 +41,12 @@ func NewRepositoryContainer(
 //goland:noinspection DuplicatedCode
 func (rc *RepositoryContainer) Init(ctx context.Context) error {
 	err := errors.Join(
-		rc.RegisterProvider(InstanceTestRepo, rc.providerTestRepository),
-		rc.RegisterProvider(InstanceTest2Repo, rc.providerTest2Repository),
-		rc.RegisterProvider(InstanceTestMetrics, rc.providerTestMetrics),
-		rc.RegisterProvider(InstanceTest2Metrics, rc.providerTest2Metrics),
-		rc.RegisterProvider(InstanceTestTrace, rc.providerTestTrace),
-		rc.RegisterProvider(InstanceTest2Trace, rc.providerTest2Trace),
+		rc.RegisterProvider(InstanceTestRepo, rc.producerTestRepository),
+		rc.RegisterProvider(InstanceTest2Repo, rc.producerTest2Repository),
+		rc.RegisterProvider(InstanceTestMetrics, rc.producerTestMetrics),
+		rc.RegisterProvider(InstanceTest2Metrics, rc.producerTest2Metrics),
+		rc.RegisterProvider(InstanceTestTrace, rc.producerTestTrace),
+		rc.RegisterProvider(InstanceTest2Trace, rc.producerTest2Trace),
 	)
 	if err != nil {
 		return errs.NewContainerError(rc.GetName(), "container init: register providers failed", err)

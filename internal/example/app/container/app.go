@@ -7,10 +7,11 @@ import (
 )
 
 const (
-	InstanceApplication       string = "application"
-	InstanceApplicationReady  string = "application-ready"
-	InstanceApplicationHealth string = "application-health"
-	InstanceConfig            string = "config"
+	InstanceApplication         string = "application"
+	InstanceApplicationReadyz   string = "application-readyz"
+	InstanceApplicationLivez    string = "application-livez"
+	InstanceApplicationStartupz string = "application-startupz"
+	InstanceConfig              string = "config"
 )
 
 type AppContainer struct {

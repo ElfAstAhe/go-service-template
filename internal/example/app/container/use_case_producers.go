@@ -10,7 +10,7 @@ import (
 	pkguc "github.com/ElfAstAhe/go-service-template/pkg/usecase"
 )
 
-func (ucc *UseCaseContainer) providerUnitOfWork() (any, error) {
+func (ucc *UseCaseContainer) producerUnitOfWork() (any, error) {
 	tmInst, err := container.GetInstance[db.TransactionManager](InstanceTM)
 	if err != nil {
 		return nil, errs.NewContainerError(ucc.GetName(), "provider: retrieve instance failed", err)
@@ -24,7 +24,7 @@ func (ucc *UseCaseContainer) providerUnitOfWork() (any, error) {
 }
 
 //goland:noinspection DuplicatedCode
-func (ucc *UseCaseContainer) providerTestGetUC() (any, error) {
+func (ucc *UseCaseContainer) producerTestGetUC() (any, error) {
 	repoTest, err := container.GetInstance[domain.TestRepository](InstanceTestRepo)
 	if err != nil {
 		return nil, errs.NewContainerError(ucc.GetName(), "provider: retrieve instance failed", err)
@@ -33,7 +33,7 @@ func (ucc *UseCaseContainer) providerTestGetUC() (any, error) {
 	return usecase.NewTestGet(repoTest), nil
 }
 
-func (ucc *UseCaseContainer) providerTestGetByCodeUC() (any, error) {
+func (ucc *UseCaseContainer) producerTestGetByCodeUC() (any, error) {
 	repoTest, err := container.GetInstance[domain.TestRepository](InstanceTestRepo)
 	if err != nil {
 		return nil, errs.NewContainerError(ucc.GetName(), "provider: retrieve instance failed", err)
@@ -42,7 +42,7 @@ func (ucc *UseCaseContainer) providerTestGetByCodeUC() (any, error) {
 	return usecase.NewTestGetByCode(repoTest), nil
 }
 
-func (ucc *UseCaseContainer) providerTestListUC() (any, error) {
+func (ucc *UseCaseContainer) producerTestListUC() (any, error) {
 	repoTest, err := container.GetInstance[domain.TestRepository](InstanceTestRepo)
 	if err != nil {
 		return nil, errs.NewContainerError(ucc.GetName(), "provider: retrieve instance failed", err)
@@ -52,7 +52,7 @@ func (ucc *UseCaseContainer) providerTestListUC() (any, error) {
 }
 
 //goland:noinspection DuplicatedCode
-func (ucc *UseCaseContainer) providerTestSaveUC() (any, error) {
+func (ucc *UseCaseContainer) producerTestSaveUC() (any, error) {
 	uwInst, err := container.GetInstance[pkgdom.UnitOfWork](InstanceUnitOfWork)
 	if err != nil {
 		return nil, errs.NewContainerError(ucc.GetName(), "provider: retrieve instance failed", err)
@@ -66,7 +66,7 @@ func (ucc *UseCaseContainer) providerTestSaveUC() (any, error) {
 }
 
 //goland:noinspection DuplicatedCode
-func (ucc *UseCaseContainer) providerTestDeleteUC() (any, error) {
+func (ucc *UseCaseContainer) producerTestDeleteUC() (any, error) {
 	uwInst, err := container.GetInstance[pkgdom.UnitOfWork](InstanceUnitOfWork)
 	if err != nil {
 		return nil, errs.NewContainerError(ucc.GetName(), "provider: retrieve instance failed", err)
@@ -79,7 +79,7 @@ func (ucc *UseCaseContainer) providerTestDeleteUC() (any, error) {
 	return usecase.NewTestDeleteUseCase(uwInst, repoTest), nil
 }
 
-func (ucc *UseCaseContainer) providerTest2GetUC() (any, error) {
+func (ucc *UseCaseContainer) producerTest2GetUC() (any, error) {
 	repoInst, err := container.GetInstance[domain.Test2Repository](InstanceTest2Trace)
 	if err != nil {
 		return nil, errs.NewContainerError(ucc.GetName(), "provider: retrieve instance failed", err)
@@ -88,7 +88,7 @@ func (ucc *UseCaseContainer) providerTest2GetUC() (any, error) {
 	return usecase.NewTest2Get(repoInst), nil
 }
 
-func (ucc *UseCaseContainer) providerTest2GetByCodeUC() (any, error) {
+func (ucc *UseCaseContainer) producerTest2GetByCodeUC() (any, error) {
 	repoInst, err := container.GetInstance[domain.Test2Repository](InstanceTest2Trace)
 	if err != nil {
 		return nil, errs.NewContainerError(ucc.GetName(), "provider: retrieve instance failed", err)
@@ -97,7 +97,7 @@ func (ucc *UseCaseContainer) providerTest2GetByCodeUC() (any, error) {
 	return usecase.NewTest2GetByCode(repoInst), nil
 }
 
-func (ucc *UseCaseContainer) providerTest2ListUC() (any, error) {
+func (ucc *UseCaseContainer) producerTest2ListUC() (any, error) {
 	repoInst, err := container.GetInstance[domain.Test2Repository](InstanceTest2Trace)
 	if err != nil {
 		return nil, errs.NewContainerError(ucc.GetName(), "provider: retrieve instance failed", err)
@@ -106,7 +106,7 @@ func (ucc *UseCaseContainer) providerTest2ListUC() (any, error) {
 	return usecase.NewTest2List(repoInst), nil
 }
 
-func (ucc *UseCaseContainer) providerTest2SaveUC() (any, error) {
+func (ucc *UseCaseContainer) producerTest2SaveUC() (any, error) {
 	uwInst, err := container.GetInstance[pkgdom.UnitOfWork](InstanceUnitOfWork)
 	if err != nil {
 		return nil, errs.NewContainerError(ucc.GetName(), "provider: retrieve instance failed", err)
@@ -119,7 +119,7 @@ func (ucc *UseCaseContainer) providerTest2SaveUC() (any, error) {
 	return usecase.NewTest2Save(uwInst, repoInst), nil
 }
 
-func (ucc *UseCaseContainer) providerTest2DeleteUC() (any, error) {
+func (ucc *UseCaseContainer) producerTest2DeleteUC() (any, error) {
 	uwInst, err := container.GetInstance[pkgdom.UnitOfWork](InstanceUnitOfWork)
 	if err != nil {
 		return nil, errs.NewContainerError(ucc.GetName(), "provider: retrieve instance failed", err)

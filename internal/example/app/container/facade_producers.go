@@ -8,7 +8,7 @@ import (
 )
 
 //goland:noinspection DuplicatedCode
-func (fc *FacadeContainer) providerTestFacade() (any, error) {
+func (fc *FacadeContainer) producerTestFacade() (any, error) {
 	getUC, err := container.GetInstance[usecase.TestGetUseCase](InstanceTestGetUC)
 	if err != nil {
 		return nil, errs.NewContainerError(fc.GetName(), "provider: retrieve instance failed", err)
@@ -34,7 +34,7 @@ func (fc *FacadeContainer) providerTestFacade() (any, error) {
 }
 
 //goland:noinspection DuplicatedCode
-func (fc *FacadeContainer) providerTest2Facade() (any, error) {
+func (fc *FacadeContainer) producerTest2Facade() (any, error) {
 	getUC, err := container.GetInstance[usecase.Test2GetUseCase](InstanceTest2GetUC)
 	if err != nil {
 		return nil, errs.NewContainerError(fc.GetName(), "provider: retrieve instance failed", err)

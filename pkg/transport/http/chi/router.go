@@ -1,6 +1,7 @@
 package chi
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
 
@@ -88,8 +89,24 @@ func (r *Router) init() error {
 }
 
 func (r *Router) setupMiddleware() error {
-	if len(r.opts.Middlewares) > 0 {
-		r.router.Use(r.opts.Middlewares...)
+	for _, item := range r.opts.Middlewares {
+		if utils.IsNil(item) {
+			continue
+		}
+		switch mw := item.(type) {
+		case func(http.Handler) http.Handler:
+			r.router.Use(mw)
+		case MiddlewareBuilder:
+			if built := mw(r); built != nil {
+				r.router.Use(built)
+			}
+		case func(*Router) func(http.Handler) http.Handler:
+			if built := mw(r); built != nil {
+				r.router.Use(built)
+			}
+		default:
+			return errs.NewInvalidArgumentError("middlewares", fmt.Sprintf("unsupported middleware type: %T", item))
+		}
 	}
 
 	return nil

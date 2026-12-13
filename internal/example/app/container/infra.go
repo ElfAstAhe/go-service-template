@@ -33,7 +33,7 @@ func NewInfraContainer(
 //goland:noinspection GoUnusedParameter
 func (ic *InfraContainer) Init(ctx context.Context) error {
 	err := errors.Join(
-		ic.RegisterProvider(InstanceHealthMonitoring, ic.providerHealthMonitoring),
+		ic.RegisterProvider(InstanceHealthMonitoring, ic.producerHealthMonitoring),
 	)
 	if err != nil {
 		return errs.NewContainerError(ic.GetName(), "container init: register providers failed", err)

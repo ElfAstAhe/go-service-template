@@ -35,9 +35,9 @@ func NewGRPCContainer(
 
 func (gc *GRPCContainer) Init(initCtx context.Context) error {
 	err := errors.Join(
-		gc.RegisterProvider(InstanceTestGRPCService, gc.providerTestGRPCService),
-		gc.RegisterProvider(InstanceTest2GRPCService, gc.providerTest2GRPCService),
-		gc.RegisterProvider(InstanceGRPCRunner, gc.providerGRPCRunner),
+		gc.RegisterProvider(InstanceTestGRPCService, gc.producerTestGRPCService),
+		gc.RegisterProvider(InstanceTest2GRPCService, gc.producerTest2GRPCService),
+		gc.RegisterProvider(InstanceGRPCRunner, gc.producerGRPCRunner),
 	)
 	if err != nil {
 		return errs.NewContainerError(gc.GetName(), "container init: register providers failed", err)

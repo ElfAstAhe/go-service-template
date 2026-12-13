@@ -9,7 +9,8 @@ import (
 )
 
 const (
-	InstanceJWTAuthenticator string = "JWT-authenticator"
+	InstanceJWTAuthenticator    string = "jwt-authenticator"
+	InstanceHTTPJWTAuthProvider string = "http-jwt-auth-provider"
 )
 
 type AuthContainer struct {
@@ -32,7 +33,8 @@ func NewAuthContainer(
 
 func (ac *AuthContainer) Init(ctx context.Context) error {
 	err := errors.Join(
-		ac.RegisterProvider(InstanceJWTAuthenticator, ac.providerJWTAuthenticator),
+		ac.RegisterProvider(InstanceJWTAuthenticator, ac.producerJWTAuthenticator),
+		ac.RegisterProvider(InstanceHTTPJWTAuthProvider, ac.producerHTTPJWTAuthProvider),
 	)
 	if err != nil {
 		return errs.NewContainerError(ac.GetName(), "container init: register providers failed", err)

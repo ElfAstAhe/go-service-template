@@ -10,8 +10,9 @@ import (
 )
 
 const (
-	InstanceHTTPChiRouter string = "http-chi-router"
-	InstanceHTTPRunner    string = "http-runner"
+	InstanceHTTPChiRouterOptions string = "chi-router-options"
+	InstanceHTTPChiRouter        string = "http-chi-router"
+	InstanceHTTPRunner           string = "http-runner"
 )
 
 type HTTPContainer struct {
@@ -34,9 +35,9 @@ func NewHTTPContainer(
 
 func (hc *HTTPContainer) Init(initCtx context.Context) error {
 	err := errors.Join(
+		hc.RegisterProvider(InstanceHTTPChiRouterOptions, hc.providerChiRouterOptions),
 		hc.RegisterProvider(InstanceHTTPChiRouter, hc.providerChiRouter),
 		hc.RegisterProvider(InstanceHTTPRunner, hc.providerHTTPRunner),
-		hc.RegisterProvider(InstanceHTTPChiRouterOptions, hc.providerChiRouterOptions),
 	)
 	if err != nil {
 		return errs.NewContainerError(hc.GetName(), "container init: register providers failed", err)

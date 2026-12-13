@@ -60,7 +60,9 @@ func (app *Application) Init() error {
 	}
 	err = errors.Join(
 		appCnt.RegisterInstance(container.InstanceApplication, app),
-		appCnt.RegisterInstance(container.InstanceApplicationReady, app.IsReady),
+		appCnt.RegisterInstance(container.InstanceApplicationReadyz, app.IsReady),
+		appCnt.RegisterInstance(container.InstanceApplicationLivez, app.IsAlive),
+		appCnt.RegisterInstance(container.InstanceApplicationStartupz, app.IsStarted),
 	)
 	if err != nil {
 		return errs.NewCommonError("app init", err)

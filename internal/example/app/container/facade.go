@@ -33,8 +33,8 @@ func NewFacadeContainer(
 
 func (fc *FacadeContainer) Init(ctx context.Context) error {
 	err := errors.Join(
-		fc.RegisterProvider(InstanceTestFacade, fc.providerTestFacade),
-		fc.RegisterProvider(InstanceTest2Facade, fc.providerTest2Facade),
+		fc.RegisterProvider(InstanceTestFacade, fc.producerTestFacade),
+		fc.RegisterProvider(InstanceTest2Facade, fc.producerTest2Facade),
 	)
 	if err != nil {
 		return errs.NewContainerError(fc.GetName(), "container init: register providers failed", err)

@@ -42,17 +42,17 @@ func NewUseCaseContainer(
 
 func (ucc *UseCaseContainer) Init(ctx context.Context) error {
 	err := errors.Join(
-		ucc.RegisterProvider(InstanceUnitOfWork, ucc.providerUnitOfWork),
-		ucc.RegisterProvider(InstanceTestGetUC, ucc.providerTestGetUC),
-		ucc.RegisterProvider(InstanceTestGetByCodeUC, ucc.providerTestGetByCodeUC),
-		ucc.RegisterProvider(InstanceTestListUC, ucc.providerTestListUC),
-		ucc.RegisterProvider(InstanceTestSaveUC, ucc.providerTestSaveUC),
-		ucc.RegisterProvider(InstanceTestDeleteUC, ucc.providerTestDeleteUC),
-		ucc.RegisterProvider(InstanceTest2GetUC, ucc.providerTest2GetUC),
-		ucc.RegisterProvider(InstanceTest2GetByCodeUC, ucc.providerTest2GetByCodeUC),
-		ucc.RegisterProvider(InstanceTest2ListUC, ucc.providerTest2ListUC),
-		ucc.RegisterProvider(InstanceTest2SaveUC, ucc.providerTest2SaveUC),
-		ucc.RegisterProvider(InstanceTest2DeleteUC, ucc.providerTest2DeleteUC),
+		ucc.RegisterProvider(InstanceUnitOfWork, ucc.producerUnitOfWork),
+		ucc.RegisterProvider(InstanceTestGetUC, ucc.producerTestGetUC),
+		ucc.RegisterProvider(InstanceTestGetByCodeUC, ucc.producerTestGetByCodeUC),
+		ucc.RegisterProvider(InstanceTestListUC, ucc.producerTestListUC),
+		ucc.RegisterProvider(InstanceTestSaveUC, ucc.producerTestSaveUC),
+		ucc.RegisterProvider(InstanceTestDeleteUC, ucc.producerTestDeleteUC),
+		ucc.RegisterProvider(InstanceTest2GetUC, ucc.producerTest2GetUC),
+		ucc.RegisterProvider(InstanceTest2GetByCodeUC, ucc.producerTest2GetByCodeUC),
+		ucc.RegisterProvider(InstanceTest2ListUC, ucc.producerTest2ListUC),
+		ucc.RegisterProvider(InstanceTest2SaveUC, ucc.producerTest2SaveUC),
+		ucc.RegisterProvider(InstanceTest2DeleteUC, ucc.producerTest2DeleteUC),
 	)
 	if err != nil {
 		return errs.NewContainerError(ucc.GetName(), "container init: register providers failed", err)

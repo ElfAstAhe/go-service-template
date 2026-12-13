@@ -13,7 +13,7 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
-func (rc *RepositoryContainer) providerTestRepository() (any, error) {
+func (rc *RepositoryContainer) producerTestRepository() (any, error) {
 	errDecipherInst, err := container.GetInstance[db.ErrorDecipher](InstanceDBErrorDecipher)
 	if err != nil {
 		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
@@ -24,14 +24,14 @@ func (rc *RepositoryContainer) providerTestRepository() (any, error) {
 	}
 	res, err := postgres.NewTestRepository(execInst, errDecipherInst)
 	if err != nil {
-		return nil, errs.NewContainerError(rc.GetName(), fmt.Sprintf("provider: create [%s] repo instance failed", InstanceTestRepo), err)
+		return nil, errs.NewContainerError(rc.GetName(), fmt.Sprintf("producer: create [%s] repo instance failed", InstanceTestRepo), err)
 	}
 
 	return res, nil
 }
 
 //goland:noinspection DuplicatedCode
-func (rc *RepositoryContainer) providerTest2Repository() (any, error) {
+func (rc *RepositoryContainer) producerTest2Repository() (any, error) {
 	dbInst, err := container.GetInstance[db.DB](InstanceDB)
 	if err != nil {
 		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
@@ -46,13 +46,13 @@ func (rc *RepositoryContainer) providerTest2Repository() (any, error) {
 	}
 	res, err := repository.NewTest2(dbInst.GetDriver(), execInst, errDecipherInst)
 	if err != nil {
-		return nil, errs.NewContainerError(rc.GetName(), fmt.Sprintf("provider: create [%s] repo instance failed", InstanceTestRepo), err)
+		return nil, errs.NewContainerError(rc.GetName(), fmt.Sprintf("producer: create [%s] repo instance failed", InstanceTestRepo), err)
 	}
 
 	return res, nil
 }
 
-func (rc *RepositoryContainer) providerTestMetrics() (any, error) {
+func (rc *RepositoryContainer) producerTestMetrics() (any, error) {
 	repoInst, err := container.GetInstance[domain.TestRepository](InstanceTestRepo)
 	if err != nil {
 		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
@@ -61,7 +61,7 @@ func (rc *RepositoryContainer) providerTestMetrics() (any, error) {
 	return metrics.NewTestRepository(repoInst), nil
 }
 
-func (rc *RepositoryContainer) providerTest2Metrics() (any, error) {
+func (rc *RepositoryContainer) producerTest2Metrics() (any, error) {
 	repoInst, err := container.GetInstance[domain.Test2Repository](InstanceTest2Repo)
 	if err != nil {
 		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
@@ -70,7 +70,7 @@ func (rc *RepositoryContainer) providerTest2Metrics() (any, error) {
 	return metrics.NewTest2Repository(repoInst), nil
 }
 
-func (rc *RepositoryContainer) providerTestTrace() (any, error) {
+func (rc *RepositoryContainer) producerTestTrace() (any, error) {
 	metricsInst, err := container.GetInstance[domain.TestRepository](InstanceTestMetrics)
 	if err != nil {
 		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
@@ -79,7 +79,7 @@ func (rc *RepositoryContainer) providerTestTrace() (any, error) {
 	return trace.NewTestRepository(metricsInst), nil
 }
 
-func (rc *RepositoryContainer) providerTest2Trace() (any, error) {
+func (rc *RepositoryContainer) producerTest2Trace() (any, error) {
 	metricsInst, err := container.GetInstance[domain.Test2Repository](InstanceTest2Metrics)
 	if err != nil {
 		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
