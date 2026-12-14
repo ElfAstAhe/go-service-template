@@ -18,6 +18,14 @@ import (
 	"github.com/riandyrn/otelchi"
 )
 
+func (hc *HTTPContainer) producerNonSecurePaths() (any, error) {
+	return pkghttp.NewPathMatchers(pkghttp.BuildDefaultNonSecurePathMatchers()...), nil
+}
+
+func (hc *HTTPContainer) producerSecurePaths() (any, error) {
+	return pkghttp.NewPathMatchers(pkghttp.BuildDefaultSecurePathMatchers()...), nil
+}
+
 func (hc *HTTPContainer) producerChiRouterOptions() (any, error) {
 	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
 	if err != nil {
@@ -46,6 +54,14 @@ func (hc *HTTPContainer) producerChiRouterOptions() (any, error) {
 	healthInst, err := container.GetInstance[*health.Health](InstanceHealthMonitoring)
 	if err != nil {
 		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceHealthMonitoring), err)
+	}
+	nonSecurePathsInst, err := container.GetInstance[*pkghttp.PathMatchers](InstanceHTTPNonSecurePaths)
+	if err != nil {
+		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceHTTPNonSecurePaths), err)
+	}
+	securePathsInst, err := container.GetInstance[*pkghttp.PathMatchers](InstanceHTTPSecurePaths)
+	if err != nil {
+		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceHTTPSecurePaths), err)
 	}
 
 	// Собираем настройки
@@ -89,6 +105,9 @@ func (hc *HTTPContainer) producerChiRouterOptions() (any, error) {
 		pkghttp.WithRouterMount[*apphttpchi.RouterOptions](pkghttpchi.BuildMountDebug(pkghttp.DefaultMountPathDebug, domain.RoleAdmin, domain.RoleOps)),
 		//
 		pkghttp.WithRouterMaxRequestBodySize[*apphttpchi.RouterOptions](confInst.HTTP.MaxRequestBodySize),
+		pkghttp.WithRouterSkipAuth[*apphttpchi.RouterOptions](pkghttp.BuildAuthSkipFunc(nonSecurePathsInst, securePathsInst)),
+		pkghttp.WithRouterNonSecurePaths[*apphttpchi.RouterOptions](nonSecurePathsInst),
+		pkghttp.WithRouterSecurePaths[*apphttpchi.RouterOptions](securePathsInst),
 	}
 	// ToDo: implement
 
@@ -96,8 +115,8 @@ func (hc *HTTPContainer) producerChiRouterOptions() (any, error) {
 }
 
 //goland:noinspection DuplicatedCode
-func (hc *HTTPContainer) providerChiRouter() (any, error) {
-	routerOptsInst, err := container.GetInstance[[]http.RouterOption[*apphttpchi.RouterOptions]](InstanceHTTPChiRouterOptions)
+func (hc *HTTPContainer) producerChiRouter() (any, error) {
+	routerOptsInst, err := container.GetInstance[[]pkghttp.RouterOption[*apphttpchi.RouterOptions]](InstanceHTTPChiRouterOptions)
 	if err != nil {
 		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceHTTPChiRouterOptions), err)
 	}
@@ -111,24 +130,43 @@ func (hc *HTTPContainer) providerChiRouter() (any, error) {
 }
 
 //goland:noinspection DuplicatedCode
-func (hc *HTTPContainer) providerHTTPRunner() (any, error) {
+func (hc *HTTPContainer) producerHTTPRunner() (any, error) {
 	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
 	if err != nil {
-		return nil, errs.NewContainerError(hc.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceConfig), err)
 	}
-	routerInst, err := container.GetInstance[http.Router](InstanceHTTPChiRouter)
+	routerInst, err := container.GetInstance[pkghttp.Router](InstanceHTTPChiRouter)
 	if err != nil {
-		return nil, errs.NewContainerError(hc.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceHTTPChiRouter), err)
 	}
 
-	runner, err := http.NewRunner(
-		http.WithName("main-http-server"),
-		http.WithConfig(confInst.HTTP),
-		http.WithRouter(routerInst),
+	res, err := pkghttp.NewRunner[*pkghttp.ServerOptions](
+		pkghttp.WithRunnerName[*pkghttp.ServerOptions]("http-runner"),
+		pkghttp.WithRunnerServerProducer[*pkghttp.ServerOptions](pkghttp.ServerFactory),
+		pkghttp.WithRunnerServerLauncher[*pkghttp.ServerOptions](pkghttp.ServerLaunch),
+		pkghttp.WithRunnerShutdownTimeout[*pkghttp.ServerOptions](confInst.HTTP.ShutdownTimeout),
+		pkghttp.WithRunnerServerOptions[*pkghttp.ServerOptions](
+			pkghttp.NewServerOptions,
+			pkghttp.WithServerAddress[*pkghttp.ServerOptions](confInst.HTTP.Address),
+			pkghttp.WithServerRouter[*pkghttp.ServerOptions](routerInst),
+			pkghttp.WithServerReadTimeout[*pkghttp.ServerOptions](confInst.HTTP.ReadTimeout),
+			pkghttp.WithServerReadHeaderTimeout[*pkghttp.ServerOptions](confInst.HTTP.ReadHeaderTimeout),
+			pkghttp.WithServerWriteTimeout[*pkghttp.ServerOptions](confInst.HTTP.WriteTimeout),
+			pkghttp.WithServerIdleTimeout[*pkghttp.ServerOptions](confInst.HTTP.IdleTimeout),
+			pkghttp.WithServerMaxHeaderBytes[*pkghttp.ServerOptions](confInst.HTTP.MaxHeaderBytes),
+			//pkghttp.WithServerTLSConfig[*pkghttp.ServerOptions](nil),
+		),
+		pkghttp.WithRunnerLaunchOptions[*pkghttp.ServerOptions](
+			pkghttp.WithLaunchSecure(confInst.HTTP.Secure),
+			pkghttp.WithLaunchPrivateKeyPath(confInst.HTTP.PrivateKeyPath),
+			pkghttp.WithLaunchCertificatePath(confInst.HTTP.CertificatePath),
+			pkghttp.WithLaunchAddressInfo(confInst.HTTP.Address),
+			pkghttp.WithLaunchRunnerInfo("http-runner"),
+		),
 	)
 	if err != nil {
-		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: create %s failed", InstanceHTTPRunner), err)
+		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("producer: create %s failed", InstanceHTTPRunner), err)
 	}
 
-	return runner, nil
+	return res, nil
 }

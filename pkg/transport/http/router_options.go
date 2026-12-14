@@ -35,6 +35,7 @@ type RouterOptions struct {
 	CORS               *CORSOptions
 	NonSecurePaths     *PathMatchers
 	SecurePaths        *PathMatchers
+	SkipAuth           func(*http.Request) bool
 }
 
 var _ RouterOptionsHolder = (*RouterOptions)(nil)
@@ -128,5 +129,13 @@ func WithRouterMount[T RouterOptionsHolder](mount *MountPoint) RouterOption[T] {
 			return
 		}
 		t.GetOptions().Mounts = append(t.GetOptions().Mounts, mount)
+	}
+}
+
+// WithRouterSkipAuth задаёт функцию-предикат для пропуска обязательной аутентификации
+// входящих HTTP-запросов (например, для публичных эндпоинтов или системных проб).
+func WithRouterSkipAuth[T RouterOptionsHolder](skipAuth func(r *http.Request) bool) RouterOption[T] {
+	return func(t T) {
+		t.GetOptions().SkipAuth = skipAuth
 	}
 }

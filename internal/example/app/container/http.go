@@ -10,6 +10,8 @@ import (
 )
 
 const (
+	InstanceHTTPNonSecurePaths   string = "non-secure-paths"
+	InstanceHTTPSecurePaths      string = "secure-paths"
 	InstanceHTTPChiRouterOptions string = "chi-router-options"
 	InstanceHTTPChiRouter        string = "http-chi-router"
 	InstanceHTTPRunner           string = "http-runner"
@@ -35,9 +37,11 @@ func NewHTTPContainer(
 
 func (hc *HTTPContainer) Init(initCtx context.Context) error {
 	err := errors.Join(
-		hc.RegisterProvider(InstanceHTTPChiRouterOptions, hc.providerChiRouterOptions),
-		hc.RegisterProvider(InstanceHTTPChiRouter, hc.providerChiRouter),
-		hc.RegisterProvider(InstanceHTTPRunner, hc.providerHTTPRunner),
+		hc.RegisterProvider(InstanceHTTPNonSecurePaths, hc.producerNonSecurePaths),
+		hc.RegisterProvider(InstanceHTTPSecurePaths, hc.producerSecurePaths),
+		hc.RegisterProvider(InstanceHTTPChiRouterOptions, hc.producerChiRouterOptions),
+		hc.RegisterProvider(InstanceHTTPChiRouter, hc.producerChiRouter),
+		hc.RegisterProvider(InstanceHTTPRunner, hc.producerHTTPRunner),
 	)
 	if err != nil {
 		return errs.NewContainerError(hc.GetName(), "container init: register providers failed", err)

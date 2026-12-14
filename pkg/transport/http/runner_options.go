@@ -24,7 +24,7 @@ type RunnerOptions[T ServerOptionsHolder] struct {
 	ShutdownTimeout time.Duration
 	ServerOptions   T
 	LaunchOptions   *ServerLaunchOptions
-	ServerProvider  ServerProvider[T] // Инжектированная стратегия сборки экземпляра сервера
+	ServerFactory   ServerProducer[T] // Инжектированная стратегия сборки экземпляра сервера
 	ServerLauncher  ServerLauncher    // Инжектированная стратегия запуска сетевого слушателя
 }
 
@@ -34,10 +34,8 @@ func NewRunnerOptions[T ServerOptionsHolder]() *RunnerOptions[T] {
 		Name:            DefaultRunnerName,
 		ShutdownTimeout: DefaultShutdownTimeout,
 		LaunchOptions:   NewServerLaunchOptions(),
-		ServerProvider: func(opts T) (*http.Server, error) {
-			return ServerFactory(opts.GetOptions())
-		},
-		ServerLauncher: ServerLaunch,
+		ServerFactory:   func(opts T) (*http.Server, error) { return ServerFactory(opts.GetOptions()) },
+		ServerLauncher:  ServerLaunch,
 	}
 }
 
@@ -66,8 +64,8 @@ func (ro *RunnerOptions[T]) Validate() error {
 			return err
 		}
 	}
-	if utils.IsNil(ro.ServerProvider) {
-		return errs.NewInvalidArgumentError("serverProvider", "is required")
+	if utils.IsNil(ro.ServerFactory) {
+		return errs.NewInvalidArgumentError("serverFactory", "is required")
 	}
 	if utils.IsNil(ro.ServerLauncher) {
 		return errs.NewInvalidArgumentError("serverLauncher", "is required")
@@ -106,23 +104,23 @@ func WithRunnerLaunchOptions[T ServerOptionsHolder](options ...ServerLaunchOptio
 	}
 }
 
-// WithServerProvider инжектирует фабричную функцию (провайдер) для кастомной сборки экземпляра веб-сервера.
-func WithServerProvider[T ServerOptionsHolder](provider ServerProvider[T]) RunnerOption[T] {
+// WithRunnerServerProducer инжектирует фабричную функцию (провайдер) для кастомной сборки экземпляра веб-сервера.
+func WithRunnerServerProducer[T ServerOptionsHolder](factory ServerProducer[T]) RunnerOption[T] {
 	return func(r *RunnerOptions[T]) {
-		r.ServerProvider = provider
+		r.ServerFactory = factory
 	}
 }
 
-// WithServerLauncher инжектирует кастомную стратегию запуска сетевого слушателя
+// WithRunnerServerLauncher инжектирует кастомную стратегию запуска сетевого слушателя
 // (например, для TLS или мокирования сокетов в тестах).
-func WithServerLauncher[T ServerOptionsHolder](launcher ServerLauncher) RunnerOption[T] {
+func WithRunnerServerLauncher[T ServerOptionsHolder](launcher ServerLauncher) RunnerOption[T] {
 	return func(r *RunnerOptions[T]) {
 		r.ServerLauncher = launcher
 	}
 }
 
-// WithShutdownTimeout переопределяет таймаут плавного завершения (Graceful Shutdown) HTTP-сервера.
-func WithShutdownTimeout[T ServerOptionsHolder](timeout time.Duration) RunnerOption[T] {
+// WithRunnerShutdownTimeout переопределяет таймаут плавного завершения (Graceful Shutdown) HTTP-сервера.
+func WithRunnerShutdownTimeout[T ServerOptionsHolder](timeout time.Duration) RunnerOption[T] {
 	return func(r *RunnerOptions[T]) {
 		r.ShutdownTimeout = timeout
 	}

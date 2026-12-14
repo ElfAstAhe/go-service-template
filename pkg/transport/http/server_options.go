@@ -76,8 +76,8 @@ func (so *ServerOptions) Validate() error {
 	if so.ReadTimeout <= 0 {
 		return errs.NewInvalidArgumentError("readTimeout", "must be greater than zero")
 	}
-	if so.ReadHeaderTimeout <= 0 {
-		return errs.NewInvalidArgumentError("readHeaderTimeout", "must be greater than zero")
+	if so.ReadHeaderTimeout < 0 {
+		return errs.NewInvalidArgumentError("readHeaderTimeout", "must be greater or equal than zero")
 	}
 	if so.WriteTimeout <= 0 {
 		return errs.NewInvalidArgumentError("writeTimeout", "must be greater than zero")

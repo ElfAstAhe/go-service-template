@@ -13,13 +13,50 @@ import (
 
 // Предустановленные пути системных эндпоинтов роутера по умолчанию.
 const (
-	DefaultMountPathDebug    string = "/debug"
-	DefaultMountPathSwagger  string = "/swagger"
-	DefaultMountPathStatus   string = "/status"
-	DefaultMountPathMetrics  string = "/metrics"
+	// DefaultMountPathDebug определяет базовый путь монтирования профилировщика Go (pprof).
+	DefaultMountPathDebug string = "/debug"
+
+	// DefaultMountPathSwagger определяет базовый путь монтирования пользовательского интерфейса Swagger / OpenAPI.
+	DefaultMountPathSwagger string = "/swagger"
+
+	// DefaultMountPathStatus определяет базовый путь монтирования агрегатора проверок состояния сервиса (health checks).
+	DefaultMountPathStatus string = "/status"
+
+	// DefaultMountPathMetrics определяет базовый путь монтирования эндпоинта сбора Prometheus-метрик.
+	DefaultMountPathMetrics string = "/metrics"
+
+	// DefaultMountPathStartupz определяет базовый путь монтирования пробы завершения старта сервиса (Startup Probe).
 	DefaultMountPathStartupz string = "/startupz"
-	DefaultMountPathLivez    string = "/livez"
-	DefaultMountPathReadyz   string = "/readyz"
+
+	// DefaultMountPathLivez определяет базовый путь монтирования пробы жизнеспособности процесса (Liveness Probe).
+	DefaultMountPathLivez string = "/livez"
+
+	// DefaultMountPathReadyz определяет базовый путь монтирования пробы готовности к приёму трафика (Readiness Probe).
+	DefaultMountPathReadyz string = "/readyz"
+)
+
+// Предустановленные регулярные выражения (RegEx) для сопоставления путей системных эндпоинтов роутера.
+const (
+	// DefaultMountPathPatternDebug матчит префикс профилировщика Go (/debug) и все вложенные пути (/debug/pprof/...).
+	DefaultMountPathPatternDebug string = `^/debug(/.*)?$`
+
+	// DefaultMountPathPatternSwagger матчит префикс документации Swagger UI (/swagger) и все его статические ресурсы.
+	DefaultMountPathPatternSwagger string = `^/swagger(/.*)?$`
+
+	// DefaultMountPathPatternStatus матчит префикс агрегатора проверок состояния (/status) и его подпути.
+	DefaultMountPathPatternStatus string = `^/status(/.*)?$`
+
+	// DefaultMountPathPatternMetrics матчит эндпоинт сбора Prometheus-метрик (/metrics).
+	DefaultMountPathPatternMetrics string = `^/metrics(/.*)?$`
+
+	// DefaultMountPathPatternStartupz матчит эндпоинт пробы завершения старта сервиса (/startupz).
+	DefaultMountPathPatternStartupz string = `^/startupz/?$`
+
+	// DefaultMountPathPatternLivez матчит эндпоинт пробы жизнеспособности процесса (/livez).
+	DefaultMountPathPatternLivez string = `^/livez/?$`
+
+	// DefaultMountPathPatternReadyz матчит эндпоинт пробы готовности сервиса к приёму трафика (/readyz).
+	DefaultMountPathPatternReadyz string = `^/readyz/?$`
 )
 
 // MountPoint описывает монтируемый HTTP-обработчик, его префикс пути

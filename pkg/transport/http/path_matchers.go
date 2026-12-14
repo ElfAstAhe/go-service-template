@@ -1,10 +1,26 @@
 package http
 
 import (
+	"net/http"
 	"strings"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
+
+// MethodAny обозначает сопоставление маршрута для любого стандартного HTTP-метода.
+const MethodAny string = "*"
+
+var allHTTPMethods = map[string]struct{}{
+	http.MethodGet:     {},
+	http.MethodHead:    {},
+	http.MethodPost:    {},
+	http.MethodPut:     {},
+	http.MethodPatch:   {},
+	http.MethodDelete:  {},
+	http.MethodConnect: {},
+	http.MethodOptions: {},
+	http.MethodTrace:   {},
+}
 
 // PathMatchers инкапсулирует в себе иерархический реестр сгруппированных по HTTP-методам
 // правил маршрутизации (Path Matchers Collection).
@@ -25,18 +41,21 @@ func NewPathMatchers(matchers ...*PathMatcher) *PathMatchers {
 			continue
 		}
 
-		slice, ok := watchPaths[matcher.Method]
-		if !ok {
-			slice = make([]*PathMatcher, 0)
-		}
+		if matcher.Method == MethodAny {
+			for method := range allHTTPMethods {
+				cloned := *matcher
+				cloned.Method = method
+				appendPathMatcher(watchPaths, &cloned)
+			}
 
-		// Предохранитель: если такой паттерн для данного метода уже зарегистрирован — игнорируем дубликат
-		if watchPathExists(slice, matcher.Method, matcher.Path) {
 			continue
 		}
 
-		// Перезаписываем бакет мапы новой ссылкой на срез, возвращенной функцией append
-		watchPaths[matcher.Method] = append(slice, matcher)
+		if _, ok := allHTTPMethods[matcher.Method]; !ok {
+			continue
+		}
+
+		appendPathMatcher(watchPaths, matcher)
 	}
 
 	return &PathMatchers{
@@ -82,6 +101,15 @@ func (hpm *PathMatchers) GetPathMatcher(method string, path string) *PathMatcher
 	}
 
 	return nil
+}
+
+func appendPathMatcher(watchPaths map[string][]*PathMatcher, matcher *PathMatcher) {
+	slice := watchPaths[matcher.Method]
+	if watchPathExists(slice, matcher.Method, matcher.Path) {
+		return
+	}
+
+	watchPaths[matcher.Method] = append(slice, matcher)
 }
 
 // watchPathExists — служебная (неэкспортируемая) функция линейного поиска дубликатов на этапе сборки коллекции.

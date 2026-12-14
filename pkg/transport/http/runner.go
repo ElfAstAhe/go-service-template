@@ -13,8 +13,8 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 )
 
-// ServerProvider определяет сигнатуру фабричной функции-провайдера для сборки экземпляра веб-сервера.
-type ServerProvider[T ServerOptionsHolder] func(options T) (*http.Server, error)
+// ServerProducer определяет сигнатуру фабричной функции-провайдера для сборки экземпляра веб-сервера.
+type ServerProducer[T ServerOptionsHolder] func(options T) (*http.Server, error)
 
 // ServerLauncher определяет сигнатуру функции запуска слушателя сетевых сокетов HTTP-сервера.
 type ServerLauncher func(server *http.Server, opts *ServerLaunchOptions) error
@@ -70,7 +70,7 @@ func (r *Runner[T]) Start(ctx context.Context) error {
 	}
 
 	// Шаг 1: Потокобезопасная аллокация сервера через инжектированный провайдер
-	srv, err := r.opts.ServerProvider(r.opts.ServerOptions)
+	srv, err := r.opts.ServerFactory(r.opts.ServerOptions)
 	if err != nil {
 		r.running.Store(false)
 		return errs.NewTlCommonError("Runner.Start", fmt.Sprintf("runner %s create http server failed", r.GetName()), err)

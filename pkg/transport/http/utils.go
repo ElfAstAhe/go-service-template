@@ -102,3 +102,30 @@ func BuildAuthSkipFunc(nonSecure, secure *PathMatchers) func(*http.Request) bool
 		return false
 	}
 }
+
+// BuildDefaultNonSecurePathMatchers возвращает набор стандартных матчеров путей [*PathMatcher]
+// для публичных системных проб (/startupz, /livez, /readyz), не требующих аутентификации.
+// Поддерживает методы GET и HEAD, используемые оркестраторами и балансировщиками нагрузки.
+func BuildDefaultNonSecurePathMatchers() []*PathMatcher {
+	return []*PathMatcher{
+		NewPathMatcher(http.MethodGet, DefaultMountPathStartupz, DefaultMountPathPatternStartupz),
+		NewPathMatcher(http.MethodHead, DefaultMountPathStartupz, DefaultMountPathPatternStartupz),
+		NewPathMatcher(http.MethodGet, DefaultMountPathLivez, DefaultMountPathPatternLivez),
+		NewPathMatcher(http.MethodHead, DefaultMountPathLivez, DefaultMountPathPatternLivez),
+		NewPathMatcher(http.MethodGet, DefaultMountPathReadyz, DefaultMountPathPatternReadyz),
+		NewPathMatcher(http.MethodHead, DefaultMountPathReadyz, DefaultMountPathPatternReadyz),
+	}
+}
+
+// BuildDefaultSecurePathMatchers возвращает набор стандартных матчеров путей [*PathMatcher]
+// для защищённых системных эндпоинтов (/debug, /swagger, /status, /metrics),
+// требующих обязательной аутентификации перед проверкой ролей RBAC.
+func BuildDefaultSecurePathMatchers() []*PathMatcher {
+	return []*PathMatcher{
+		NewPathMatcher(http.MethodGet, DefaultMountPathDebug, DefaultMountPathPatternDebug),
+		NewPathMatcher(http.MethodPost, DefaultMountPathDebug, DefaultMountPathPatternDebug),
+		NewPathMatcher(http.MethodGet, DefaultMountPathSwagger, DefaultMountPathPatternSwagger),
+		NewPathMatcher(http.MethodGet, DefaultMountPathStatus, DefaultMountPathPatternStatus),
+		NewPathMatcher(http.MethodGet, DefaultMountPathMetrics, DefaultMountPathPatternMetrics),
+	}
+}
