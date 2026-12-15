@@ -141,7 +141,7 @@ func (gc *GRPCConfig) Validate() error {
 // DefaultGRPCSettingsBuilder gRPC settings with defaults SettingsBuilder
 func DefaultGRPCSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBuilder {
 	return config.NewSettingsBuilder(keyPrefix, flagPrefix).
-		WithTemplated(TemplateKeyGRPCAddress, TemplateFlagGRPCAddress, DefaultGRPCAddress, "% gRPC address").
+		WithTemplated(TemplateKeyGRPCAddress, TemplateFlagGRPCAddress, DefaultGRPCAddress, "%s gRPC address").
 		WithTemplated(TemplateKeyGRPCMaxConnIdle, TemplateFlagGRPCMaxConnIdle, DefaultGRPCMaxConnIdle, "%s gRPC max connection idle time").
 		WithTemplated(TemplateKeyGRPCMaxConnAge, TemplateFlagGRPCMaxConnAge, DefaultGRPCMaxConnAge, "%s gRPC max connection age timeout").
 		WithTemplated(TemplateKeyGRPCMaxConnAgeGrace, TemplateFlagGRPCMaxConnAgeGrace, DefaultGRPCMaxConnAgeGrace, "%s gRPC max connection age grace timeout").

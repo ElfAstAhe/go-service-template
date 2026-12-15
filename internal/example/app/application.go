@@ -5,17 +5,17 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/internal/example/app/container"
 	"github.com/ElfAstAhe/go-service-template/internal/example/config"
-	"github.com/ElfAstAhe/go-service-template/pkg/app"
+	pkgapp "github.com/ElfAstAhe/go-service-template/pkg/app"
 	pkcontainer "github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 )
 
 type Application struct {
-	*app.BaseApplication
+	*pkgapp.BaseApplication
 	conf *config.Config
 }
 
-var _ app.Application = (*Application)(nil)
+var _ pkgapp.Application = (*Application)(nil)
 
 func NewApplication(opts ...Option) (*Application, error) {
 	// create instance
@@ -28,10 +28,10 @@ func NewApplication(opts ...Option) (*Application, error) {
 	pkcontainer.SetDefaultOrchestrator(orch)
 
 	// embed
-	res.BaseApplication = app.NewBaseApplication(
-		app.WithOrchestrator(orch),
-		app.WithCloseTimeout(res.conf.App.CloseTimeout),
-		app.WithStopTimeout(res.conf.App.StopTimeout),
+	res.BaseApplication = pkgapp.NewBaseApplication(
+		pkgapp.WithOrchestrator(orch),
+		pkgapp.WithCloseTimeout(res.conf.App.CloseTimeout),
+		pkgapp.WithStopTimeout(res.conf.App.StopTimeout),
 	)
 	// orchestrator and containers
 	err := errors.Join(
@@ -69,4 +69,10 @@ func (app *Application) Init() error {
 	}
 
 	return app.BaseApplication.Init()
+}
+
+func (app *Application) Run() error {
+	pkgapp.PrintDefaultBanner(nil, config.AppName, config.AppVersion)
+
+	return app.BaseApplication.Run()
 }

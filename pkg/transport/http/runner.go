@@ -77,7 +77,7 @@ func (r *Runner[T]) Start(ctx context.Context) error {
 	}
 
 	r.serverMu.Lock()
-	// На случай, если Stop был вызван во время выполнения serverProvider
+	// На случай, если Stop был вызван во время выполнения serverFactory
 	if !r.running.Load() {
 		r.serverMu.Unlock()
 		return nil

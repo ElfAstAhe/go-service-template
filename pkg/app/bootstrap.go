@@ -1,9 +1,6 @@
 package app
 
 import (
-	"fmt"
-	"os"
-
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	pkglog "github.com/ElfAstAhe/go-service-template/pkg/logger"
 	pkglogzap "github.com/ElfAstAhe/go-service-template/pkg/logger/zap"
@@ -32,6 +29,9 @@ func Bootstrap[C any](
 	buildLoggerOpts LoggerOptionsBuilderFunc[C],
 	createApp FactoryFunc[C],
 ) error {
+	log := pkglog.GetLogger("bootstrap")
+
+	log.Info("check income params")
 	if utils.IsNil(loadConfig) {
 		return errs.NewInvalidArgumentError("loadConfig", "is required")
 	}
@@ -42,16 +42,17 @@ func Bootstrap[C any](
 		return errs.NewInvalidArgumentError("createApp", "is required")
 	}
 
+	log.Info("init startup logger")
 	// 0. Init startup logger
 	if err := pkglog.Init(pkglogzap.BuildStartUpOptions()...); err != nil {
-		_, _ = fmt.Fprintf(os.Stderr, "failed to init startup logger: %v\n", err)
+		log.Errorf("failed to init startup logger: %v", err)
 		return errs.NewCommonError("init startup logger failed", err)
 	}
 	defer func() {
 		_ = pkglog.Close()
 	}()
 
-	log := pkglog.GetLogger("main")
+	log = pkglog.GetLogger("bootstrap")
 
 	// 1. Load configuration
 	log.Info("init config")
@@ -72,43 +73,43 @@ func Bootstrap[C any](
 		log.Errorf("failed to init logger: %v", err)
 		return errs.NewCommonError("init app logger failed", err)
 	}
-	log = pkglog.GetLogger("main")
+	log = pkglog.GetLogger("bootstrap")
 
 	// 3. Create application
 	log.Info("create application")
-	appl, err := createApp(conf)
+	app, err := createApp(conf)
 	if err != nil {
 		log.Errorf("failed to create application: %v", err)
 		return errs.NewCommonError("failed to create application", err)
 	}
-	if utils.IsNil(appl) {
+	if utils.IsNil(app) {
 		log.Error("create application returned nil instance")
 		return errs.NewCommonError("create application returned nil instance", nil)
 	}
 	defer func() {
 		log.Info("close application")
-		if closeErr := appl.Close(); closeErr != nil {
+		if closeErr := app.Close(); closeErr != nil {
 			log.Errorf("failed to close application [%v]", closeErr)
 		}
 	}()
 
 	// 4. Init application (Bootstrap Phase)
 	log.Info("init application")
-	if err := appl.Init(); err != nil {
+	if err := app.Init(); err != nil {
 		log.Errorf("failed to init application: %v", err)
 		return errs.NewCommonError("failed to init application", err)
 	}
 
 	// 5. Run application (Execution Phase)
 	log.Info("run application")
-	runErr := appl.Run()
+	runErr := app.Run()
 	if runErr != nil {
 		log.Errorf("failed to run application [%v]", runErr)
 	}
 
 	// 6. Stop application (Graceful Shutdown Phase)
 	log.Info("stop application")
-	if stopErr := appl.Stop(); stopErr != nil {
+	if stopErr := app.Stop(); stopErr != nil {
 		log.Errorf("failed to stop application [%v]", stopErr)
 		if runErr == nil {
 			return errs.NewCommonError("failed to stop application", stopErr)

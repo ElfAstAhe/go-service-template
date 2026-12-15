@@ -41,7 +41,7 @@ type fallbackLogger struct {
 
 // newFallbackLogger создает корневой экземпляр резервного логгера с уровнем INFO по умолчанию.
 func newFallbackLogger() Logger {
-	return newFallbackLoggerWithLevel("error")
+	return newFallbackLoggerWithLevel("info")
 }
 
 // newFallbackLoggerWithLevel создает корневой экземпляр резервного логгера с заданным уровнем логирования.
@@ -155,10 +155,10 @@ func (l *fallbackLogger) enabled(lvl fallbackLevel) bool {
 
 func (l *fallbackLogger) print(level, msg string) {
 	if l.name != "" {
-		_, _ = fmt.Fprintf(os.Stderr, "[%s] [%s] %s\n", level, l.name, msg)
+		_, _ = fmt.Fprintf(os.Stderr, "%s\t%s\t %s\n", level, l.name, msg)
 		return
 	}
-	_, _ = fmt.Fprintf(os.Stderr, "[%s] %s\n", level, msg)
+	_, _ = fmt.Fprintf(os.Stderr, "%s\t %s\n", level, msg)
 }
 
 func (l *fallbackLogger) printW(level, msg string, kv ...any) {
