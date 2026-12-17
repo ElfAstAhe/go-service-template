@@ -47,7 +47,7 @@ type ServerOptions struct {
 	StatsHandlers      []stats.Handler
 	UnaryInterceptors  []grpc.UnaryServerInterceptor
 	StreamInterceptors []grpc.StreamServerInterceptor
-	NativeOptions      []grpc.ServerOption
+	NativeOptions      []grpc.ServerOption // пойдут в самом конце ServerFactory
 
 	EnableReflection  bool
 	EnableHealthCheck bool

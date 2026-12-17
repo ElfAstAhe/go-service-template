@@ -24,6 +24,7 @@ import (
 //
 //goland:noinspection GoUnhandledErrorResult
 func main() {
+	pkgapp.PrintDefaultBanner(nil, config.AppName, config.AppVersion)
 	if err := pkgapp.Bootstrap(
 		config.Load,
 		app.BuildAppLoggerOptions,

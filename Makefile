@@ -77,7 +77,7 @@ run: build-only ## Собрать проект и запустить бинар�
 		--db-dsn "postgres://test:password@localhost:5432/test?sslmode=disable&search_path=example_service" \
 		--log-stack-trace-level "error" \
 		--log-con-level "info" \
-		--log-file-level "debug"
+		--log-file-level "info"
 
 run-help: build-only
 	./bin/$(SERVER_BINARY_NAME) --help

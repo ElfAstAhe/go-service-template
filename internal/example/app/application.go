@@ -70,9 +70,3 @@ func (app *Application) Init() error {
 
 	return app.BaseApplication.Init()
 }
-
-func (app *Application) Run() error {
-	pkgapp.PrintDefaultBanner(nil, config.AppName, config.AppVersion)
-
-	return app.BaseApplication.Run()
-}

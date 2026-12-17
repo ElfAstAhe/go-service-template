@@ -2,6 +2,7 @@ package container
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/ElfAstAhe/go-service-template/internal/example/config"
 	"github.com/ElfAstAhe/go-service-template/internal/example/facade"
@@ -10,7 +11,10 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	pkggrpc "github.com/ElfAstAhe/go-service-template/pkg/transport/grpc"
+	"github.com/ElfAstAhe/go-service-template/pkg/transport/grpc/interceptors"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
+	"github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/recovery"
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/keepalive"
 )
@@ -18,11 +22,11 @@ import (
 func (gc *GRPCContainer) registerServices(server *grpc.Server) error {
 	testSvcInst, err := container.GetInstance[*appgrpc.TestGRPCService](InstanceTestGRPCService)
 	if err != nil {
-		return errs.NewContainerError(gc.GetName(), fmt.Sprintf("register service: retrieve instance [%s] failed", InstanceApplicationReadyz), err)
+		return errs.NewContainerError(gc.GetName(), fmt.Sprintf("register service: retrieve instance [%s] failed", InstanceTestGRPCService), err)
 	}
 	test2SvcInst, err := container.GetInstance[*appgrpc.Test2GRPCService](InstanceTest2GRPCService)
 	if err != nil {
-		return errs.NewContainerError(gc.GetName(), fmt.Sprintf("register service: retrieve instance [%s] failed", InstanceApplicationReadyz), err)
+		return errs.NewContainerError(gc.GetName(), fmt.Sprintf("register service: retrieve instance [%s] failed", InstanceTest2GRPCService), err)
 	}
 
 	pb.RegisterTestServiceServer(server, testSvcInst)
@@ -82,11 +86,39 @@ func (gc *GRPCContainer) producerGRPCRunner() (any, error) {
 			pkggrpc.WithServerConnectionTimeout(confInst.GRPC.Timeout),
 			pkggrpc.WithServerMaxRecvMsgSize(confInst.GRPC.MaxRecvMsgSize),
 			pkggrpc.WithServerMaxSendMsgSize(confInst.GRPC.MaxSendMsgSize),
-			pkggrpc.WithServerMaxConcurrentStreams(uint32(confInst.GRPC.MaxConcurrentStreams)),
+			pkggrpc.WithServerMaxConcurrentStreams(uint32(min(max(0, confInst.GRPC.MaxConcurrentStreams), math.MaxUint32))),
 			pkggrpc.WithServerKeepaliveParams(keepAlive),
 			pkggrpc.WithServerKeepaliveEnforcementPolicy(enforcementPolicy),
 			pkggrpc.WithServerSecure(confInst.GRPC.Secure),
 			pkggrpc.WithServerTLSCertificates(confInst.GRPC.CertificatePath, confInst.GRPC.PrivateKeyPath),
+			pkggrpc.WithServerStatsHandler(otelgrpc.NewServerHandler()),
+			pkggrpc.WithServerUnaryInterceptor(interceptors.RequestIDExtractorUSInterceptor(
+				interceptors.MDXRequestID,
+				interceptors.MDXCorrelationID,
+				interceptors.MDRequestID,
+			)),
+			pkggrpc.WithServerUnaryInterceptor(interceptors.TraceIDExtractorUSInterceptor(
+				interceptors.MDXCloudTraceContext,
+				interceptors.MDTraceParent,
+				interceptors.MDXTraceID,
+				interceptors.MDTraceID,
+			)),
+			pkggrpc.WithServerUnaryInterceptor(interceptors.NewDefaultRealIPExtractorUSInterceptor().UnaryServerInterceptor()),
+			pkggrpc.WithServerUnaryInterceptor(recovery.UnaryServerInterceptor(recovery.WithRecoveryHandlerContext(pkggrpc.PanicRecoveryHandlerContext))),
+			pkggrpc.WithServerStreamInterceptor(interceptors.RequestIDExtractorSSInterceptor(
+				interceptors.MDXRequestID,
+				interceptors.MDXCorrelationID,
+				interceptors.MDRequestID,
+			)),
+			pkggrpc.WithServerStreamInterceptor(interceptors.TraceIDExtractorSSInterceptor(
+				interceptors.MDXCloudTraceContext,
+				interceptors.MDTraceParent,
+				interceptors.MDXTraceID,
+				interceptors.MDTraceID,
+			)),
+			pkggrpc.WithServerStreamInterceptor(recovery.StreamServerInterceptor(recovery.WithRecoveryHandlerContext(pkggrpc.PanicRecoveryHandlerContext))),
+			pkggrpc.WithServerReflection(confInst.GRPC.EnableReflection),
+			pkggrpc.WithServerHealthCheck(confInst.GRPC.EnableHealthCheck),
 		),
 		pkggrpc.WithRunnerLaunchOptions(
 			pkggrpc.WithLaunchNetwork(confInst.GRPC.Network),

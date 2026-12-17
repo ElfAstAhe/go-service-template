@@ -1,19 +1,24 @@
 package grpc
 
 import (
+	"context"
 	"fmt"
 	"net"
+	"runtime/debug"
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	"github.com/ElfAstAhe/go-service-template/pkg/logger"
+	"github.com/ElfAstAhe/go-service-template/pkg/transport"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/health"
 	"google.golang.org/grpc/health/grpc_health_v1"
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/reflection"
+	"google.golang.org/grpc/status"
 )
 
 // ServerFactory собирает [grpc.Server] на основе [ServerOptions].
@@ -120,4 +125,18 @@ func DefaultServerKeepaliveEnforcementPolicy() *keepalive.EnforcementPolicy {
 		MinTime:             30 * time.Second,
 		PermitWithoutStream: true,
 	}
+}
+
+// PanicRecoveryHandlerContext перехватывает панику в gRPC-обработчиках,
+// логирует ошибку со стектрейсом и идентификаторами трассировки из контекста
+// и возвращает клиенту безопасную gRPC-ошибку со статусом [codes.Internal].
+func PanicRecoveryHandlerContext(ctx context.Context, p any) error {
+	log := logger.GetLogger("gRPC panic recovery")
+
+	reqID := transport.RequestID(ctx)
+	traceID := transport.TraceID(ctx)
+
+	log.Errorf("request ID %s, trace ID %s, panic recovery : %v\n%s", reqID, traceID, p, debug.Stack())
+
+	return status.Errorf(codes.Internal, "panic recovery: %v", p)
 }
