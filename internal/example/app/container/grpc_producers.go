@@ -10,7 +10,9 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	pkggrpc "github.com/ElfAstAhe/go-service-template/pkg/transport/grpc"
+	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/keepalive"
 )
 
 func (gc *GRPCContainer) registerServices(server *grpc.Server) error {
@@ -55,13 +57,39 @@ func (gc *GRPCContainer) producerGRPCRunner() (any, error) {
 	if err != nil {
 		return nil, errs.NewContainerError(gc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceConfig), err)
 	}
+	var keepAlive *keepalive.ServerParameters
+	if !utils.IsNil(confInst.GRPC.KeepAlive) {
+		keepAlive = &keepalive.ServerParameters{
+			MaxConnectionIdle:     confInst.GRPC.KeepAlive.MaxConnIdle,
+			MaxConnectionAge:      confInst.GRPC.KeepAlive.MaxConnAge,
+			MaxConnectionAgeGrace: confInst.GRPC.KeepAlive.MaxConnAgeGrace,
+			Time:                  confInst.GRPC.KeepAlive.Time,
+			Timeout:               confInst.GRPC.KeepAlive.Timeout,
+		}
+	}
+	var enforcementPolicy *keepalive.EnforcementPolicy
+	if !utils.IsNil(confInst.GRPC.EnforcementPolicy) {
+		enforcementPolicy = &keepalive.EnforcementPolicy{
+			MinTime:             confInst.GRPC.EnforcementPolicy.MinTime,
+			PermitWithoutStream: confInst.GRPC.EnforcementPolicy.PermitWithoutStream,
+		}
+	}
 
 	res, err := pkggrpc.NewRunner(
 		pkggrpc.WithRunnerName("grpc-runner"),
 		pkggrpc.WithRunnerShutdownTimeout(confInst.GRPC.ShutdownTimeout),
-		pkggrpc.WithRunnerServerOptions(),
+		pkggrpc.WithRunnerServerOptions(
+			pkggrpc.WithServerConnectionTimeout(confInst.GRPC.Timeout),
+			pkggrpc.WithServerMaxRecvMsgSize(confInst.GRPC.MaxRecvMsgSize),
+			pkggrpc.WithServerMaxSendMsgSize(confInst.GRPC.MaxSendMsgSize),
+			pkggrpc.WithServerMaxConcurrentStreams(uint32(confInst.GRPC.MaxConcurrentStreams)),
+			pkggrpc.WithServerKeepaliveParams(keepAlive),
+			pkggrpc.WithServerKeepaliveEnforcementPolicy(enforcementPolicy),
+			pkggrpc.WithServerSecure(confInst.GRPC.Secure),
+			pkggrpc.WithServerTLSCertificates(confInst.GRPC.CertificatePath, confInst.GRPC.PrivateKeyPath),
+		),
 		pkggrpc.WithRunnerLaunchOptions(
-			pkggrpc.WithLaunchNetwork("tcp"),
+			pkggrpc.WithLaunchNetwork(confInst.GRPC.Network),
 			pkggrpc.WithLaunchAddress(confInst.GRPC.Address),
 			pkggrpc.WithLaunchRunnerInfo("grpc-runner"),
 		),

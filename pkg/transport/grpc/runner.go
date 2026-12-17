@@ -104,6 +104,8 @@ func (r *Runner) Start(ctx context.Context) error {
 
 // Stop инициирует контролируемое мягкое гашение (Graceful Shutdown) gRPC сервера.
 // Мониторит закрытие соединений в горутине, страхуя рантайм жестким сбросом srv.Stop() при таймауте.
+//
+//goland:noinspection DuplicatedCode
 func (r *Runner) Stop(stopCtx context.Context) error {
 	r.log.Debugf("Runner.Stop %s start", r.GetName())
 	defer r.log.Debugf("Runner.Stop %s finish", r.GetName())
