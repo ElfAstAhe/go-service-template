@@ -2,6 +2,7 @@ package http
 
 import (
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
@@ -35,40 +36,40 @@ func NewRunnerOptions[T ServerOptionsHolder]() *RunnerOptions[T] {
 		ShutdownTimeout: DefaultShutdownTimeout,
 		LaunchOptions:   NewServerLaunchOptions(),
 		ServerFactory:   func(opts T) (*http.Server, error) { return ServerFactory(opts.GetOptions()) },
-		ServerLauncher:  ServerLaunch,
+		ServerLauncher:  LaunchServer,
 	}
 }
 
 // Validate проверяет согласованность параметров HTTP-раннера, сервера и параметров запуска.
 //
-// Возвращает [*errs.InvalidArgumentError], если структура равна nil, не задано имя раннера,
-// указан неположительный таймаут остановки либо невалидны опции сервера/запуска.
+// Возвращает ошибку, если структура равна nil, не задано имя раннера,
+// указан неположительный таймаут остановки либо невалидны опции сервера или запуска.
 func (ro *RunnerOptions[T]) Validate() error {
 	if utils.IsNil(ro) {
-		return errs.NewInvalidArgumentError("runnerOptions", "is nil")
+		return errs.NewTlCommonError("RunnerOptions.Validate", "runner options is nil", nil)
 	}
-	if ro.Name == "" {
-		return errs.NewInvalidArgumentError("name", "must not be empty")
+	if strings.TrimSpace(ro.Name) == "" {
+		return errs.NewTlCommonError("RunnerOptions.Validate", "name must not be empty", nil)
 	}
 	if ro.ShutdownTimeout <= 0 {
-		return errs.NewInvalidArgumentError("shutdownTimeout", "must be greater than zero")
+		return errs.NewTlCommonError("RunnerOptions.Validate", "shutdown timeout must be greater than zero", nil)
 	}
 	if utils.IsNil(ro.ServerOptions) {
-		return errs.NewInvalidArgumentError("serverOptions", "is required")
+		return errs.NewTlCommonError("RunnerOptions.Validate", "server options is required", nil)
 	}
 	if err := ro.ServerOptions.Validate(); err != nil {
-		return err
+		return errs.NewTlCommonError("RunnerOptions.Validate", "server options validation failed", err)
 	}
 	if !utils.IsNil(ro.LaunchOptions) {
 		if err := ro.LaunchOptions.Validate(); err != nil {
-			return err
+			return errs.NewTlCommonError("RunnerOptions.Validate", "launch options validation failed", err)
 		}
 	}
 	if utils.IsNil(ro.ServerFactory) {
-		return errs.NewInvalidArgumentError("serverFactory", "is required")
+		return errs.NewTlCommonError("RunnerOptions.Validate", "server factory is required", nil)
 	}
 	if utils.IsNil(ro.ServerLauncher) {
-		return errs.NewInvalidArgumentError("serverLauncher", "is required")
+		return errs.NewTlCommonError("RunnerOptions.Validate", "server launcher is required", nil)
 	}
 
 	return nil
@@ -79,6 +80,13 @@ func (ro *RunnerOptions[T]) Validate() error {
 func WithRunnerName[T ServerOptionsHolder](name string) RunnerOption[T] {
 	return func(r *RunnerOptions[T]) {
 		r.Name = name
+	}
+}
+
+// WithRunnerShutdownTimeout переопределяет таймаут плавного завершения (Graceful Shutdown) HTTP-сервера.
+func WithRunnerShutdownTimeout[T ServerOptionsHolder](timeout time.Duration) RunnerOption[T] {
+	return func(r *RunnerOptions[T]) {
+		r.ShutdownTimeout = timeout
 	}
 }
 
@@ -116,12 +124,5 @@ func WithRunnerServerProducer[T ServerOptionsHolder](factory ServerProducer[T]) 
 func WithRunnerServerLauncher[T ServerOptionsHolder](launcher ServerLauncher) RunnerOption[T] {
 	return func(r *RunnerOptions[T]) {
 		r.ServerLauncher = launcher
-	}
-}
-
-// WithRunnerShutdownTimeout переопределяет таймаут плавного завершения (Graceful Shutdown) HTTP-сервера.
-func WithRunnerShutdownTimeout[T ServerOptionsHolder](timeout time.Duration) RunnerOption[T] {
-	return func(r *RunnerOptions[T]) {
-		r.ShutdownTimeout = timeout
 	}
 }

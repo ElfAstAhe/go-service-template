@@ -67,6 +67,8 @@ type MountPoint struct {
 	Roles   []string
 }
 
+// NewMountPoint создает экземпляр [MountPoint] для привязки HTTP-обработчика [http.Handler]
+// к указанному шаблону маршрута pattern и опциональному набору требуемых ролей доступа.
 func NewMountPoint(pattern string, handler http.Handler, roles ...string) *MountPoint {
 	return &MountPoint{
 		Pattern: pattern,

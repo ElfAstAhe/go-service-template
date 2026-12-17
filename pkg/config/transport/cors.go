@@ -12,6 +12,8 @@ import (
 )
 
 // Шаблоны имён CLI-флагов для настройки политики CORS.
+//
+//nolint:gosec // G101 : это флаги
 const (
 	TemplateFlagCORSEnabled          string = "%s-cors"
 	TemplateFlagCORSAllowedOrigins   string = "%s-allowed-origins"
@@ -23,6 +25,8 @@ const (
 )
 
 // Шаблоны ключей конфигурационного файла (mapstructure / viper) для настройки политики CORS.
+//
+//nolint:gosec // G101 : это ключи
 const (
 	TemplateKeyCORSEnabled          string = "%s.enabled"
 	TemplateKeyCORSAllowedOrigins   string = "%s.allowed_origins"

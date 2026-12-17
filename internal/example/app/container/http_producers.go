@@ -143,7 +143,7 @@ func (hc *HTTPContainer) producerHTTPRunner() (any, error) {
 	res, err := pkghttp.NewRunner[*pkghttp.ServerOptions](
 		pkghttp.WithRunnerName[*pkghttp.ServerOptions]("http-runner"),
 		pkghttp.WithRunnerServerProducer[*pkghttp.ServerOptions](pkghttp.ServerFactory),
-		pkghttp.WithRunnerServerLauncher[*pkghttp.ServerOptions](pkghttp.ServerLaunch),
+		pkghttp.WithRunnerServerLauncher[*pkghttp.ServerOptions](pkghttp.LaunchServer),
 		pkghttp.WithRunnerShutdownTimeout[*pkghttp.ServerOptions](confInst.HTTP.ShutdownTimeout),
 		pkghttp.WithRunnerServerOptions[*pkghttp.ServerOptions](
 			pkghttp.NewServerOptions,

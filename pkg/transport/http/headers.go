@@ -52,6 +52,8 @@ const (
 )
 
 // Authentication, Session & Security headers (RFC 7235 / RFC 6265 / OWASP)
+//
+//nolint:gosec // G101 : заголовки
 const (
 	HeaderAuthorization           string = "Authorization"
 	HeaderCookie                  string = "Cookie"
@@ -82,6 +84,8 @@ const (
 )
 
 // Proxy, Tracing & Custom Infrastructure headers
+//
+//nolint:gosec // G101 : заголовки
 const (
 	HeaderForwarded       string = "Forwarded"
 	HeaderTraceparent     string = "traceparent"

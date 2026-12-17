@@ -15,10 +15,10 @@ func ServerFactory[T ServerOptionsHolder](opts T) (*http.Server, error) {
 	defer log.Debug("ServerFactory finish")
 
 	if utils.IsNil(opts) {
-		return nil, errs.NewTlCommonError("ServerFactory", "options not applied", nil)
+		return nil, errs.NewInvalidArgumentError("opts", "is required")
 	}
 	if err := opts.Validate(); err != nil {
-		return nil, errs.NewTlCommonError("ServerFactory", "invalid server options", err)
+		return nil, errs.NewInvalidArgumentErrorChain("opts", "validation failed", err)
 	}
 
 	return &http.Server{
@@ -33,17 +33,17 @@ func ServerFactory[T ServerOptionsHolder](opts T) (*http.Server, error) {
 	}, nil
 }
 
-// ServerLaunch запускает прослушивание входящих соединений для переданного [*http.Server]
+// LaunchServer запускает прослушивание входящих соединений для переданного [*http.Server]
 // в обычном (HTTP) или защищённом (HTTPS/TLS) режиме в соответствии с [ServerLaunchOptions].
 //
 // Блокирует вызывающую горутину до остановки сервера или возникновения сетевой ошибки.
-func ServerLaunch(server *http.Server, opts *ServerLaunchOptions) error {
+func LaunchServer(server *http.Server, opts *ServerLaunchOptions) error {
 	log := logger.GetLogger("http launcher")
-	log.Debug("ServerLaunch start")
-	defer log.Debug("ServerLaunch finish")
+	log.Debug("LaunchServer start")
+	defer log.Debug("LaunchServer finish")
 
 	if utils.IsNil(server) {
-		return errs.NewTlCommonError("ServerLaunch", "server is nil", nil)
+		return errs.NewInvalidArgumentError("server", "is required")
 	}
 
 	launchOpts := NewServerLaunchOptions()
@@ -54,7 +54,7 @@ func ServerLaunch(server *http.Server, opts *ServerLaunchOptions) error {
 	}
 
 	if err := launchOpts.Validate(); err != nil {
-		return errs.NewTlCommonError("ServerLaunch", "invalid launch options", err)
+		return errs.NewTlCommonError("LaunchServer", "launch options validation failed", err)
 	}
 
 	addrInfo := server.Addr

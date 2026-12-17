@@ -61,12 +61,16 @@ func MetricsMiddleware(patternExtractor RoutePatternExtractor) func(http.Handler
 	}
 }
 
+// metricsResponseWriter — обертка над [http.ResponseWriter], перехватывающая HTTP-статус ответа
+// для последующей записи в метрики.
+// Гарантирует однократную фиксацию кода статуса при множественных вызовах [metricsResponseWriter.WriteHeader].
 type metricsResponseWriter struct {
 	http.ResponseWriter
 	statusCode  int
 	wroteHeader bool
 }
 
+// newMetricsResponseWriter создает экземпляр [metricsResponseWriter] со статусом по умолчанию [http.StatusOK].
 func newMetricsResponseWriter(w http.ResponseWriter) *metricsResponseWriter {
 	return &metricsResponseWriter{
 		ResponseWriter: w,
@@ -74,6 +78,8 @@ func newMetricsResponseWriter(w http.ResponseWriter) *metricsResponseWriter {
 	}
 }
 
+// WriteHeader фиксирует HTTP-статус ответа при первом вызове и делегирует запись нижележащему [http.ResponseWriter].
+// Повторные вызовы игнорируются во избежание перезаписи исходного статуса и предупреждений стандартной библиотеки.
 func (w *metricsResponseWriter) WriteHeader(code int) {
 	if !w.wroteHeader {
 		w.statusCode = code
@@ -82,6 +88,8 @@ func (w *metricsResponseWriter) WriteHeader(code int) {
 	}
 }
 
+// Write записывает тело HTTP-ответа, предварительно фиксируя статус [http.StatusOK],
+// если [metricsResponseWriter.WriteHeader] еще не был вызван явно.
 func (w *metricsResponseWriter) Write(b []byte) (int, error) {
 	if !w.wroteHeader {
 		w.WriteHeader(http.StatusOK)

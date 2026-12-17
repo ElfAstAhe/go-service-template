@@ -7,7 +7,7 @@ package mocks
 import (
 	"context"
 
-	"github.com/ElfAstAhe/go-service-template/internal/domain"
+	"github.com/ElfAstAhe/go-service-template/internal/example/domain"
 	mock "github.com/stretchr/testify/mock"
 )
 

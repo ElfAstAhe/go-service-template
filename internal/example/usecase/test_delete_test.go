@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	dommocks "github.com/ElfAstAhe/go-service-template/internal/domain/mocks"
+	dommocks "github.com/ElfAstAhe/go-service-template/internal/example/domain/mocks"
 	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/domain/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"

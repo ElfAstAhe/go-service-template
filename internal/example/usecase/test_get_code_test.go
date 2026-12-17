@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ElfAstAhe/go-service-template/internal/domain"
-	dommocks "github.com/ElfAstAhe/go-service-template/internal/domain/mocks"
+	"github.com/ElfAstAhe/go-service-template/internal/example/domain"
+	dommocks "github.com/ElfAstAhe/go-service-template/internal/example/domain/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 )

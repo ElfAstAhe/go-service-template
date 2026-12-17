@@ -1,15 +1,12 @@
 package container
 
 import (
-	"fmt"
-
 	"github.com/ElfAstAhe/go-service-template/internal/example/config"
 	"github.com/ElfAstAhe/go-service-template/internal/example/facade"
 	appgrpc "github.com/ElfAstAhe/go-service-template/internal/example/transport/grpc"
 	pb "github.com/ElfAstAhe/go-service-template/pkg/api/grpc/example/v1/example-service/v1"
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
-	pkggrpc "github.com/ElfAstAhe/go-service-template/pkg/transport/grpc"
 	"google.golang.org/grpc"
 )
 
@@ -59,19 +56,23 @@ func (gc *GRPCContainer) producerTest2GRPCService() (any, error) {
 
 //goland:noinspection DuplicatedCode
 func (gc *GRPCContainer) producerGRPCRunner() (any, error) {
-	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
-	if err != nil {
-		return nil, errs.NewContainerError(gc.GetName(), "provider: retrieve instance failed", err)
-	}
+	//confInst, err := container.GetInstance[*config.Config](InstanceConfig)
+	//if err != nil {
+	//	return nil, errs.NewContainerError(gc.GetName(), "provider: retrieve instance failed", err)
+	//}
+	//
+	//runner, err := pkggrpc.NewRunner(
+	//	pkggrpc.WithName("main-grpc-server"),
+	//	pkggrpc.WithConfig(confInst.GRPC),
+	//	pkggrpc.WithServiceRegister(gc.serviceRegister),
+	//)
+	//if err != nil {
+	//	return nil, errs.NewContainerError(gc.GetName(), fmt.Sprintf("producer: create %s failed", InstanceGRPCRunner), err)
+	//}
+	//
+	//return runner, nil
 
-	runner, err := pkggrpc.NewRunner(
-		pkggrpc.WithName("main-grpc-server"),
-		pkggrpc.WithConfig(confInst.GRPC),
-		pkggrpc.WithServiceRegister(gc.serviceRegister),
-	)
-	if err != nil {
-		return nil, errs.NewContainerError(gc.GetName(), fmt.Sprintf("producer: create %s failed", InstanceGRPCRunner), err)
-	}
+	// ToDo: implement
 
-	return runner, nil
+	return nil, nil
 }
