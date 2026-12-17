@@ -1,23 +1,26 @@
 package container
 
 import (
+	"fmt"
+
 	"github.com/ElfAstAhe/go-service-template/internal/example/config"
 	"github.com/ElfAstAhe/go-service-template/internal/example/facade"
 	appgrpc "github.com/ElfAstAhe/go-service-template/internal/example/transport/grpc"
 	pb "github.com/ElfAstAhe/go-service-template/pkg/api/grpc/example/v1/example-service/v1"
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	pkggrpc "github.com/ElfAstAhe/go-service-template/pkg/transport/grpc"
 	"google.golang.org/grpc"
 )
 
-func (gc *GRPCContainer) serviceRegister(server *grpc.Server) error {
+func (gc *GRPCContainer) registerServices(server *grpc.Server) error {
 	testSvcInst, err := container.GetInstance[*appgrpc.TestGRPCService](InstanceTestGRPCService)
 	if err != nil {
-		return errs.NewContainerError(gc.GetName(), "service register: retrieve instance failed", err)
+		return errs.NewContainerError(gc.GetName(), fmt.Sprintf("register service: retrieve instance [%s] failed", InstanceApplicationReadyz), err)
 	}
 	test2SvcInst, err := container.GetInstance[*appgrpc.Test2GRPCService](InstanceTest2GRPCService)
 	if err != nil {
-		return errs.NewContainerError(gc.GetName(), "service register: retrieve instance failed", err)
+		return errs.NewContainerError(gc.GetName(), fmt.Sprintf("register service: retrieve instance [%s] failed", InstanceApplicationReadyz), err)
 	}
 
 	pb.RegisterTestServiceServer(server, testSvcInst)
@@ -28,51 +31,47 @@ func (gc *GRPCContainer) serviceRegister(server *grpc.Server) error {
 
 //goland:noinspection DuplicatedCode
 func (gc *GRPCContainer) producerTestGRPCService() (any, error) {
-	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
-	if err != nil {
-		return nil, errs.NewContainerError(gc.GetName(), "provider: retrieve instance failed", err)
-	}
 	testFacadeInst, err := container.GetInstance[facade.Test](InstanceTestFacade)
 	if err != nil {
-		return nil, errs.NewContainerError(gc.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(gc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceTestFacade), err)
 	}
 
-	return appgrpc.NewTestGRPCService(confInst.GRPC, testFacadeInst), nil
+	return appgrpc.NewTestGRPCService(testFacadeInst), nil
 }
 
 //goland:noinspection DuplicatedCode
 func (gc *GRPCContainer) producerTest2GRPCService() (any, error) {
-	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
-	if err != nil {
-		return nil, errs.NewContainerError(gc.GetName(), "provider: retrieve instance failed", err)
-	}
 	testFacadeInst, err := container.GetInstance[facade.Test2Facade](InstanceTest2Facade)
 	if err != nil {
-		return nil, errs.NewContainerError(gc.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(gc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceTest2Facade), err)
 	}
 
-	return appgrpc.NewTest2GRPCService(confInst.GRPC, testFacadeInst), nil
+	return appgrpc.NewTest2GRPCService(testFacadeInst), nil
 }
 
 //goland:noinspection DuplicatedCode
 func (gc *GRPCContainer) producerGRPCRunner() (any, error) {
-	//confInst, err := container.GetInstance[*config.Config](InstanceConfig)
-	//if err != nil {
-	//	return nil, errs.NewContainerError(gc.GetName(), "provider: retrieve instance failed", err)
-	//}
-	//
-	//runner, err := pkggrpc.NewRunner(
-	//	pkggrpc.WithName("main-grpc-server"),
-	//	pkggrpc.WithConfig(confInst.GRPC),
-	//	pkggrpc.WithServiceRegister(gc.serviceRegister),
-	//)
-	//if err != nil {
-	//	return nil, errs.NewContainerError(gc.GetName(), fmt.Sprintf("producer: create %s failed", InstanceGRPCRunner), err)
-	//}
-	//
-	//return runner, nil
+	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
+	if err != nil {
+		return nil, errs.NewContainerError(gc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceConfig), err)
+	}
 
-	// ToDo: implement
+	res, err := pkggrpc.NewRunner(
+		pkggrpc.WithRunnerName("grpc-runner"),
+		pkggrpc.WithRunnerShutdownTimeout(confInst.GRPC.ShutdownTimeout),
+		pkggrpc.WithRunnerServerOptions(),
+		pkggrpc.WithRunnerLaunchOptions(
+			pkggrpc.WithLaunchNetwork("tcp"),
+			pkggrpc.WithLaunchAddress(confInst.GRPC.Address),
+			pkggrpc.WithLaunchRunnerInfo("grpc-runner"),
+		),
+		pkggrpc.WithRunnerServerProducer(pkggrpc.ServerFactory),
+		pkggrpc.WithRunnerServiceRegistrar(gc.registerServices),
+		pkggrpc.WithRunnerServerLauncher(pkggrpc.LaunchServer),
+	)
+	if err != nil {
+		return nil, errs.NewContainerError(gc.GetName(), fmt.Sprintf("producer: create %s failed", InstanceGRPCRunner), err)
+	}
 
-	return nil, nil
+	return res, nil
 }

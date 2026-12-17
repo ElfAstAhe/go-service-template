@@ -6,7 +6,6 @@ import (
 	"github.com/ElfAstAhe/go-service-template/internal/example/facade"
 	"github.com/ElfAstAhe/go-service-template/internal/example/facade/dto"
 	pb "github.com/ElfAstAhe/go-service-template/pkg/api/grpc/example/v1/example-service/v1"
-	conf "github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 	"github.com/ElfAstAhe/go-service-template/pkg/logger"
 	"github.com/ElfAstAhe/go-service-template/pkg/transport/grpc"
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -16,16 +15,14 @@ type TestGRPCService struct {
 	pb.UnimplementedTestServiceServer
 	testFacade facade.Test
 	log        logger.Logger
-	config     *conf.GRPCConfig
 }
 
 var _ pb.TestServiceServer = (*TestGRPCService)(nil)
 
-func NewTestGRPCService(config *conf.GRPCConfig, testFacade facade.Test) *TestGRPCService {
+func NewTestGRPCService(testFacade facade.Test) *TestGRPCService {
 	return &TestGRPCService{
 		testFacade: testFacade,
-		log:        logger.GetLogger("test gRPC service"),
-		config:     config,
+		log:        logger.GetLogger("gRPC test svc"),
 	}
 }
 
