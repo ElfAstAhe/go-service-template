@@ -1,4 +1,4 @@
-package http
+package test
 
 import (
 	"context"
@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/config/transport"
+	http2 "github.com/ElfAstAhe/go-service-template/pkg/transport/http"
 	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/transport/http/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -21,12 +21,17 @@ func TestHTTPRunner_Lifecycle(t *testing.T) {
 		close(routerCalled)
 	}).Return(http.NewServeMux()).Once()
 
-	conf := transport.NewDefaultHTTPConfig()
-	conf.Address = "127.0.0.1:0" // Свободный порт
-
-	runner, err := NewRunner(
-		WithConfig(conf),
-		WithRouter(mockRouter),
+	runner, err := http2.NewRunner[*http2.ServerOptions](
+		http2.WithRunnerName[*http2.ServerOptions]("test-http-runner"),
+		http2.WithRunnerServerOptions(
+			http2.NewServerOptions,
+			http2.WithServerAddress[*http2.ServerOptions]("127.0.0.1:0"), // Свободный порт
+			http2.WithServerRouter[*http2.ServerOptions](mockRouter),
+		),
+		http2.WithRunnerLaunchOptions[*http2.ServerOptions](
+			http2.WithLaunchAddressInfo("127.0.0.1:0"),
+			http2.WithLaunchRunnerInfo("test-http-runner"),
+		),
 	)
 	require.NoError(t, err)
 
@@ -62,9 +67,14 @@ func TestHTTPRunner_Start_IgnoreClosedError(t *testing.T) {
 	mockRouter := mocks2.NewMockRouter(t)
 	mockRouter.On("GetRouter").Return(http.NewServeMux()).Once()
 
-	runner, err := NewRunner(
-		WithRouter(mockRouter),
-		WithServerLauncher(func(s *http.Server, c *transport.HTTPConfig) error {
+	runner, err := http2.NewRunner[*http2.ServerOptions](
+		http2.WithRunnerName[*http2.ServerOptions]("test-http-runner-ignored"),
+		http2.WithRunnerServerOptions(
+			http2.NewServerOptions,
+			http2.WithServerAddress[*http2.ServerOptions]("127.0.0.1:0"),
+			http2.WithServerRouter[*http2.ServerOptions](mockRouter),
+		),
+		http2.WithRunnerServerLauncher[*http2.ServerOptions](func(s *http.Server, opts *http2.ServerLaunchOptions) error {
 			return http.ErrServerClosed // Имитируем моментальный стоп
 		}),
 	)

@@ -1,4 +1,4 @@
-package http
+package test
 
 import (
 	"bytes"
@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	http2 "github.com/ElfAstAhe/go-service-template/pkg/transport/http"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -75,7 +76,7 @@ func TestDecodeJSON(t *testing.T) {
 			dst := tt.factoryDst()
 
 			// Act
-			err := DecodeJSON(req, dst)
+			err := http2.DecodeJSON(req, dst)
 
 			// Assert
 			if tt.wantErr {

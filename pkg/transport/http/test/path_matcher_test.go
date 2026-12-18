@@ -1,15 +1,16 @@
-package http
+package test
 
 import (
 	"net/http"
 	"testing"
 
+	http2 "github.com/ElfAstAhe/go-service-template/pkg/transport/http"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestPathMatcher_CorrectData_AllCases(t *testing.T) {
 	// prepare
-	pm := NewPathMatcher(http.MethodGet, "/", `^/[^/]*$`)
+	pm := http2.NewPathMatcher(http.MethodGet, "/", `^/[^/]*$`)
 	// act
 	t.Run("match", func(t *testing.T) {
 		// assert
@@ -22,7 +23,7 @@ func TestPathMatcher_CorrectData_AllCases(t *testing.T) {
 
 func TestPathMatcher_IncorrectData_AllCases(t *testing.T) {
 	// prepare
-	pm := NewPathMatcher(http.MethodGet, "/", `^/[^/]*$`)
+	pm := http2.NewPathMatcher(http.MethodGet, "/", `^/[^/]*$`)
 	// act
 	t.Run("not match empty method", func(t *testing.T) {
 		assert.False(t, pm.Match("", "/123"))

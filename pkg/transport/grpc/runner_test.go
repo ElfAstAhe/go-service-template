@@ -6,15 +6,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/config/transport"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/test/bufconn"
 )
 
 func TestGrpcRunner_Start_Success(t *testing.T) {
-	conf := transport.NewDefaultGRPCConfig()
-	conf.Address = ":0" // Автоматический порт
+	lis := bufconn.Listen(1024 * 1024)
+	t.Cleanup(func() {
+		_ = lis.Close()
+	})
 
 	// Потокобезопасный флаг вызова регистрации сервиса
 	var regCalled atomic.Bool
@@ -24,8 +26,17 @@ func TestGrpcRunner_Start_Success(t *testing.T) {
 	}
 
 	runner, err := NewRunner(
-		WithConfig(conf),
-		WithServiceRegister(regFunc),
+		WithRunnerName("test-grpc-runner"),
+		WithRunnerServerOptions(
+			WithServerHealthCheck(true),
+		),
+		WithRunnerLaunchOptions(
+			WithLaunchListener(lis),
+			WithLaunchRunnerInfo("test-grpc-runner"),
+		),
+		WithRunnerServerProducer(ServerFactory),
+		WithRunnerServiceRegistrar(regFunc),
+		WithRunnerServerLauncher(LaunchServer),
 	)
 	require.NoError(t, err)
 
@@ -35,8 +46,8 @@ func TestGrpcRunner_Start_Success(t *testing.T) {
 		startErrCh <- runner.Start(context.Background())
 	}()
 
-	// Дожидаемся вызова ServiceRegister (к этому моменту IsRunning() уже true)
-	require.Eventually(t, regCalled.Load, time.Second, 10*time.Millisecond, "ServiceRegister must be called during Start")
+	// Дожидаемся вызова ServiceRegistrar (к этому моменту IsRunning() уже true)
+	require.Eventually(t, regCalled.Load, time.Second, 10*time.Millisecond, "ServiceRegistrar must be called during Start")
 	assert.True(t, runner.IsRunning())
 
 	// Останавливаем сервер и дожидаемся завершения горутины Start
@@ -53,14 +64,20 @@ func TestGrpcRunner_Start_Success(t *testing.T) {
 
 func TestGrpcRunner_Start_FilteredError(t *testing.T) {
 	runner, err := NewRunner(
-		WithServiceRegister(func(s *grpc.Server) error { return nil }),
-		WithServerLauncher(func(s *grpc.Server, c *transport.GRPCConfig) error {
-			return grpc.ErrServerStopped // Имитируем остановку
+		WithRunnerName("test-grpc-runner-filtered"),
+		WithRunnerLaunchOptions(
+			WithLaunchNetwork("tcp"),
+			WithLaunchAddress("127.0.0.1:0"),
+		),
+		WithRunnerServerProducer(ServerFactory),
+		WithRunnerServiceRegistrar(func(s *grpc.Server) error { return nil }),
+		WithRunnerServerLauncher(func(s *grpc.Server, opts *ServerLaunchOptions) error {
+			return grpc.ErrServerStopped // Имитируем штатную остановку
 		}),
 	)
 	require.NoError(t, err)
 
-	// Эмулируем запуск. Должен вернуть nil, так как ошибка отфильтрована.
+	// Эмулируем запуск. Должен вернуть nil, так как ошибка grpc.ErrServerStopped отфильтрована.
 	err = runner.Start(context.Background())
 	assert.NoError(t, err)
 }

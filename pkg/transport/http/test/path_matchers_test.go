@@ -1,9 +1,10 @@
-package http
+package test
 
 import (
 	"net/http"
 	"testing"
 
+	http2 "github.com/ElfAstAhe/go-service-template/pkg/transport/http"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -52,8 +53,8 @@ func TestPMs_Match_CorrectData_AllCases(t *testing.T) {
 	})
 }
 
-func buildPMS() *PathMatchers {
-	pm1 := NewPathMatcher(http.MethodGet, "/", `^/[^/]*$`)
-	pm2 := NewPathMatcher(http.MethodPost, "/", `/$`)
-	return NewPathMatchers(pm1, pm2)
+func buildPMS() *http2.PathMatchers {
+	pm1 := http2.NewPathMatcher(http.MethodGet, "/", `^/[^/]*$`)
+	pm2 := http2.NewPathMatcher(http.MethodPost, "/", `/$`)
+	return http2.NewPathMatchers(pm1, pm2)
 }

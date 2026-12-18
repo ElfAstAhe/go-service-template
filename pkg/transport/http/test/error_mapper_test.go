@@ -1,4 +1,4 @@
-package http
+package test
 
 import (
 	"errors"
@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	http2 "github.com/ElfAstAhe/go-service-template/pkg/transport/http"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -79,7 +80,7 @@ func TestMapToHTTPStatus(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := MapToHTTPStatus(tt.err)
+			got := http2.MapToHTTPStatus(tt.err)
 			assert.Equal(t, tt.want, got, "Маппинг статуса для сценария '%s' завершился некорректно", tt.name)
 		})
 	}

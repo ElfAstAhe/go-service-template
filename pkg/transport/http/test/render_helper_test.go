@@ -1,4 +1,4 @@
-package http
+package test
 
 import (
 	"context"
@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	http2 "github.com/ElfAstAhe/go-service-template/pkg/transport/http"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -23,7 +24,7 @@ func TestRenderEmpty(t *testing.T) {
 	rec := httptest.NewRecorder()
 
 	// Act
-	RenderEmpty(rec, http.StatusNoContent)
+	http2.RenderEmpty(rec, http.StatusNoContent)
 
 	// Assert
 	assert.Equal(t, http.StatusNoContent, rec.Code)
@@ -36,7 +37,7 @@ func TestRenderJSON_HappyPath(t *testing.T) {
 	testData := map[string]string{"status": "ok"}
 
 	// Act
-	RenderJSON(rec, http.StatusOK, testData, testErrorMapper)
+	http2.RenderJSON(rec, http.StatusOK, testData, testErrorMapper)
 
 	// Assert
 	assert.Equal(t, http.StatusOK, rec.Code)
@@ -51,7 +52,7 @@ func TestRenderError_Masking5xx(t *testing.T) {
 		serverErr := context.Canceled // Наш маппер вернет 500 на эту ошибку
 
 		// Act
-		RenderError(rec, serverErr, testErrorMapper)
+		http2.RenderError(rec, serverErr, testErrorMapper)
 
 		// Assert
 		assert.Equal(t, http.StatusInternalServerError, rec.Code)
@@ -64,7 +65,7 @@ func TestRenderError_Masking5xx(t *testing.T) {
 		badRequestErr := errors.New("bad input data")
 
 		// Act
-		RenderError(rec, badRequestErr, testErrorMapper)
+		http2.RenderError(rec, badRequestErr, testErrorMapper)
 
 		// Assert
 		assert.Equal(t, http.StatusBadRequest, rec.Code)
@@ -82,6 +83,6 @@ func TestRenderJSON_MarshalFailure(t *testing.T) {
 	// Act & Assert
 	assert.NotPanics(t, func() {
 		// Должен перехватить ошибку маршалинга и уйти в RenderError -> маппер вернет 400 или 500
-		RenderJSON(rec, http.StatusOK, unmarshalableData, testErrorMapper)
+		http2.RenderJSON(rec, http.StatusOK, unmarshalableData, testErrorMapper)
 	})
 }
