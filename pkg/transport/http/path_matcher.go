@@ -2,6 +2,8 @@ package http
 
 import (
 	"regexp"
+
+	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
 // PathMatcher инкапсулирует в себе параметры маршрутизации и скомпилированные
@@ -39,10 +41,10 @@ func NewPathMatcher(method, path, pattern string) *PathMatcher {
 // Выполняет быстрые защитные проверки инвариантов до запуска тяжелого RegEx-движка.
 func (m *PathMatcher) Match(method string, path string) bool {
 	// 🛡️ Защитные барьеры (Guard Clauses) для пресечения рантайм паник
-	if m == nil {
+	if utils.IsNil(m) {
 		return false
 	}
-	if m.matcher == nil {
+	if utils.IsNil(m.matcher) {
 		return false
 	}
 	// Сначала сверяем дешевые строки, не нагружая CPU регулярными выражениями

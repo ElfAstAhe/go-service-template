@@ -257,7 +257,7 @@ func (h *Helper[E, ID]) Exec(ctx context.Context, stmtName string, params ...any
 	return nil
 }
 
-// ExecNoCheck осуществляет быстрое «слепое» удаление (DELETE).
+// ExecNoCheck осуществляет быстрое «слепое» выполнение SQL запроса без анализа обработанных строк.
 func (h *Helper[E, ID]) ExecNoCheck(ctx context.Context, stmtName string, params ...any) error {
 	querier := h.GetExecutor().GetQuerier(ctx)
 

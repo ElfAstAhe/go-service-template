@@ -6,7 +6,7 @@ OPEN_API_OUT=pkg/api/http/example/v1
 MODULE_NAME=github.com/ElfAstAhe/go-service-template
 SERVER_BINARY_NAME=example-service
 SERVER_BUILD_DIR=./cmd/example-service
-VERSION=1.0.0
+VERSION=0.1.0
 BUILD_TIME=$(shell date +'%Y/%m/%d_%H:%M:%S')
 STAGE=DEV
 
@@ -55,24 +55,29 @@ gen-sources: ## Сгенерировать динамические исходн
 # Сборка всего с прокидыванием переменных
 build: gen-sources gen-proto gen-swagger gen-http-client gen-mocks ## Полная сборка: генерация всего кода + компиляция бинарника
 	go build -ldflags \
-	"-X '$(MODULE_NAME)/internal/config.AppVersion=$(VERSION)' \
-	-X '$(MODULE_NAME)/internal/config.AppBuildTime=$(BUILD_TIME)'" \
+	"-X '$(MODULE_NAME)/internal/example/config.AppVersion=$(VERSION)' \
+	-X '$(MODULE_NAME)/internal/example/config.AppName=forge-go example-service' \
+	-X '$(MODULE_NAME)/internal/example/config.AppBuildTime=$(BUILD_TIME)'" \
 	-o ./bin/$(SERVER_BINARY_NAME) $(SERVER_BUILD_DIR)/main.go
 
 # Сборка проекта с прокидыванием переменных
 build-only: gen-sources gen-proto gen-swagger gen-http-client ## Быстрая сборка: компиляция бинарника (без перегенерации моков)
 	go build -ldflags \
-	"-X '$(MODULE_NAME)/internal/config.AppVersion=$(VERSION)' \
-	-X '$(MODULE_NAME)/internal/config.AppBuildTime=$(BUILD_TIME)'" \
+	"-X '$(MODULE_NAME)/internal/example/config.AppVersion=$(VERSION)' \
+	-X '$(MODULE_NAME)/internal/example/config.AppName=forge-go example-service' \
+	-X '$(MODULE_NAME)/internal/example/config.AppBuildTime=$(BUILD_TIME)'" \
 	-o ./bin/$(SERVER_BINARY_NAME) $(SERVER_BUILD_DIR)/main.go
 
 # Запуск проекта (сначала соберет, потом запустит)
 run: build-only ## Собрать проект и запустить бинарник с локальными флагами (БД, логи)
 	./bin/$(SERVER_BINARY_NAME) \
 		--app-env "dev" \
+		--app-accept-token-issuers "tiny-auth-service" \
 		--db-driver "pgx" \
 		--db-dsn "postgres://test:password@localhost:5432/test?sslmode=disable&search_path=example_service" \
 		--log-stack-trace-level "error" \
+		--log-con-level "info" \
+		--log-file-level "info"
 
 run-help: build-only
 	./bin/$(SERVER_BINARY_NAME) --help

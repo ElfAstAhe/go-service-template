@@ -28,10 +28,10 @@ type HTTPAuthProvider struct {
 	Authenticator auth.Authenticator
 }
 
-// NewProvider создает и валидирует новый экземпляр [HTTPAuthProvider].
+// NewHTTPAuthProvider создает и валидирует новый экземпляр [HTTPAuthProvider].
 //
 // Возвращает [*errs.InvalidArgumentError], если credExtractor или authenticator не заданы (равны nil).
-func NewProvider(
+func NewHTTPAuthProvider(
 	scheme string,
 	credExtractor HTTPCredentialsExtractor,
 	authenticator auth.Authenticator,

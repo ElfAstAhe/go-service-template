@@ -1,0 +1,43 @@
+package container
+
+import (
+	"context"
+	"errors"
+
+	"github.com/ElfAstAhe/go-service-template/pkg/container"
+	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+)
+
+const (
+	InstanceHealthMonitoring string = "health-monitoring"
+)
+
+type InfraContainer struct {
+	*container.BaseLazyContainer
+}
+
+var _ container.Container = (*InfraContainer)(nil)
+var _ container.LazyContainer = (*InfraContainer)(nil)
+
+func NewInfraContainer(
+	orchestrator container.Orchestrator,
+) *InfraContainer {
+	return &InfraContainer{
+		BaseLazyContainer: container.NewBaseLazyContainer(
+			container.WithLazyName(InfraContainerName),
+			container.WithLazyOrchestrator(orchestrator),
+		),
+	}
+}
+
+//goland:noinspection GoUnusedParameter
+func (ic *InfraContainer) Init(ctx context.Context) error {
+	err := errors.Join(
+		ic.RegisterProvider(InstanceHealthMonitoring, ic.producerHealthMonitoring),
+	)
+	if err != nil {
+		return errs.NewContainerError(ic.GetName(), "container init: register providers failed", err)
+	}
+
+	return nil
+}

@@ -52,7 +52,7 @@ packages:
   github.com/ElfAstAhe/go-service-template/pkg/infra/pubsub:
     config:
       all: true
-  github.com/ElfAstAhe/go-service-template/internal/domain:
+  github.com/ElfAstAhe/go-service-template/internal/example/domain:
     config:
       all: true
   github.com/ElfAstAhe/go-service-template/pkg/container:
