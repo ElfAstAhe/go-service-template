@@ -8,9 +8,10 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/api/http/example/v1/models"
 	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/strfmt"
+
+	"github.com/ElfAstAhe/go-service-template/pkg/api/http/example/v1/models"
 )
 
 // PutAPITest2IDReader is a Reader for the PutAPITest2ID structure.
@@ -68,44 +69,44 @@ type PutAPITest2IDOK struct {
 	Payload *models.Test2
 }
 
-// IsSuccess returns true when this put Api test2 Id o k response has a 2xx status code
+// IsSuccess returns true when this put API test2 ID OK response has a 2xx status code
 func (o *PutAPITest2IDOK) IsSuccess() bool {
 	return true
 }
 
-// IsRedirect returns true when this put Api test2 Id o k response has a 3xx status code
+// IsRedirect returns true when this put API test2 ID OK response has a 3xx status code
 func (o *PutAPITest2IDOK) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this put Api test2 Id o k response has a 4xx status code
+// IsClientError returns true when this put API test2 ID OK response has a 4xx status code
 func (o *PutAPITest2IDOK) IsClientError() bool {
 	return false
 }
 
-// IsServerError returns true when this put Api test2 Id o k response has a 5xx status code
+// IsServerError returns true when this put API test2 ID OK response has a 5xx status code
 func (o *PutAPITest2IDOK) IsServerError() bool {
 	return false
 }
 
-// IsCode returns true when this put Api test2 Id o k response a status code equal to that given
+// IsCode returns true when this put API test2 ID OK response a status code equal to that given
 func (o *PutAPITest2IDOK) IsCode(code int) bool {
 	return code == 200
 }
 
-// Code gets the status code for the put Api test2 Id o k response
+// Code gets the status code for the put API test2 ID OK response
 func (o *PutAPITest2IDOK) Code() int {
 	return 200
 }
 
 func (o *PutAPITest2IDOK) Error() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putApiTest2IdOK %s", 200, payload)
+	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putAPITest2IDOK %s", 200, payload)
 }
 
 func (o *PutAPITest2IDOK) String() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putApiTest2IdOK %s", 200, payload)
+	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putAPITest2IDOK %s", 200, payload)
 }
 
 func (o *PutAPITest2IDOK) GetPayload() *models.Test2 {
@@ -136,44 +137,44 @@ type PutAPITest2IDBadRequest struct {
 	Payload *models.ErrorDTO
 }
 
-// IsSuccess returns true when this put Api test2 Id bad request response has a 2xx status code
+// IsSuccess returns true when this put API test2 ID bad request response has a 2xx status code
 func (o *PutAPITest2IDBadRequest) IsSuccess() bool {
 	return false
 }
 
-// IsRedirect returns true when this put Api test2 Id bad request response has a 3xx status code
+// IsRedirect returns true when this put API test2 ID bad request response has a 3xx status code
 func (o *PutAPITest2IDBadRequest) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this put Api test2 Id bad request response has a 4xx status code
+// IsClientError returns true when this put API test2 ID bad request response has a 4xx status code
 func (o *PutAPITest2IDBadRequest) IsClientError() bool {
 	return true
 }
 
-// IsServerError returns true when this put Api test2 Id bad request response has a 5xx status code
+// IsServerError returns true when this put API test2 ID bad request response has a 5xx status code
 func (o *PutAPITest2IDBadRequest) IsServerError() bool {
 	return false
 }
 
-// IsCode returns true when this put Api test2 Id bad request response a status code equal to that given
+// IsCode returns true when this put API test2 ID bad request response a status code equal to that given
 func (o *PutAPITest2IDBadRequest) IsCode(code int) bool {
 	return code == 400
 }
 
-// Code gets the status code for the put Api test2 Id bad request response
+// Code gets the status code for the put API test2 ID bad request response
 func (o *PutAPITest2IDBadRequest) Code() int {
 	return 400
 }
 
 func (o *PutAPITest2IDBadRequest) Error() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putApiTest2IdBadRequest %s", 400, payload)
+	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putAPITest2IDBadRequest %s", 400, payload)
 }
 
 func (o *PutAPITest2IDBadRequest) String() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putApiTest2IdBadRequest %s", 400, payload)
+	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putAPITest2IDBadRequest %s", 400, payload)
 }
 
 func (o *PutAPITest2IDBadRequest) GetPayload() *models.ErrorDTO {
@@ -204,44 +205,44 @@ type PutAPITest2IDNotFound struct {
 	Payload *models.ErrorDTO
 }
 
-// IsSuccess returns true when this put Api test2 Id not found response has a 2xx status code
+// IsSuccess returns true when this put API test2 ID not found response has a 2xx status code
 func (o *PutAPITest2IDNotFound) IsSuccess() bool {
 	return false
 }
 
-// IsRedirect returns true when this put Api test2 Id not found response has a 3xx status code
+// IsRedirect returns true when this put API test2 ID not found response has a 3xx status code
 func (o *PutAPITest2IDNotFound) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this put Api test2 Id not found response has a 4xx status code
+// IsClientError returns true when this put API test2 ID not found response has a 4xx status code
 func (o *PutAPITest2IDNotFound) IsClientError() bool {
 	return true
 }
 
-// IsServerError returns true when this put Api test2 Id not found response has a 5xx status code
+// IsServerError returns true when this put API test2 ID not found response has a 5xx status code
 func (o *PutAPITest2IDNotFound) IsServerError() bool {
 	return false
 }
 
-// IsCode returns true when this put Api test2 Id not found response a status code equal to that given
+// IsCode returns true when this put API test2 ID not found response a status code equal to that given
 func (o *PutAPITest2IDNotFound) IsCode(code int) bool {
 	return code == 404
 }
 
-// Code gets the status code for the put Api test2 Id not found response
+// Code gets the status code for the put API test2 ID not found response
 func (o *PutAPITest2IDNotFound) Code() int {
 	return 404
 }
 
 func (o *PutAPITest2IDNotFound) Error() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putApiTest2IdNotFound %s", 404, payload)
+	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putAPITest2IDNotFound %s", 404, payload)
 }
 
 func (o *PutAPITest2IDNotFound) String() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putApiTest2IdNotFound %s", 404, payload)
+	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putAPITest2IDNotFound %s", 404, payload)
 }
 
 func (o *PutAPITest2IDNotFound) GetPayload() *models.ErrorDTO {
@@ -272,44 +273,44 @@ type PutAPITest2IDConflict struct {
 	Payload *models.ErrorDTO
 }
 
-// IsSuccess returns true when this put Api test2 Id conflict response has a 2xx status code
+// IsSuccess returns true when this put API test2 ID conflict response has a 2xx status code
 func (o *PutAPITest2IDConflict) IsSuccess() bool {
 	return false
 }
 
-// IsRedirect returns true when this put Api test2 Id conflict response has a 3xx status code
+// IsRedirect returns true when this put API test2 ID conflict response has a 3xx status code
 func (o *PutAPITest2IDConflict) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this put Api test2 Id conflict response has a 4xx status code
+// IsClientError returns true when this put API test2 ID conflict response has a 4xx status code
 func (o *PutAPITest2IDConflict) IsClientError() bool {
 	return true
 }
 
-// IsServerError returns true when this put Api test2 Id conflict response has a 5xx status code
+// IsServerError returns true when this put API test2 ID conflict response has a 5xx status code
 func (o *PutAPITest2IDConflict) IsServerError() bool {
 	return false
 }
 
-// IsCode returns true when this put Api test2 Id conflict response a status code equal to that given
+// IsCode returns true when this put API test2 ID conflict response a status code equal to that given
 func (o *PutAPITest2IDConflict) IsCode(code int) bool {
 	return code == 409
 }
 
-// Code gets the status code for the put Api test2 Id conflict response
+// Code gets the status code for the put API test2 ID conflict response
 func (o *PutAPITest2IDConflict) Code() int {
 	return 409
 }
 
 func (o *PutAPITest2IDConflict) Error() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putApiTest2IdConflict %s", 409, payload)
+	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putAPITest2IDConflict %s", 409, payload)
 }
 
 func (o *PutAPITest2IDConflict) String() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putApiTest2IdConflict %s", 409, payload)
+	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putAPITest2IDConflict %s", 409, payload)
 }
 
 func (o *PutAPITest2IDConflict) GetPayload() *models.ErrorDTO {
@@ -339,42 +340,42 @@ func NewPutAPITest2IDInternalServerError() *PutAPITest2IDInternalServerError {
 type PutAPITest2IDInternalServerError struct {
 }
 
-// IsSuccess returns true when this put Api test2 Id internal server error response has a 2xx status code
+// IsSuccess returns true when this put API test2 ID internal server error response has a 2xx status code
 func (o *PutAPITest2IDInternalServerError) IsSuccess() bool {
 	return false
 }
 
-// IsRedirect returns true when this put Api test2 Id internal server error response has a 3xx status code
+// IsRedirect returns true when this put API test2 ID internal server error response has a 3xx status code
 func (o *PutAPITest2IDInternalServerError) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this put Api test2 Id internal server error response has a 4xx status code
+// IsClientError returns true when this put API test2 ID internal server error response has a 4xx status code
 func (o *PutAPITest2IDInternalServerError) IsClientError() bool {
 	return false
 }
 
-// IsServerError returns true when this put Api test2 Id internal server error response has a 5xx status code
+// IsServerError returns true when this put API test2 ID internal server error response has a 5xx status code
 func (o *PutAPITest2IDInternalServerError) IsServerError() bool {
 	return true
 }
 
-// IsCode returns true when this put Api test2 Id internal server error response a status code equal to that given
+// IsCode returns true when this put API test2 ID internal server error response a status code equal to that given
 func (o *PutAPITest2IDInternalServerError) IsCode(code int) bool {
 	return code == 500
 }
 
-// Code gets the status code for the put Api test2 Id internal server error response
+// Code gets the status code for the put API test2 ID internal server error response
 func (o *PutAPITest2IDInternalServerError) Code() int {
 	return 500
 }
 
 func (o *PutAPITest2IDInternalServerError) Error() string {
-	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putApiTest2IdInternalServerError", 500)
+	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putAPITest2IDInternalServerError", 500)
 }
 
 func (o *PutAPITest2IDInternalServerError) String() string {
-	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putApiTest2IdInternalServerError", 500)
+	return fmt.Sprintf("[PUT /api/test2/{id}][%d] putAPITest2IDInternalServerError", 500)
 }
 
 func (o *PutAPITest2IDInternalServerError) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {

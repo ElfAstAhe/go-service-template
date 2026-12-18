@@ -23,7 +23,7 @@ type Test2 struct {
 	// description
 	Description string `json:"description,omitempty"`
 
-	// id
+	// ID
 	ID string `json:"id,omitempty"`
 
 	// modified at

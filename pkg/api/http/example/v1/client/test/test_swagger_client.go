@@ -56,64 +56,64 @@ type ClientOption func(*runtime.ClientOperation)
 // ClientService is the interface for Client methods.
 type ClientService interface {
 
-	// DeleteAPITestID удаление тестовых данных.
+	// DeleteAPITestID u de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 	DeleteAPITestID(params *DeleteAPITestIDParams, opts ...ClientOption) (*DeleteAPITestIDNoContent, error)
 
-	// DeleteAPITestIDContext удаление тестовых данных.
+	// DeleteAPITestIDContext u de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 	DeleteAPITestIDContext(ctx context.Context, params *DeleteAPITestIDParams, opts ...ClientOption) (*DeleteAPITestIDNoContent, error)
 
-	// GetAPITest получить.
+	// GetAPITest pe o el u che i te soft sign.
 	GetAPITest(params *GetAPITestParams, opts ...ClientOption) (*GetAPITestOK, error)
 
-	// GetAPITestContext получить.
+	// GetAPITestContext pe o el u che i te soft sign.
 	GetAPITestContext(ctx context.Context, params *GetAPITestParams, opts ...ClientOption) (*GetAPITestOK, error)
 
-	// GetAPITest2 получить.
+	// GetAPITest2 pe o el u che i te soft sign.
 	GetAPITest2(params *GetAPITest2Params, opts ...ClientOption) (*GetAPITest2OK, error)
 
-	// GetAPITest2Context получить.
+	// GetAPITest2Context pe o el u che i te soft sign.
 	GetAPITest2Context(ctx context.Context, params *GetAPITest2Params, opts ...ClientOption) (*GetAPITest2OK, error)
 
-	// GetAPITest2Search получить.
+	// GetAPITest2Search pe o el u che i te soft sign.
 	GetAPITest2Search(params *GetAPITest2SearchParams, opts ...ClientOption) (*GetAPITest2SearchOK, error)
 
-	// GetAPITest2SearchContext получить.
+	// GetAPITest2SearchContext pe o el u che i te soft sign.
 	GetAPITest2SearchContext(ctx context.Context, params *GetAPITest2SearchParams, opts ...ClientOption) (*GetAPITest2SearchOK, error)
 
-	// GetAPITestID получить.
+	// GetAPITestID pe o el u che i te soft sign.
 	GetAPITestID(params *GetAPITestIDParams, opts ...ClientOption) (*GetAPITestIDOK, error)
 
-	// GetAPITestIDContext получить.
+	// GetAPITestIDContext pe o el u che i te soft sign.
 	GetAPITestIDContext(ctx context.Context, params *GetAPITestIDParams, opts ...ClientOption) (*GetAPITestIDOK, error)
 
-	// GetAPITestSearch получить.
+	// GetAPITestSearch pe o el u che i te soft sign.
 	GetAPITestSearch(params *GetAPITestSearchParams, opts ...ClientOption) (*GetAPITestSearchOK, error)
 
-	// GetAPITestSearchContext получить.
+	// GetAPITestSearchContext pe o el u che i te soft sign.
 	GetAPITestSearchContext(ctx context.Context, params *GetAPITestSearchParams, opts ...ClientOption) (*GetAPITestSearchOK, error)
 
-	// PostAPITest создание новых тестовых данных.
+	// PostAPITest es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
 	PostAPITest(params *PostAPITestParams, opts ...ClientOption) (*PostAPITestCreated, error)
 
-	// PostAPITestContext создание новых тестовых данных.
+	// PostAPITestContext es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
 	PostAPITestContext(ctx context.Context, params *PostAPITestParams, opts ...ClientOption) (*PostAPITestCreated, error)
 
-	// PutAPITest2ID изменение тестовых данных.
+	// PutAPITest2ID i ze em ie en ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 	PutAPITest2ID(params *PutAPITest2IDParams, opts ...ClientOption) (*PutAPITest2IDOK, error)
 
-	// PutAPITest2IDContext изменение тестовых данных.
+	// PutAPITest2IDContext i ze em ie en ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 	PutAPITest2IDContext(ctx context.Context, params *PutAPITest2IDParams, opts ...ClientOption) (*PutAPITest2IDOK, error)
 
-	// PutAPITestID изменение тестовых данных.
+	// PutAPITestID i ze em ie en ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 	PutAPITestID(params *PutAPITestIDParams, opts ...ClientOption) (*PutAPITestIDOK, error)
 
-	// PutAPITestIDContext изменение тестовых данных.
+	// PutAPITestIDContext i ze em ie en ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 	PutAPITestIDContext(ctx context.Context, params *PutAPITestIDParams, opts ...ClientOption) (*PutAPITestIDOK, error)
 
 	SetTransport(transport runtime.ContextualTransport)
 }
 
-// DeleteAPITestID удалениеs тестовых данных.
+// DeleteAPITestID us de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Удаляет запись по её ID.
 //
@@ -132,7 +132,7 @@ func (a *Client) DeleteAPITestID(params *DeleteAPITestIDParams, opts ...ClientOp
 	return a.DeleteAPITestIDContext(ctx, params, opts...)
 }
 
-// DeleteAPITestIDContext удалениеs тестовых данных.
+// DeleteAPITestIDContext us de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Удаляет запись по её ID.
 //
@@ -179,7 +179,7 @@ func (a *Client) DeleteAPITestIDContext(ctx context.Context, params *DeleteAPITe
 	panic(msg)
 }
 
-// GetAPITest получитьs.
+// GetAPITest pes o el u che i te soft sign.
 //
 // Удаляет запись по её ID (Soft Delete).
 //
@@ -198,7 +198,7 @@ func (a *Client) GetAPITest(params *GetAPITestParams, opts ...ClientOption) (*Ge
 	return a.GetAPITestContext(ctx, params, opts...)
 }
 
-// GetAPITestContext получитьs.
+// GetAPITestContext pes o el u che i te soft sign.
 //
 // Удаляет запись по её ID (Soft Delete).
 //
@@ -245,7 +245,7 @@ func (a *Client) GetAPITestContext(ctx context.Context, params *GetAPITestParams
 	panic(msg)
 }
 
-// GetAPITest2 получитьs.
+// GetAPITest2 pes o el u che i te soft sign.
 //
 // Получить список данных 2.
 //
@@ -264,7 +264,7 @@ func (a *Client) GetAPITest2(params *GetAPITest2Params, opts ...ClientOption) (*
 	return a.GetAPITest2Context(ctx, params, opts...)
 }
 
-// GetAPITest2Context получитьs.
+// GetAPITest2Context pes o el u che i te soft sign.
 //
 // Получить список данных 2.
 //
@@ -311,7 +311,7 @@ func (a *Client) GetAPITest2Context(ctx context.Context, params *GetAPITest2Para
 	panic(msg)
 }
 
-// GetAPITest2Search получитьs.
+// GetAPITest2Search pes o el u che i te soft sign.
 //
 // Удаляет запись по её ID (Soft Delete).
 //
@@ -330,7 +330,7 @@ func (a *Client) GetAPITest2Search(params *GetAPITest2SearchParams, opts ...Clie
 	return a.GetAPITest2SearchContext(ctx, params, opts...)
 }
 
-// GetAPITest2SearchContext получитьs.
+// GetAPITest2SearchContext pes o el u che i te soft sign.
 //
 // Удаляет запись по её ID (Soft Delete).
 //
@@ -377,7 +377,7 @@ func (a *Client) GetAPITest2SearchContext(ctx context.Context, params *GetAPITes
 	panic(msg)
 }
 
-// GetAPITestID получитьs.
+// GetAPITestID pes o el u che i te soft sign.
 //
 // Получает запись по её ID.
 //
@@ -396,7 +396,7 @@ func (a *Client) GetAPITestID(params *GetAPITestIDParams, opts ...ClientOption) 
 	return a.GetAPITestIDContext(ctx, params, opts...)
 }
 
-// GetAPITestIDContext получитьs.
+// GetAPITestIDContext pes o el u che i te soft sign.
 //
 // Получает запись по её ID.
 //
@@ -443,7 +443,7 @@ func (a *Client) GetAPITestIDContext(ctx context.Context, params *GetAPITestIDPa
 	panic(msg)
 }
 
-// GetAPITestSearch получитьs.
+// GetAPITestSearch pes o el u che i te soft sign.
 //
 // Удаляет запись по её ID (Soft Delete).
 //
@@ -462,7 +462,7 @@ func (a *Client) GetAPITestSearch(params *GetAPITestSearchParams, opts ...Client
 	return a.GetAPITestSearchContext(ctx, params, opts...)
 }
 
-// GetAPITestSearchContext получитьs.
+// GetAPITestSearchContext pes o el u che i te soft sign.
 //
 // Удаляет запись по её ID (Soft Delete).
 //
@@ -509,7 +509,7 @@ func (a *Client) GetAPITestSearchContext(ctx context.Context, params *GetAPITest
 	panic(msg)
 }
 
-// PostAPITest созданиеs новых тестовых данных.
+// PostAPITest es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Сохраняет новые тестовые данные.
 //
@@ -528,7 +528,7 @@ func (a *Client) PostAPITest(params *PostAPITestParams, opts ...ClientOption) (*
 	return a.PostAPITestContext(ctx, params, opts...)
 }
 
-// PostAPITestContext созданиеs новых тестовых данных.
+// PostAPITestContext es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Сохраняет новые тестовые данные.
 //
@@ -575,7 +575,7 @@ func (a *Client) PostAPITestContext(ctx context.Context, params *PostAPITestPara
 	panic(msg)
 }
 
-// PutAPITest2ID изменениеs тестовых данных.
+// PutAPITest2ID is ze em ie en ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Изменяет тестовые данные.
 //
@@ -594,7 +594,7 @@ func (a *Client) PutAPITest2ID(params *PutAPITest2IDParams, opts ...ClientOption
 	return a.PutAPITest2IDContext(ctx, params, opts...)
 }
 
-// PutAPITest2IDContext изменениеs тестовых данных.
+// PutAPITest2IDContext is ze em ie en ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Изменяет тестовые данные.
 //
@@ -641,7 +641,7 @@ func (a *Client) PutAPITest2IDContext(ctx context.Context, params *PutAPITest2ID
 	panic(msg)
 }
 
-// PutAPITestID изменениеs тестовых данных.
+// PutAPITestID is ze em ie en ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Изменяет тестовые данные.
 //
@@ -660,7 +660,7 @@ func (a *Client) PutAPITestID(params *PutAPITestIDParams, opts ...ClientOption) 
 	return a.PutAPITestIDContext(ctx, params, opts...)
 }
 
-// PutAPITestIDContext изменениеs тестовых данных.
+// PutAPITestIDContext is ze em ie en ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Изменяет тестовые данные.
 //

@@ -56,28 +56,28 @@ type ClientOption func(*runtime.ClientOperation)
 // ClientService is the interface for Client methods.
 type ClientService interface {
 
-	// DeleteAPITest2ID удаление тестовых данных.
+	// DeleteAPITest2ID u de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 	DeleteAPITest2ID(params *DeleteAPITest2IDParams, opts ...ClientOption) (*DeleteAPITest2IDNoContent, error)
 
-	// DeleteAPITest2IDContext удаление тестовых данных.
+	// DeleteAPITest2IDContext u de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 	DeleteAPITest2IDContext(ctx context.Context, params *DeleteAPITest2IDParams, opts ...ClientOption) (*DeleteAPITest2IDNoContent, error)
 
-	// GetAPITest2ID получить.
+	// GetAPITest2ID pe o el u che i te soft sign.
 	GetAPITest2ID(params *GetAPITest2IDParams, opts ...ClientOption) (*GetAPITest2IDOK, error)
 
-	// GetAPITest2IDContext получить.
+	// GetAPITest2IDContext pe o el u che i te soft sign.
 	GetAPITest2IDContext(ctx context.Context, params *GetAPITest2IDParams, opts ...ClientOption) (*GetAPITest2IDOK, error)
 
-	// PostAPITest2 создание новых тестовых данных.
+	// PostAPITest2 es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
 	PostAPITest2(params *PostAPITest2Params, opts ...ClientOption) (*PostAPITest2Created, error)
 
-	// PostAPITest2Context создание новых тестовых данных.
+	// PostAPITest2Context es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
 	PostAPITest2Context(ctx context.Context, params *PostAPITest2Params, opts ...ClientOption) (*PostAPITest2Created, error)
 
 	SetTransport(transport runtime.ContextualTransport)
 }
 
-// DeleteAPITest2ID удалениеs тестовых данных.
+// DeleteAPITest2ID us de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Удаляет запись по её ID.
 //
@@ -96,7 +96,7 @@ func (a *Client) DeleteAPITest2ID(params *DeleteAPITest2IDParams, opts ...Client
 	return a.DeleteAPITest2IDContext(ctx, params, opts...)
 }
 
-// DeleteAPITest2IDContext удалениеs тестовых данных.
+// DeleteAPITest2IDContext us de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Удаляет запись по её ID.
 //
@@ -143,7 +143,7 @@ func (a *Client) DeleteAPITest2IDContext(ctx context.Context, params *DeleteAPIT
 	panic(msg)
 }
 
-// GetAPITest2ID получитьs.
+// GetAPITest2ID pes o el u che i te soft sign.
 //
 // Удаляет запись по её ID (Soft Delete).
 //
@@ -162,7 +162,7 @@ func (a *Client) GetAPITest2ID(params *GetAPITest2IDParams, opts ...ClientOption
 	return a.GetAPITest2IDContext(ctx, params, opts...)
 }
 
-// GetAPITest2IDContext получитьs.
+// GetAPITest2IDContext pes o el u che i te soft sign.
 //
 // Удаляет запись по её ID (Soft Delete).
 //
@@ -209,7 +209,7 @@ func (a *Client) GetAPITest2IDContext(ctx context.Context, params *GetAPITest2ID
 	panic(msg)
 }
 
-// PostAPITest2 созданиеs новых тестовых данных.
+// PostAPITest2 es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Сохраняет новые тестовые данные 2.
 //
@@ -228,7 +228,7 @@ func (a *Client) PostAPITest2(params *PostAPITest2Params, opts ...ClientOption) 
 	return a.PostAPITest2Context(ctx, params, opts...)
 }
 
-// PostAPITest2Context созданиеs новых тестовых данных.
+// PostAPITest2Context es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Сохраняет новые тестовые данные 2.
 //

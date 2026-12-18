@@ -8,9 +8,10 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/api/http/example/v1/models"
 	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/strfmt"
+
+	"github.com/ElfAstAhe/go-service-template/pkg/api/http/example/v1/models"
 )
 
 // GetAPITestSearchReader is a Reader for the GetAPITestSearch structure.
@@ -56,44 +57,44 @@ type GetAPITestSearchOK struct {
 	Payload *models.Test
 }
 
-// IsSuccess returns true when this get Api test search o k response has a 2xx status code
+// IsSuccess returns true when this get API test search OK response has a 2xx status code
 func (o *GetAPITestSearchOK) IsSuccess() bool {
 	return true
 }
 
-// IsRedirect returns true when this get Api test search o k response has a 3xx status code
+// IsRedirect returns true when this get API test search OK response has a 3xx status code
 func (o *GetAPITestSearchOK) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this get Api test search o k response has a 4xx status code
+// IsClientError returns true when this get API test search OK response has a 4xx status code
 func (o *GetAPITestSearchOK) IsClientError() bool {
 	return false
 }
 
-// IsServerError returns true when this get Api test search o k response has a 5xx status code
+// IsServerError returns true when this get API test search OK response has a 5xx status code
 func (o *GetAPITestSearchOK) IsServerError() bool {
 	return false
 }
 
-// IsCode returns true when this get Api test search o k response a status code equal to that given
+// IsCode returns true when this get API test search OK response a status code equal to that given
 func (o *GetAPITestSearchOK) IsCode(code int) bool {
 	return code == 200
 }
 
-// Code gets the status code for the get Api test search o k response
+// Code gets the status code for the get API test search OK response
 func (o *GetAPITestSearchOK) Code() int {
 	return 200
 }
 
 func (o *GetAPITestSearchOK) Error() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[GET /api/test/search][%d] getApiTestSearchOK %s", 200, payload)
+	return fmt.Sprintf("[GET /api/test/search][%d] getAPITestSearchOK %s", 200, payload)
 }
 
 func (o *GetAPITestSearchOK) String() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[GET /api/test/search][%d] getApiTestSearchOK %s", 200, payload)
+	return fmt.Sprintf("[GET /api/test/search][%d] getAPITestSearchOK %s", 200, payload)
 }
 
 func (o *GetAPITestSearchOK) GetPayload() *models.Test {
@@ -124,44 +125,44 @@ type GetAPITestSearchNotFound struct {
 	Payload *models.ErrorDTO
 }
 
-// IsSuccess returns true when this get Api test search not found response has a 2xx status code
+// IsSuccess returns true when this get API test search not found response has a 2xx status code
 func (o *GetAPITestSearchNotFound) IsSuccess() bool {
 	return false
 }
 
-// IsRedirect returns true when this get Api test search not found response has a 3xx status code
+// IsRedirect returns true when this get API test search not found response has a 3xx status code
 func (o *GetAPITestSearchNotFound) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this get Api test search not found response has a 4xx status code
+// IsClientError returns true when this get API test search not found response has a 4xx status code
 func (o *GetAPITestSearchNotFound) IsClientError() bool {
 	return true
 }
 
-// IsServerError returns true when this get Api test search not found response has a 5xx status code
+// IsServerError returns true when this get API test search not found response has a 5xx status code
 func (o *GetAPITestSearchNotFound) IsServerError() bool {
 	return false
 }
 
-// IsCode returns true when this get Api test search not found response a status code equal to that given
+// IsCode returns true when this get API test search not found response a status code equal to that given
 func (o *GetAPITestSearchNotFound) IsCode(code int) bool {
 	return code == 404
 }
 
-// Code gets the status code for the get Api test search not found response
+// Code gets the status code for the get API test search not found response
 func (o *GetAPITestSearchNotFound) Code() int {
 	return 404
 }
 
 func (o *GetAPITestSearchNotFound) Error() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[GET /api/test/search][%d] getApiTestSearchNotFound %s", 404, payload)
+	return fmt.Sprintf("[GET /api/test/search][%d] getAPITestSearchNotFound %s", 404, payload)
 }
 
 func (o *GetAPITestSearchNotFound) String() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[GET /api/test/search][%d] getApiTestSearchNotFound %s", 404, payload)
+	return fmt.Sprintf("[GET /api/test/search][%d] getAPITestSearchNotFound %s", 404, payload)
 }
 
 func (o *GetAPITestSearchNotFound) GetPayload() *models.ErrorDTO {
@@ -191,42 +192,42 @@ func NewGetAPITestSearchInternalServerError() *GetAPITestSearchInternalServerErr
 type GetAPITestSearchInternalServerError struct {
 }
 
-// IsSuccess returns true when this get Api test search internal server error response has a 2xx status code
+// IsSuccess returns true when this get API test search internal server error response has a 2xx status code
 func (o *GetAPITestSearchInternalServerError) IsSuccess() bool {
 	return false
 }
 
-// IsRedirect returns true when this get Api test search internal server error response has a 3xx status code
+// IsRedirect returns true when this get API test search internal server error response has a 3xx status code
 func (o *GetAPITestSearchInternalServerError) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this get Api test search internal server error response has a 4xx status code
+// IsClientError returns true when this get API test search internal server error response has a 4xx status code
 func (o *GetAPITestSearchInternalServerError) IsClientError() bool {
 	return false
 }
 
-// IsServerError returns true when this get Api test search internal server error response has a 5xx status code
+// IsServerError returns true when this get API test search internal server error response has a 5xx status code
 func (o *GetAPITestSearchInternalServerError) IsServerError() bool {
 	return true
 }
 
-// IsCode returns true when this get Api test search internal server error response a status code equal to that given
+// IsCode returns true when this get API test search internal server error response a status code equal to that given
 func (o *GetAPITestSearchInternalServerError) IsCode(code int) bool {
 	return code == 500
 }
 
-// Code gets the status code for the get Api test search internal server error response
+// Code gets the status code for the get API test search internal server error response
 func (o *GetAPITestSearchInternalServerError) Code() int {
 	return 500
 }
 
 func (o *GetAPITestSearchInternalServerError) Error() string {
-	return fmt.Sprintf("[GET /api/test/search][%d] getApiTestSearchInternalServerError", 500)
+	return fmt.Sprintf("[GET /api/test/search][%d] getAPITestSearchInternalServerError", 500)
 }
 
 func (o *GetAPITestSearchInternalServerError) String() string {
-	return fmt.Sprintf("[GET /api/test/search][%d] getApiTestSearchInternalServerError", 500)
+	return fmt.Sprintf("[GET /api/test/search][%d] getAPITestSearchInternalServerError", 500)
 }
 
 func (o *GetAPITestSearchInternalServerError) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
