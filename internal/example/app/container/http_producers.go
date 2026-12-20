@@ -132,7 +132,7 @@ func (hc *HTTPContainer) producerChiRouterOptions() (any, error) {
 		pkghttpchi.WithRouterMiddleware[*apphttpchi.RouterOptions](func(r *pkghttpchi.Router) func(http.Handler) http.Handler {
 			return pkgmware.AuthMiddleware(
 				r.Opts().AuthProviders,
-				false,
+				confInst.HTTP.Strict,
 				pkghttp.BuildAuthSkipFunc(
 					r.Opts().NonSecurePaths,
 					r.Opts().SecurePaths,

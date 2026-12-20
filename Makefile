@@ -75,6 +75,9 @@ run: build-only ## Собрать проект и запустить бинар�
 		--app-accept-token-issuers "tiny-auth-service" \
 		--db-driver "pgx" \
 		--db-dsn "postgres://test:password@localhost:5432/test?sslmode=disable&search_path=example_service" \
+		--auth-jwt \
+		--http-strict \
+		--grpc-strict \
 		--log-stack-trace-level "error" \
 		--log-con-level "info" \
 		--log-file-level "info"

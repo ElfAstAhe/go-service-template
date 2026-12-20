@@ -34,11 +34,17 @@ func UnaryAuthInterceptor(
 	skipAuth GRPCAuthSkipFunc,
 	errHandler GRPCAuthErrorHandler,
 ) grpc.UnaryServerInterceptor {
+	log := logger.GetLogger("unary auth interceptor")
 	if utils.IsNil(errHandler) {
 		errHandler = defaultGRPCAuthErrorHandler
 	}
+
 	chain := filterValidGRPCProviders(providers)
-	log := logger.GetLogger("grpc unary auth interceptor")
+
+	log.Infof("supported auth providers: %v", len(chain))
+	for _, prov := range chain {
+		log.Infof("support auth provider %s", prov.Scheme)
+	}
 
 	return func(
 		ctx context.Context,
@@ -70,11 +76,18 @@ func StreamAuthInterceptor(
 	skipAuth GRPCAuthSkipFunc,
 	errHandler GRPCAuthErrorHandler,
 ) grpc.StreamServerInterceptor {
+	log := logger.GetLogger("stream auth interceptor")
+
 	if utils.IsNil(errHandler) {
 		errHandler = defaultGRPCAuthErrorHandler
 	}
+
 	chain := filterValidGRPCProviders(providers)
-	log := logger.GetLogger("grpc stream auth interceptor")
+
+	log.Infof("supported auth providers: %v", len(chain))
+	for _, prov := range chain {
+		log.Infof("support auth provider %s", prov.Scheme)
+	}
 
 	return func(
 		srv any,
