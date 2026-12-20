@@ -34,16 +34,16 @@ func (hc *HTTPContainer) producerAuthProviders() (any, error) {
 	if err != nil {
 		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceConfig), err)
 	}
-	jwtAuthProviderInst, err := container.GetInstance[*auth.HTTPAuthProvider](InstanceHTTPJWTAuthProvider)
-	if err != nil {
-		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceHTTPJWTAuthProvider), err)
-	}
 	if utils.IsNil(confInst) || utils.IsNil(confInst.Auth) {
-		return nil, errs.NewContainerError(hc.GetName(), "producer: auth configs is required", err)
+		return nil, errs.NewContainerError(hc.GetName(), "producer: auth configs is required", nil)
 	}
 	var providers = make([]*auth.HTTPAuthProvider, 0)
 	// JWT
 	if !utils.IsNil(confInst.Auth.JWT) && confInst.Auth.JWT.Enabled {
+		jwtAuthProviderInst, err := container.GetInstance[*auth.HTTPAuthProvider](InstanceHTTPJWTAuthProvider)
+		if err != nil {
+			return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceHTTPJWTAuthProvider), err)
+		}
 		providers = append(providers, jwtAuthProviderInst)
 	}
 

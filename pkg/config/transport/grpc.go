@@ -20,6 +20,7 @@ const (
 	TemplateFlagGRPCSecure               string = "%s-secure"                 // CLI-флаг включения TLS на gRPC сервере
 	TemplateFlagGRPCCertificatePath      string = "%s-certificate-path"       // CLI-флаг пути к файлу TLS сертификата сервера
 	TemplateFlagGRPCPrivateKeyPath       string = "%s-private-key-path"       // CLI-флаг пути к файлу приватного ключа сервера
+	TemplateFlagGRPCStrict               string = "%s-strict"                 // CLI-флаг
 	TemplateFlagGRPCEnableReflection     string = "%s-enable-reflection"      // CLI-флаг регистрации gRPC Server Reflection
 	TemplateFlagGRPCEnableHealthCheck    string = "%s-enable-health-check"    // CLI-флаг регистрации стандартного gRPC Health Check сервиса
 	TemplateFlagGRPCShutdownTimeout      string = "%s-shutdown-timeout"       // CLI-флаг таймаута мягкого гашения gRPC сервера
@@ -36,6 +37,7 @@ const (
 	TemplateKeyGRPCSecure               string = "%s.secure"
 	TemplateKeyGRPCCertificatePath      string = "%s.certificate_path"
 	TemplateKeyGRPCPrivateKeyPath       string = "%s.private_key_path"
+	TemplateKeyGRPCStrict               string = "%s.strict"
 	TemplateKeyGRPCEnableReflection     string = "%s.enable_reflection"
 	TemplateKeyGRPCEnableHealthCheck    string = "%s.enable_health_check"
 	TemplateKeyGRPCShutdownTimeout      string = "%s.shutdown_timeout"
@@ -52,6 +54,7 @@ const (
 	DefaultGRPCSecure               bool          = false             // По умолчанию TLS отключен (терминируется на Ingress/Mesh или включается явно)
 	DefaultGRPCCertificatePath      string        = ""
 	DefaultGRPCPrivateKeyPath       string        = ""
+	DefaultGRPCStrict               bool          = false
 	DefaultGRPCEnableReflection     bool          = false // В продакшене по умолчанию выключено из соображений безопасности
 	DefaultGRPCEnableHealthCheck    bool          = true  // Стандартный gRPC Health Checking включен по умолчанию для K8s/LB проб
 	DefaultGRPCShutdownTimeout      time.Duration = 15 * time.Second
@@ -73,6 +76,7 @@ type GRPCConfig struct {
 	Secure               bool                         `mapstructure:"secure" json:"secure,omitempty" yaml:"secure,omitempty" toml:"secure,omitempty"`
 	CertificatePath      string                       `mapstructure:"certificate_path" json:"certificate_path,omitempty" yaml:"certificate_path,omitempty" toml:"certificate_path,omitempty"`
 	PrivateKeyPath       string                       `mapstructure:"private_key_path" json:"private_key_path,omitempty" yaml:"private_key_path,omitempty" toml:"private_key_path,omitempty"`
+	Strict               bool                         `mapstructure:"strict" json:"strict,omitempty" yaml:"strict,omitempty" toml:"strict,omitempty"`
 	EnableReflection     bool                         `mapstructure:"enable_reflection" json:"enable_reflection,omitempty" yaml:"enable_reflection,omitempty" toml:"enable_reflection,omitempty"`
 	EnableHealthCheck    bool                         `mapstructure:"enable_health_check" json:"enable_health_check,omitempty" yaml:"enable_health_check,omitempty" toml:"enable_health_check,omitempty"`
 	ShutdownTimeout      time.Duration                `mapstructure:"shutdown_timeout" json:"shutdown_timeout,omitempty" yaml:"shutdown_timeout,omitempty" toml:"shutdown_timeout,omitempty"`
@@ -91,6 +95,7 @@ func NewGRPCConfig(
 	secure bool,
 	certificatePath string,
 	privateKeyPath string,
+	strict bool,
 	enableReflection bool,
 	enableHealthCheck bool,
 	shutdownTimeout time.Duration,
@@ -107,6 +112,7 @@ func NewGRPCConfig(
 		Secure:               secure,
 		CertificatePath:      certificatePath,
 		PrivateKeyPath:       privateKeyPath,
+		Strict:               strict,
 		EnableReflection:     enableReflection,
 		EnableHealthCheck:    enableHealthCheck,
 		ShutdownTimeout:      shutdownTimeout,
@@ -127,6 +133,7 @@ func NewDefaultGRPCConfig() *GRPCConfig {
 		DefaultGRPCSecure,
 		DefaultGRPCCertificatePath,
 		DefaultGRPCPrivateKeyPath,
+		DefaultGRPCStrict,
 		DefaultGRPCEnableReflection,
 		DefaultGRPCEnableHealthCheck,
 		DefaultGRPCShutdownTimeout,
@@ -199,6 +206,7 @@ func DefaultGRPCSettingsBuilder(keyPrefix, flagPrefix string) *config.SettingsBu
 		WithTemplated(TemplateKeyGRPCSecure, TemplateFlagGRPCSecure, DefaultGRPCSecure, "%s gRPC enable TLS").
 		WithTemplated(TemplateKeyGRPCCertificatePath, TemplateFlagGRPCCertificatePath, DefaultGRPCCertificatePath, "%s gRPC TLS certificate file path").
 		WithTemplated(TemplateKeyGRPCPrivateKeyPath, TemplateFlagGRPCPrivateKeyPath, DefaultGRPCPrivateKeyPath, "%s gRPC TLS private key file path").
+		WithTemplated(TemplateKeyGRPCStrict, TemplateFlagGRPCStrict, DefaultGRPCStrict, "%s gRPC strict mode").
 		WithTemplated(TemplateKeyGRPCEnableReflection, TemplateFlagGRPCEnableReflection, DefaultGRPCEnableReflection, "%s gRPC enable server reflection").
 		WithTemplated(TemplateKeyGRPCEnableHealthCheck, TemplateFlagGRPCEnableHealthCheck, DefaultGRPCEnableHealthCheck, "%s gRPC enable health check service").
 		WithTemplated(TemplateKeyGRPCShutdownTimeout, TemplateFlagGRPCShutdownTimeout, DefaultGRPCShutdownTimeout, "%s gRPC shutdown timeout")

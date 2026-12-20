@@ -11,12 +11,16 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	pkggrpc "github.com/ElfAstAhe/go-service-template/pkg/transport/grpc"
+	"github.com/ElfAstAhe/go-service-template/pkg/transport/grpc/auth"
 	"github.com/ElfAstAhe/go-service-template/pkg/transport/grpc/interceptors"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 	"github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/recovery"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/health/grpc_health_v1"
 	"google.golang.org/grpc/keepalive"
+	"google.golang.org/grpc/reflection/grpc_reflection_v1"
+	"google.golang.org/grpc/reflection/grpc_reflection_v1alpha"
 )
 
 func (gc *GRPCContainer) registerServices(server *grpc.Server) error {
@@ -56,10 +60,36 @@ func (gc *GRPCContainer) producerTest2GRPCService() (any, error) {
 }
 
 //goland:noinspection DuplicatedCode
+func (gc *GRPCContainer) producerAuthProviders() (any, error) {
+	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
+	if err != nil {
+		return nil, errs.NewContainerError(gc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceConfig), err)
+	}
+	if utils.IsNil(confInst) || utils.IsNil(confInst.Auth) {
+		return nil, errs.NewContainerError(gc.GetName(), "producer: auth configs is required", nil)
+	}
+	var providers = make([]*auth.GRPCAuthProvider, 0)
+	// JWT
+	if !utils.IsNil(confInst.Auth.JWT) && confInst.Auth.JWT.Enabled {
+		jwtAuthProviderInst, err := container.GetInstance[*auth.GRPCAuthProvider](InstanceGRPCJWTAuthProvider)
+		if err != nil {
+			return nil, errs.NewContainerError(gc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceGRPCJWTAuthProvider), err)
+		}
+		providers = append(providers, jwtAuthProviderInst)
+	}
+
+	return providers, nil
+}
+
+//goland:noinspection DuplicatedCode
 func (gc *GRPCContainer) producerGRPCRunner() (any, error) {
 	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
 	if err != nil {
 		return nil, errs.NewContainerError(gc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceConfig), err)
+	}
+	authProvidersInst, err := container.GetInstance[[]*auth.GRPCAuthProvider](InstanceGRPCAuthProviders)
+	if err != nil {
+		return nil, errs.NewContainerError(gc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceGRPCAuthProviders), err)
 	}
 	var keepAlive *keepalive.ServerParameters
 	if !utils.IsNil(confInst.GRPC.KeepAlive) {
@@ -92,6 +122,7 @@ func (gc *GRPCContainer) producerGRPCRunner() (any, error) {
 			pkggrpc.WithServerSecure(confInst.GRPC.Secure),
 			pkggrpc.WithServerTLSCertificates(confInst.GRPC.CertificatePath, confInst.GRPC.PrivateKeyPath),
 			pkggrpc.WithServerStatsHandler(otelgrpc.NewServerHandler()),
+			// unary
 			pkggrpc.WithServerUnaryInterceptor(interceptors.RequestIDExtractorUSInterceptor(
 				interceptors.MDXRequestID,
 				interceptors.MDXCorrelationID,
@@ -104,7 +135,33 @@ func (gc *GRPCContainer) producerGRPCRunner() (any, error) {
 				interceptors.MDTraceID,
 			)),
 			pkggrpc.WithServerUnaryInterceptor(interceptors.NewDefaultRealIPExtractorUSInterceptor().UnaryServerInterceptor()),
+			pkggrpc.WithServerUnaryInterceptor(interceptors.UnaryAuthInterceptor(
+				authProvidersInst,
+				confInst.GRPC.Strict,
+				pkggrpc.BuildGRPCAuthSkipFunc(
+					[]string{
+						grpc_reflection_v1.ServerReflection_ServerReflectionInfo_FullMethodName,
+						grpc_reflection_v1alpha.ServerReflection_ServerReflectionInfo_FullMethodName,
+						grpc_health_v1.Health_Check_FullMethodName,
+						grpc_health_v1.Health_List_FullMethodName,
+						grpc_health_v1.Health_Watch_FullMethodName,
+						pb.TestService_Find_FullMethodName,
+						pb.TestService_FindByCode_FullMethodName,
+						pb.TestService_List_FullMethodName,
+						pb.TestService_Save_FullMethodName,
+						pb.TestService_Delete_FullMethodName,
+						pb.Test2Service_Find_FullMethodName,
+						pb.Test2Service_FindByCode_FullMethodName,
+						pb.Test2Service_List_FullMethodName,
+						pb.Test2Service_Save_FullMethodName,
+						pb.Test2Service_Delete_FullMethodName,
+					},
+					[]string{},
+				),
+				nil,
+			)),
 			pkggrpc.WithServerUnaryInterceptor(recovery.UnaryServerInterceptor(recovery.WithRecoveryHandlerContext(pkggrpc.PanicRecoveryHandlerContext))),
+			// stream
 			pkggrpc.WithServerStreamInterceptor(interceptors.RequestIDExtractorSSInterceptor(
 				interceptors.MDXRequestID,
 				interceptors.MDXCorrelationID,
@@ -116,8 +173,35 @@ func (gc *GRPCContainer) producerGRPCRunner() (any, error) {
 				interceptors.MDXTraceID,
 				interceptors.MDTraceID,
 			)),
+			pkggrpc.WithServerStreamInterceptor(interceptors.StreamAuthInterceptor(
+				authProvidersInst,
+				confInst.GRPC.Strict,
+				pkggrpc.BuildGRPCAuthSkipFunc(
+					[]string{
+						grpc_reflection_v1.ServerReflection_ServerReflectionInfo_FullMethodName,
+						grpc_reflection_v1alpha.ServerReflection_ServerReflectionInfo_FullMethodName,
+						grpc_health_v1.Health_Check_FullMethodName,
+						grpc_health_v1.Health_List_FullMethodName,
+						grpc_health_v1.Health_Watch_FullMethodName,
+						pb.TestService_Find_FullMethodName,
+						pb.TestService_FindByCode_FullMethodName,
+						pb.TestService_List_FullMethodName,
+						pb.TestService_Save_FullMethodName,
+						pb.TestService_Delete_FullMethodName,
+						pb.Test2Service_Find_FullMethodName,
+						pb.Test2Service_FindByCode_FullMethodName,
+						pb.Test2Service_List_FullMethodName,
+						pb.Test2Service_Save_FullMethodName,
+						pb.Test2Service_Delete_FullMethodName,
+					},
+					[]string{},
+				),
+				nil,
+			)),
 			pkggrpc.WithServerStreamInterceptor(recovery.StreamServerInterceptor(recovery.WithRecoveryHandlerContext(pkggrpc.PanicRecoveryHandlerContext))),
+			// reflection
 			pkggrpc.WithServerReflection(confInst.GRPC.EnableReflection),
+			// health check
 			pkggrpc.WithServerHealthCheck(confInst.GRPC.EnableHealthCheck),
 		),
 		pkggrpc.WithRunnerLaunchOptions(

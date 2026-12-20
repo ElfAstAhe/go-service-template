@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"runtime/debug"
+	"strings"
 	"time"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
@@ -139,4 +140,84 @@ func PanicRecoveryHandlerContext(ctx context.Context, p any) error {
 	log.Errorf("request ID %s, trace ID %s, panic recovery : %v\n%s", reqID, traceID, p, debug.Stack())
 
 	return status.Errorf(codes.Internal, "panic recovery: %v", p)
+}
+
+// BuildGRPCAuthSkipFunc формирует функцию-предикат пропуска аутентификации
+// на основе списков публичных (nonSecure) и защищённых (secure) gRPC-методов.
+//
+// Каждый элемент списков может быть как полным именем метода ("/package.Service/Method"),
+// так и префиксом сервиса ("/package.Service/").
+//
+// Логика принятия решения (возвращает true, если аутентификацию для RPC-вызова нужно пропустить):
+//  1. Если метод совпал с nonSecure — возвращает true (явное исключение из проверки).
+//  2. Если задан secure (режим whitelist защищённых методов) — возвращает true для всех методов вне secure.
+//  3. Если оба списка пусты или nil — возвращает nil.
+func BuildGRPCAuthSkipFunc(nonSecure, secure []string) func(context.Context, string) bool {
+	nonSecureSet, nonSecurePrefixes := compileGRPCMethodRules(nonSecure)
+	secureSet, securePrefixes := compileGRPCMethodRules(secure)
+
+	hasNonSecure := len(nonSecureSet) > 0 || len(nonSecurePrefixes) > 0
+	hasSecure := len(secureSet) > 0 || len(securePrefixes) > 0
+
+	if !hasNonSecure && !hasSecure {
+		return nil
+	}
+
+	return func(_ context.Context, fullMethod string) bool {
+		if fullMethod == "" {
+			return false
+		}
+
+		if hasNonSecure && matchGRPCMethodRule(fullMethod, nonSecureSet, nonSecurePrefixes) {
+			return true
+		}
+
+		if hasSecure {
+			return !matchGRPCMethodRule(fullMethod, secureSet, securePrefixes)
+		}
+
+		return false
+	}
+}
+
+func compileGRPCMethodRules(items []string) (map[string]struct{}, []string) {
+	if len(items) == 0 {
+		return nil, nil
+	}
+
+	exact := make(map[string]struct{}, len(items))
+	var prefixes []string
+
+	for _, item := range items {
+		p := strings.TrimSpace(item)
+		if p == "" {
+			continue
+		}
+		if !strings.HasPrefix(p, "/") {
+			p = "/" + p
+		}
+
+		if strings.HasSuffix(p, "/") {
+			prefixes = append(prefixes, p)
+			continue
+		}
+
+		exact[p] = struct{}{}
+	}
+
+	return exact, prefixes
+}
+
+func matchGRPCMethodRule(fullMethod string, exact map[string]struct{}, prefixes []string) bool {
+	if _, ok := exact[fullMethod]; ok {
+		return true
+	}
+
+	for _, prefix := range prefixes {
+		if strings.HasPrefix(fullMethod, prefix) {
+			return true
+		}
+	}
+
+	return false
 }
