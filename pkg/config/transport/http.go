@@ -24,6 +24,7 @@ const (
 	TemplateFlagHTTPSecure             string = "%s-secure"                // CLI-флаг активации защищенного режима HTTPS (true/false)
 	TemplateFlagHTTPMaxRequestBodySize string = "%s-max-request-body-size" // CLI-флаг ограничения размера боди (Защита от DOS)
 	TemplateFlagHTTPMaxHeaderBytes     string = "%s-max-header-bytes"      // CLI-флаг
+	TemplateFlagHTTPStrict             string = "%s-strict"
 )
 
 // Строковые ключи Viper-маппинга для иерархического связывания параметров HTTP/REST сервера.
@@ -41,6 +42,7 @@ const (
 	TemplateKeyHTTPSecure             string = "%s.secure"
 	TemplateKeyHTTPMaxRequestBodySize string = "%s.max_request_body_size"
 	TemplateKeyHTTPMaxHeaderBytes     string = "%s.max_header_bytes"
+	TemplateKeyHTTPStrict             string = "%s.strict"
 )
 
 // Константные лимиты и дефолты HTTP/REST веб-сервера.
@@ -54,6 +56,7 @@ const (
 	DefaultHTTPShutdownTimeout    time.Duration = 15 * time.Second // Лимит времени на доваривание запросов при Graceful Shutdown сервера
 	DefaultHTTPMaxRequestBodySize int           = 1024 * 1024 * 4  // Верхний жесткий лимит тела HTTP запроса — 4MB (Защита от OOM)
 	DefaultHTTPMaxHeaderBytes     int           = 1024 * 1024
+	DefaultHTTPStrict             bool          = false
 )
 
 // HTTPConfig — настройки сервера и таймауты
@@ -72,6 +75,7 @@ type HTTPConfig struct {
 	Secure             bool          `mapstructure:"secure" json:"secure,omitempty" yaml:"secure,omitempty" toml:"secure,omitempty"`
 	MaxRequestBodySize int           `mapstructure:"max_request_body_size" json:"max_request_body_size,omitempty" yaml:"max_request_body_size,omitempty" toml:"max_request_body_size,omitempty"`
 	MaxHeaderBytes     int           `mapstructure:"max_header_bytes" json:"max_header_bytes,omitempty" yaml:"max_header_bytes,omitempty" toml:"max_header_bytes,omitempty"`
+	Strict             bool          `mapstructure:"strict" json:"strict,omitempty" yaml:"strict,omitempty" toml:"strict,omitempty"`
 	CORS               *CORSConfig   `mapstructure:"cors" json:"cors,omitempty" yaml:"cors,omitempty" toml:"cors,omitempty"`
 }
 
@@ -88,6 +92,7 @@ func NewHTTPConfig(
 	secure bool,
 	maxRequestBodySize int,
 	maxHeaderBytes int,
+	strict bool,
 	cors *CORSConfig,
 ) *HTTPConfig {
 	return &HTTPConfig{
@@ -102,6 +107,7 @@ func NewHTTPConfig(
 		Secure:             secure,
 		MaxRequestBodySize: maxRequestBodySize,
 		MaxHeaderBytes:     maxHeaderBytes,
+		Strict:             strict,
 		CORS:               cors,
 	}
 }
@@ -120,6 +126,7 @@ func NewDefaultHTTPConfig() *HTTPConfig {
 		DefaultHTTPSecure,
 		DefaultHTTPMaxRequestBodySize,
 		DefaultHTTPMaxHeaderBytes,
+		DefaultHTTPStrict,
 		NewDefaultCORSConfig(),
 	)
 }
@@ -188,6 +195,7 @@ func DefaultHTTPSettingsBuilder(keyPrefix string, flagPrefix string) *config.Set
 		WithTemplated(TemplateKeyHTTPMaxRequestBodySize, TemplateFlagHTTPMaxRequestBodySize, DefaultHTTPMaxRequestBodySize, "%s HTTP max request body size").
 		WithTemplated(TemplateKeyHTTPMaxHeaderBytes, TemplateFlagHTTPMaxHeaderBytes, DefaultHTTPMaxHeaderBytes, "%s HTTP max header bytes").
 		WithTemplated(TemplateKeyHTTPShutdownTimeout, TemplateFlagHTTPShutdownTimeout, DefaultHTTPShutdownTimeout, "%s HTTP shutdown timeout").
+		WithTemplated(TemplateKeyHTTPStrict, TemplateFlagHTTPStrict, DefaultHTTPStrict, "%s HTTP strict mode").
 		WithSubBuilder(DefaultCORSSettingsBuilder("cors", ""))
 }
 

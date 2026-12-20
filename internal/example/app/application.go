@@ -37,6 +37,7 @@ func NewApplication(opts ...Option) (*Application, error) {
 	err := errors.Join(
 		res.GetOrchestrator().Register(container.NewAppContainer(res.GetOrchestrator())),
 		res.GetOrchestrator().Register(container.NewToolsContainer(res.GetOrchestrator())),
+		res.GetOrchestrator().Register(container.NewAuthContainer(res.GetOrchestrator())),
 		res.GetOrchestrator().Register(container.NewInfraContainer(res.GetOrchestrator())),
 		res.GetOrchestrator().Register(container.NewPgContainer(res.GetOrchestrator())),
 		res.GetOrchestrator().Register(container.NewRepositoryContainer(res.GetOrchestrator())),

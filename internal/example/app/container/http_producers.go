@@ -11,8 +11,10 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	pkghttp "github.com/ElfAstAhe/go-service-template/pkg/transport/http"
+	"github.com/ElfAstAhe/go-service-template/pkg/transport/http/auth"
 	pkghttpchi "github.com/ElfAstAhe/go-service-template/pkg/transport/http/chi"
 	pkgmware "github.com/ElfAstAhe/go-service-template/pkg/transport/http/middleware"
+	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/hellofresh/health-go/v5"
 	"github.com/riandyrn/otelchi"
@@ -26,10 +28,33 @@ func (hc *HTTPContainer) producerSecurePaths() (any, error) {
 	return pkghttp.NewPathMatchers(pkghttp.BuildDefaultSecurePathMatchers()...), nil
 }
 
+//goland:noinspection DuplicatedCode
+func (hc *HTTPContainer) producerAuthProviders() (any, error) {
+	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
+	if err != nil {
+		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceConfig), err)
+	}
+	jwtAuthProviderInst, err := container.GetInstance[*auth.HTTPAuthProvider](InstanceHTTPJWTAuthProvider)
+	if err != nil {
+		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceHTTPJWTAuthProvider), err)
+	}
+	if utils.IsNil(confInst) || utils.IsNil(confInst.Auth) {
+		return nil, errs.NewContainerError(hc.GetName(), "producer: auth configs is required", err)
+	}
+	var providers = make([]*auth.HTTPAuthProvider, 0)
+	// JWT
+	if !utils.IsNil(confInst.Auth.JWT) && confInst.Auth.JWT.Enabled {
+		providers = append(providers, jwtAuthProviderInst)
+	}
+
+	return providers, nil
+}
+
+//goland:noinspection DuplicatedCode
 func (hc *HTTPContainer) producerChiRouterOptions() (any, error) {
 	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
 	if err != nil {
-		return nil, errs.NewContainerError(hc.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceConfig), err)
 	}
 	readyz, err := container.GetInstance[func() bool](InstanceApplicationReadyz)
 	if err != nil {
@@ -63,12 +88,22 @@ func (hc *HTTPContainer) producerChiRouterOptions() (any, error) {
 	if err != nil {
 		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceHTTPSecurePaths), err)
 	}
+	authProvidersInst, err := container.GetInstance[[]*auth.HTTPAuthProvider](InstanceHTTPAuthProviders)
+	if err != nil {
+		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceHTTPAuthProviders), err)
+	}
 
 	// Собираем настройки
 	res := []pkghttp.RouterOption[*apphttpchi.RouterOptions]{
 		// facades
 		apphttpchi.WithRouterTestFacade(testFacadeInst),
 		apphttpchi.WithRouterTest2Facade(test2FacadeInst),
+		// opts
+		pkghttp.WithRouterAuthProviders[*apphttpchi.RouterOptions](authProvidersInst...),
+		pkghttp.WithRouterMaxRequestBodySize[*apphttpchi.RouterOptions](confInst.HTTP.MaxRequestBodySize),
+		pkghttp.WithRouterSkipAuth[*apphttpchi.RouterOptions](pkghttp.BuildAuthSkipFunc(nonSecurePathsInst, securePathsInst)),
+		pkghttp.WithRouterNonSecurePaths[*apphttpchi.RouterOptions](nonSecurePathsInst),
+		pkghttp.WithRouterSecurePaths[*apphttpchi.RouterOptions](securePathsInst),
 		// middleware pipeline (correct order by Google AI :-)
 		// 1. Recoverer — самый внешний слой, ловит паники во всех нижних middleware и хендлерах
 		pkghttp.WithRouterMiddleware[*apphttpchi.RouterOptions](middleware.Recoverer),
@@ -94,7 +129,17 @@ func (hc *HTTPContainer) producerChiRouterOptions() (any, error) {
 		).Handle),
 		pkghttp.WithRouterMiddleware[*apphttpchi.RouterOptions](pkgmware.NewDecompress(int64(confInst.HTTP.MaxRequestBodySize)).Handle),
 		// 7. Аутентификация (извлечение Subject / Guest)
-		// ..
+		pkghttpchi.WithRouterMiddleware[*apphttpchi.RouterOptions](func(r *pkghttpchi.Router) func(http.Handler) http.Handler {
+			return pkgmware.AuthMiddleware(
+				r.Opts().AuthProviders,
+				false,
+				pkghttp.BuildAuthSkipFunc(
+					r.Opts().NonSecurePaths,
+					r.Opts().SecurePaths,
+				),
+				nil,
+			)
+		}),
 		// mounts
 		pkghttp.WithRouterMount[*apphttpchi.RouterOptions](pkghttp.BuildMountStartupz(pkghttp.DefaultMountPathStartupz, startupz)),
 		pkghttp.WithRouterMount[*apphttpchi.RouterOptions](pkghttp.BuildMountLivez(pkghttp.DefaultMountPathLivez, livez)),
@@ -103,13 +148,7 @@ func (hc *HTTPContainer) producerChiRouterOptions() (any, error) {
 		pkghttp.WithRouterMount[*apphttpchi.RouterOptions](pkghttp.BuildMountMetrics(pkghttp.DefaultMountPathMetrics, domain.RoleAdmin, domain.RoleMonitoring)),
 		pkghttp.WithRouterMount[*apphttpchi.RouterOptions](pkghttp.BuildMountSwagger(pkghttp.DefaultMountPathSwagger, domain.RoleAdmin, domain.RoleDeveloper)),
 		pkghttp.WithRouterMount[*apphttpchi.RouterOptions](pkghttpchi.BuildMountDebug(pkghttp.DefaultMountPathDebug, domain.RoleAdmin, domain.RoleOps)),
-		//
-		pkghttp.WithRouterMaxRequestBodySize[*apphttpchi.RouterOptions](confInst.HTTP.MaxRequestBodySize),
-		pkghttp.WithRouterSkipAuth[*apphttpchi.RouterOptions](pkghttp.BuildAuthSkipFunc(nonSecurePathsInst, securePathsInst)),
-		pkghttp.WithRouterNonSecurePaths[*apphttpchi.RouterOptions](nonSecurePathsInst),
-		pkghttp.WithRouterSecurePaths[*apphttpchi.RouterOptions](securePathsInst),
 	}
-	// ToDo: implement
 
 	return res, nil
 }

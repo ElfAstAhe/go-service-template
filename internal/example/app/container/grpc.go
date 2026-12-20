@@ -10,9 +10,10 @@ import (
 )
 
 const (
-	InstanceTestGRPCService  string = "test-grpc-service"
-	InstanceTest2GRPCService string = "test2-grpc-service"
-	InstanceGRPCRunner       string = "grpcRunner"
+	InstanceGRPCAuthProviders string = "grpc-auth-providers"
+	InstanceTestGRPCService   string = "test-grpc-service"
+	InstanceTest2GRPCService  string = "test2-grpc-service"
+	InstanceGRPCRunner        string = "grpcRunner"
 )
 
 type GRPCContainer struct {

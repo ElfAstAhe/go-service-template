@@ -29,10 +29,10 @@ type GRPCAuthProvider struct {
 	Authenticator auth.Authenticator
 }
 
-// NewProvider создает и валидирует новый экземпляр [GRPCAuthProvider].
+// NewGRPCAuthProvider создает и валидирует новый экземпляр [GRPCAuthProvider].
 //
 // Возвращает [*errs.InvalidArgumentError], если scheme пустой либо credExtractor или authenticator равны nil.
-func NewProvider(
+func NewGRPCAuthProvider(
 	scheme string,
 	credExtractor GRPCCredentialsExtractor,
 	authenticator auth.Authenticator,
