@@ -9,8 +9,9 @@ import (
 )
 
 const (
-	InstanceTestFacade  string = "TestFacade"
-	InstanceTest2Facade string = "test2-facade"
+	InstanceTestFacade      string = "TestFacade"
+	InstanceTest2Facade     string = "test2-facade"
+	InstanceTest2FacadeRBAC string = "test2-facade-rbac"
 )
 
 type FacadeContainer struct {
@@ -35,6 +36,7 @@ func (fc *FacadeContainer) Init(ctx context.Context) error {
 	err := errors.Join(
 		fc.RegisterProvider(InstanceTestFacade, fc.producerTestFacade),
 		fc.RegisterProvider(InstanceTest2Facade, fc.producerTest2Facade),
+		fc.RegisterProvider(InstanceTest2FacadeRBAC, fc.producerTest2FacadeRBAC),
 	)
 	if err != nil {
 		return errs.NewContainerError(fc.GetName(), "container init: register providers failed", err)

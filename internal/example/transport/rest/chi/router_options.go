@@ -13,6 +13,7 @@ type RouterOptions struct {
 	*http.RouterOptions
 	TestFacade  facade.Test
 	Test2Facade facade.Test2Facade
+	Test2Secure facade.Test2Facade
 }
 
 var _ http.RouterOptionsHolder = (*RouterOptions)(nil)
@@ -38,6 +39,9 @@ func (ro *RouterOptions) Validate() error {
 	if utils.IsNil(ro.Test2Facade) {
 		return errs.NewInvalidArgumentError("test2 facade", "is nil")
 	}
+	if utils.IsNil(ro.Test2Secure) {
+		return errs.NewInvalidArgumentError("test2 secure facade", "is nil")
+	}
 
 	return nil
 }
@@ -53,5 +57,11 @@ func WithRouterTestFacade(testFacade facade.Test) http.RouterOption[*RouterOptio
 func WithRouterTest2Facade(test2Facade facade.Test2Facade) http.RouterOption[*RouterOptions] {
 	return func(opts *RouterOptions) {
 		opts.Test2Facade = test2Facade
+	}
+}
+
+func WithRouterTest2FacadeRBAC(test2Facade facade.Test2Facade) http.RouterOption[*RouterOptions] {
+	return func(opts *RouterOptions) {
+		opts.Test2Secure = test2Facade
 	}
 }

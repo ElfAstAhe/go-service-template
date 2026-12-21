@@ -76,6 +76,10 @@ func (hc *HTTPContainer) producerChiRouterOptions() (any, error) {
 	if err != nil {
 		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceTest2Facade), err)
 	}
+	test2FacadeRBACInst, err := container.GetInstance[facade.Test2Facade](InstanceTest2FacadeRBAC)
+	if err != nil {
+		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceTest2FacadeRBAC), err)
+	}
 	healthInst, err := container.GetInstance[*health.Health](InstanceHealthMonitoring)
 	if err != nil {
 		return nil, errs.NewContainerError(hc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceHealthMonitoring), err)
@@ -98,6 +102,7 @@ func (hc *HTTPContainer) producerChiRouterOptions() (any, error) {
 		// facades
 		apphttpchi.WithRouterTestFacade(testFacadeInst),
 		apphttpchi.WithRouterTest2Facade(test2FacadeInst),
+		apphttpchi.WithRouterTest2FacadeRBAC(test2FacadeRBACInst),
 		// opts
 		pkghttp.WithRouterAuthProviders[*apphttpchi.RouterOptions](authProvidersInst...),
 		pkghttp.WithRouterMaxRequestBodySize[*apphttpchi.RouterOptions](confInst.HTTP.MaxRequestBodySize),

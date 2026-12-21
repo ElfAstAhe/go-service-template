@@ -1,0 +1,20 @@
+### GET startupz
+GET http://localhost:8080/startupz
+
+### GET readyz
+GET http://localhost:8080/readyz
+
+### GET livez
+GET http://localhost:8080/livez
+
+### GET status
+GET http://localhost:8080/status
+
+### GET metrics
+GET http://localhost:8080/metrics
+
+### GET swagger
+GET http://localhost:8080/swagger
+
+### GET debug
+GET http://localhost:8080/debug

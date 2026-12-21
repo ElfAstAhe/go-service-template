@@ -9,13 +9,17 @@ SERVER_BUILD_DIR=./cmd/example-service
 VERSION=0.1.0
 BUILD_TIME=$(shell date +'%Y/%m/%d_%H:%M:%S')
 STAGE=DEV
+RELEASE_LDFLAGS := -s -w \
+	-X '$(MODULE_NAME)/internal/example/config.AppVersion=$(VERSION)' \
+	-X '$(MODULE_NAME)/internal/example/config.AppName=forge-go example-service' \
+	-X '$(MODULE_NAME)/internal/example/config.AppBuildTime=$(BUILD_TIME)'
 
-.PHONY: help gen-proto gen-swagger gen-http-client gen-mocks gen-sources build build-only run run-help test test-race bench static-check lint lint-revive clean update-deps
+.PHONY: help gen-proto gen-swagger gen-http-client gen-mocks gen-sources build build-release build-release-linux-amd64 build-release-linux-arm64 build-release-win-x64 build-only run run-help test test-race bench static-check lint lint-revive clean update-deps
 # Показывает это руководство (выполняется по умолчанию)
 help:
 	@echo "Доступные команды для сборки и тестирования:"
 	@echo "------------------------------------------------------------------------"
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-26s\033[0m %s\n", $$1, $$2}'
 	@echo "------------------------------------------------------------------------"
 
 # Генерация gRPC кода
@@ -59,6 +63,26 @@ build: gen-sources gen-proto gen-swagger gen-http-client gen-mocks ## Полна
 	-X '$(MODULE_NAME)/internal/example/config.AppName=forge-go example-service' \
 	-X '$(MODULE_NAME)/internal/example/config.AppBuildTime=$(BUILD_TIME)'" \
 	-o ./bin/$(SERVER_BINARY_NAME) $(SERVER_BUILD_DIR)/main.go
+
+# Релизная сборка под текущую платформу
+build-release: gen-sources gen-proto gen-swagger gen-http-client gen-mocks ## Релизная сборка под текущую платформу
+	CGO_ENABLED=0 go build -trimpath -ldflags "$(RELEASE_LDFLAGS)" \
+	-o ./bin/$(SERVER_BINARY_NAME)-$(VERSION) $(SERVER_BUILD_DIR)/main.go
+
+# Релизная сборка под Windows x64
+build-release-win-x64: gen-sources gen-proto gen-swagger gen-http-client gen-mocks ## Релизная сборка для Windows (amd64)
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$(RELEASE_LDFLAGS)" \
+	-o ./bin/$(SERVER_BINARY_NAME)-$(VERSION)-windows-amd64.exe $(SERVER_BUILD_DIR)/main.go
+
+# Релизная сборка под Linux amd64
+build-release-linux-amd64: gen-sources gen-proto gen-swagger gen-http-client gen-mocks ## Релизная сборка для Linux (amd64)
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$(RELEASE_LDFLAGS)" \
+	-o ./bin/$(SERVER_BINARY_NAME)-$(VERSION)-linux-amd64 $(SERVER_BUILD_DIR)/main.go
+
+# Релизная сборка под Linux arm64
+build-release-linux-arm64: gen-sources gen-proto gen-swagger gen-http-client gen-mocks ## Релизная сборка для Linux (arm64)
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "$(RELEASE_LDFLAGS)" \
+	-o ./bin/$(SERVER_BINARY_NAME)-$(VERSION)-linux-arm64 $(SERVER_BUILD_DIR)/main.go
 
 # Сборка проекта с прокидыванием переменных
 build-only: gen-sources gen-proto gen-swagger gen-http-client ## Быстрая сборка: компиляция бинарника (без перегенерации моков)
