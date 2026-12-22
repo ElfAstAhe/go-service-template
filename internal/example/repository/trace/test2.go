@@ -29,8 +29,11 @@ func NewTest2Repository(next domain.Test2Repository) (*Test2Repository, error) {
 //goland:noinspection DuplicatedCode
 func (t2t Test2Repository) FindByCode(ctx context.Context, code string) (*domain.Test2, error) {
 	ctx, span := t2t.GetTracer().Start(ctx, fmt.Sprintf("%s.FindByCode", t2t.GetRepositoryName()))
-	span.SetAttributes(attribute.String("param.code", code))
 	defer span.End()
+
+	span.SetAttributes(
+		attribute.String("param.code", code),
+	)
 
 	res, err := t2t.next.FindByCode(ctx, code)
 	if err != nil {

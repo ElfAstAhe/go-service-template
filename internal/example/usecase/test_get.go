@@ -7,9 +7,10 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/internal/example/domain"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
-type TestGetUseCase interface {
+type TestGet interface {
 	Get(ctx context.Context, id string) (*domain.Test, error)
 }
 
@@ -17,12 +18,16 @@ type TestGetInteractor struct {
 	repo domain.TestRepository
 }
 
-var _ TestGetUseCase = (*TestGetInteractor)(nil)
+var _ TestGet = (*TestGetInteractor)(nil)
 
-func NewTestGet(repo domain.TestRepository) *TestGetInteractor {
+func NewTestGet(repo domain.TestRepository) (*TestGetInteractor, error) {
+	if utils.IsNil(repo) {
+		return nil, errs.NewInvalidArgumentError("repo", "is required")
+	}
+
 	return &TestGetInteractor{
 		repo: repo,
-	}
+	}, nil
 }
 
 func (tg *TestGetInteractor) Get(ctx context.Context, id string) (*domain.Test, error) {

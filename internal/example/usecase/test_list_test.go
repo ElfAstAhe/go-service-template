@@ -10,6 +10,7 @@ import (
 	mocks2 "github.com/ElfAstAhe/go-service-template/internal/example/domain/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
 )
 
 func TestTestListUseCase_List(t *testing.T) {
@@ -84,7 +85,8 @@ func TestTestListUseCase_List(t *testing.T) {
 			mRepo := new(mocks2.MockTestRepository)
 			tt.prepareMocks(mRepo)
 
-			uc := NewTestListUseCase(mRepo)
+			uc, err := NewTestList(mRepo)
+			require.NoError(t, err)
 
 			// act
 			res, err := uc.List(ctx, tt.input.limit, tt.input.offset)

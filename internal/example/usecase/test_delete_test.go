@@ -9,6 +9,7 @@ import (
 	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/domain/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
 )
 
 func TestTestGetUseCase_Delete(t *testing.T) {
@@ -62,10 +63,11 @@ func TestTestGetUseCase_Delete(t *testing.T) {
 			mRepo := new(dommocks.MockTestRepository)
 			mUW := new(mocks2.MockUnitOfWork)
 			tt.prepareMocks(mUW, mRepo)
-			uc := NewTestDeleteUseCase(mUW, mRepo)
+			uc, err := NewTestDelete(mUW, mRepo)
+			require.NoError(t, err)
 
 			// act
-			err := uc.Delete(ctx, tt.input)
+			err = uc.Delete(ctx, tt.input)
 
 			// assert
 			if tt.expectedErr != "" {

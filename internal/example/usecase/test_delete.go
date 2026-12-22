@@ -8,9 +8,10 @@ import (
 	"github.com/ElfAstAhe/go-service-template/internal/example/domain"
 	pkgdom "github.com/ElfAstAhe/go-service-template/pkg/domain"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
-type TestDeleteUseCase interface {
+type TestDelete interface {
 	Delete(context.Context, string) error
 }
 
@@ -19,16 +20,23 @@ type TestDeleteInteractor struct {
 	repo domain.TestRepository
 }
 
-var _ TestDeleteUseCase = (*TestDeleteInteractor)(nil)
+var _ TestDelete = (*TestDeleteInteractor)(nil)
 
-func NewTestDeleteUseCase(
+func NewTestDelete(
 	uw pkgdom.UnitOfWork,
 	repo domain.TestRepository,
-) *TestDeleteInteractor {
+) (*TestDeleteInteractor, error) {
+	if utils.IsNil(uw) {
+		return nil, errs.NewInvalidArgumentError("uw", "is required")
+	}
+	if utils.IsNil(repo) {
+		return nil, errs.NewInvalidArgumentError("repo", "is required")
+	}
+
 	return &TestDeleteInteractor{
 		uw:   uw,
 		repo: repo,
-	}
+	}, nil
 }
 
 func (td *TestDeleteInteractor) Delete(ctx context.Context, id string) error {

@@ -8,9 +8,10 @@ import (
 	"github.com/ElfAstAhe/go-service-template/internal/example/domain"
 	pkgdom "github.com/ElfAstAhe/go-service-template/pkg/domain"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
-type TestSaveUseCase interface {
+type TestSave interface {
 	Save(context.Context, *domain.Test) (*domain.Test, error)
 }
 
@@ -19,13 +20,20 @@ type TestSaveInteractor struct {
 	repo domain.TestRepository
 }
 
-var _ TestSaveUseCase = (*TestSaveInteractor)(nil)
+var _ TestSave = (*TestSaveInteractor)(nil)
 
-func NewTestSave(uw pkgdom.UnitOfWork, repo domain.TestRepository) *TestSaveInteractor {
+func NewTestSave(uw pkgdom.UnitOfWork, repo domain.TestRepository) (*TestSaveInteractor, error) {
+	if utils.IsNil(uw) {
+		return nil, errs.NewInvalidArgumentError("uw", "is required")
+	}
+	if utils.IsNil(repo) {
+		return nil, errs.NewInvalidArgumentError("repo", "is required")
+	}
+
 	return &TestSaveInteractor{
 		uw:   uw,
 		repo: repo,
-	}
+	}, nil
 }
 
 func (ts *TestSaveInteractor) Save(ctx context.Context, model *domain.Test) (*domain.Test, error) {

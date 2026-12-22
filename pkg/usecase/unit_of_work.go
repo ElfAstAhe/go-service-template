@@ -5,6 +5,7 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/pkg/db"
 	"github.com/ElfAstAhe/go-service-template/pkg/domain"
+	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
@@ -20,12 +21,16 @@ type UnitOfWork struct {
 var _ domain.UnitOfWork = (*UnitOfWork)(nil)
 
 // NewUnitOfWork creates a new UnitOfWork instance, initializing default transactional fallback configurations.
-func NewUnitOfWork(tm db.TransactionManager, tmo *db.TransactionOptions) *UnitOfWork {
+func NewUnitOfWork(tm db.TransactionManager, tmo *db.TransactionOptions) (*UnitOfWork, error) {
+	if utils.IsNil(tm) {
+		return nil, errs.NewInvalidArgumentError("tm", "is required")
+	}
+
 	return &UnitOfWork{
 		tm:         tm,
 		tmo:        tmo,
 		defaultTMO: buildDefaultTransactionOptions(),
-	}
+	}, nil
 }
 
 // Execute encapsulates the operational business logic closure inside a platform-managed database transaction context.

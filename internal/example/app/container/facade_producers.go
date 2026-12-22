@@ -12,23 +12,23 @@ import (
 
 //goland:noinspection DuplicatedCode
 func (fc *FacadeContainer) producerTestFacade() (any, error) {
-	getUC, err := container.GetInstance[usecase.TestGetUseCase](InstanceTestGetUC)
+	getUC, err := container.GetInstance[usecase.TestGet](InstanceTestGetUC)
 	if err != nil {
 		return nil, errs.NewContainerError(fc.GetName(), "provider: retrieve instance failed", err)
 	}
-	getByCodeUC, err := container.GetInstance[usecase.TestGetByCodeUseCase](InstanceTestGetByCodeUC)
+	getByCodeUC, err := container.GetInstance[usecase.TestGetByCode](InstanceTestGetByCodeUC)
 	if err != nil {
 		return nil, errs.NewContainerError(fc.GetName(), "provider: retrieve instance failed", err)
 	}
-	listUC, err := container.GetInstance[usecase.TestListUseCase](InstanceTestListUC)
+	listUC, err := container.GetInstance[usecase.TestList](InstanceTestListUC)
 	if err != nil {
 		return nil, errs.NewContainerError(fc.GetName(), "provider: retrieve instance failed", err)
 	}
-	saveUC, err := container.GetInstance[usecase.TestSaveUseCase](InstanceTestSaveUC)
+	saveUC, err := container.GetInstance[usecase.TestSave](InstanceTestSaveUC)
 	if err != nil {
 		return nil, errs.NewContainerError(fc.GetName(), "provider: retrieve instance failed", err)
 	}
-	deleteUC, err := container.GetInstance[usecase.TestDeleteUseCase](InstanceTestDeleteUC)
+	deleteUC, err := container.GetInstance[usecase.TestDelete](InstanceTestDeleteUC)
 	if err != nil {
 		return nil, errs.NewContainerError(fc.GetName(), "provider: retrieve instance failed", err)
 	}
@@ -38,23 +38,23 @@ func (fc *FacadeContainer) producerTestFacade() (any, error) {
 
 //goland:noinspection DuplicatedCode
 func (fc *FacadeContainer) producerTest2Facade() (any, error) {
-	getUC, err := container.GetInstance[usecase.Test2GetUseCase](InstanceTest2GetUC)
+	getUC, err := container.GetInstance[usecase.Test2Get](InstanceTest2GetUC)
 	if err != nil {
 		return nil, errs.NewContainerError(fc.GetName(), "provider: retrieve instance failed", err)
 	}
-	getByCodeUC, err := container.GetInstance[usecase.Test2GetByCodeUseCase](InstanceTest2GetByCodeUC)
+	getByCodeUC, err := container.GetInstance[usecase.Test2GetByCode](InstanceTest2GetByCodeUC)
 	if err != nil {
 		return nil, errs.NewContainerError(fc.GetName(), "provider: retrieve instance failed", err)
 	}
-	listUC, err := container.GetInstance[usecase.Test2ListUseCase](InstanceTest2ListUC)
+	listUC, err := container.GetInstance[usecase.Test2List](InstanceTest2ListUC)
 	if err != nil {
 		return nil, errs.NewContainerError(fc.GetName(), "provider: retrieve instance failed", err)
 	}
-	saveUC, err := container.GetInstance[usecase.Test2SaveUseCase](InstanceTest2SaveUC)
+	saveUC, err := container.GetInstance[usecase.Test2Save](InstanceTest2SaveUC)
 	if err != nil {
 		return nil, errs.NewContainerError(fc.GetName(), "provider: retrieve instance failed", err)
 	}
-	deleteUC, err := container.GetInstance[usecase.Test2DeleteUseCase](InstanceTest2DeleteUC)
+	deleteUC, err := container.GetInstance[usecase.Test2Delete](InstanceTest2DeleteUC)
 	if err != nil {
 		return nil, errs.NewContainerError(fc.GetName(), "provider: retrieve instance failed", err)
 	}

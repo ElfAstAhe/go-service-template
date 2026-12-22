@@ -6,9 +6,10 @@ import (
 
 	"github.com/ElfAstAhe/go-service-template/internal/example/domain"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
+	"github.com/ElfAstAhe/go-service-template/pkg/utils"
 )
 
-type TestListUseCase interface {
+type TestList interface {
 	List(ctx context.Context, limit, offset int) ([]*domain.Test, error)
 }
 
@@ -16,12 +17,16 @@ type TestListInteractor struct {
 	repo domain.TestRepository
 }
 
-var _ TestListUseCase = (*TestListInteractor)(nil)
+var _ TestList = (*TestListInteractor)(nil)
 
-func NewTestListUseCase(repo domain.TestRepository) *TestListInteractor {
+func NewTestList(repo domain.TestRepository) (*TestListInteractor, error) {
+	if utils.IsNil(repo) {
+		return nil, errs.NewInvalidArgumentError("repo", "is required")
+	}
+
 	return &TestListInteractor{
 		repo: repo,
-	}
+	}, nil
 }
 
 func (tl *TestListInteractor) List(ctx context.Context, limit, offset int) ([]*domain.Test, error) {

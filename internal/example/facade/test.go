@@ -21,21 +21,21 @@ type Test interface {
 }
 
 type TestImpl struct {
-	getUC       usecase.TestGetUseCase
-	getByCodeUC usecase.TestGetByCodeUseCase
-	listUC      usecase.TestListUseCase
-	saveUC      usecase.TestSaveUseCase
-	deleteUC    usecase.TestDeleteUseCase
+	getUC       usecase.TestGet
+	getByCodeUC usecase.TestGetByCode
+	listUC      usecase.TestList
+	saveUC      usecase.TestSave
+	deleteUC    usecase.TestDelete
 }
 
 var _ Test = (*TestImpl)(nil)
 
 func NewTest(
-	getUC usecase.TestGetUseCase,
-	getByCodeUC usecase.TestGetByCodeUseCase,
-	listUC usecase.TestListUseCase,
-	saveUC usecase.TestSaveUseCase,
-	deleteUC usecase.TestDeleteUseCase,
+	getUC usecase.TestGet,
+	getByCodeUC usecase.TestGetByCode,
+	listUC usecase.TestList,
+	saveUC usecase.TestSave,
+	deleteUC usecase.TestDelete,
 ) *TestImpl {
 	return &TestImpl{
 		getUC:       getUC,
