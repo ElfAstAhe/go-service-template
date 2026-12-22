@@ -12,6 +12,7 @@ import (
 const (
 	InstanceHTTPNonSecurePaths   string = "non-secure-paths"
 	InstanceHTTPSecurePaths      string = "secure-paths"
+	InstanceHTTPAuthProviders    string = "http-auth-providers"
 	InstanceHTTPChiRouterOptions string = "chi-router-options"
 	InstanceHTTPChiRouter        string = "http-chi-router"
 	InstanceHTTPRunner           string = "http-runner"
@@ -39,6 +40,7 @@ func (hc *HTTPContainer) Init(initCtx context.Context) error {
 	err := errors.Join(
 		hc.RegisterProvider(InstanceHTTPNonSecurePaths, hc.producerNonSecurePaths),
 		hc.RegisterProvider(InstanceHTTPSecurePaths, hc.producerSecurePaths),
+		hc.RegisterProvider(InstanceHTTPAuthProviders, hc.producerAuthProviders),
 		hc.RegisterProvider(InstanceHTTPChiRouterOptions, hc.producerChiRouterOptions),
 		hc.RegisterProvider(InstanceHTTPChiRouter, hc.producerChiRouter),
 		hc.RegisterProvider(InstanceHTTPRunner, hc.producerHTTPRunner),

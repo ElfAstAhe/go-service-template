@@ -8,9 +8,10 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/api/http/example/v1/models"
 	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/strfmt"
+
+	"github.com/ElfAstAhe/go-service-template/pkg/api/http/example/v1/models"
 )
 
 // PostAPITest2Reader is a Reader for the PostAPITest2 structure.
@@ -62,44 +63,44 @@ type PostAPITest2Created struct {
 	Payload *models.Test2
 }
 
-// IsSuccess returns true when this post Api test2 created response has a 2xx status code
+// IsSuccess returns true when this post API test2 created response has a 2xx status code
 func (o *PostAPITest2Created) IsSuccess() bool {
 	return true
 }
 
-// IsRedirect returns true when this post Api test2 created response has a 3xx status code
+// IsRedirect returns true when this post API test2 created response has a 3xx status code
 func (o *PostAPITest2Created) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this post Api test2 created response has a 4xx status code
+// IsClientError returns true when this post API test2 created response has a 4xx status code
 func (o *PostAPITest2Created) IsClientError() bool {
 	return false
 }
 
-// IsServerError returns true when this post Api test2 created response has a 5xx status code
+// IsServerError returns true when this post API test2 created response has a 5xx status code
 func (o *PostAPITest2Created) IsServerError() bool {
 	return false
 }
 
-// IsCode returns true when this post Api test2 created response a status code equal to that given
+// IsCode returns true when this post API test2 created response a status code equal to that given
 func (o *PostAPITest2Created) IsCode(code int) bool {
 	return code == 201
 }
 
-// Code gets the status code for the post Api test2 created response
+// Code gets the status code for the post API test2 created response
 func (o *PostAPITest2Created) Code() int {
 	return 201
 }
 
 func (o *PostAPITest2Created) Error() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[POST /api/test2][%d] postApiTest2Created %s", 201, payload)
+	return fmt.Sprintf("[POST /api/test2][%d] postAPITest2Created %s", 201, payload)
 }
 
 func (o *PostAPITest2Created) String() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[POST /api/test2][%d] postApiTest2Created %s", 201, payload)
+	return fmt.Sprintf("[POST /api/test2][%d] postAPITest2Created %s", 201, payload)
 }
 
 func (o *PostAPITest2Created) GetPayload() *models.Test2 {
@@ -130,44 +131,44 @@ type PostAPITest2BadRequest struct {
 	Payload *models.ErrorDTO
 }
 
-// IsSuccess returns true when this post Api test2 bad request response has a 2xx status code
+// IsSuccess returns true when this post API test2 bad request response has a 2xx status code
 func (o *PostAPITest2BadRequest) IsSuccess() bool {
 	return false
 }
 
-// IsRedirect returns true when this post Api test2 bad request response has a 3xx status code
+// IsRedirect returns true when this post API test2 bad request response has a 3xx status code
 func (o *PostAPITest2BadRequest) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this post Api test2 bad request response has a 4xx status code
+// IsClientError returns true when this post API test2 bad request response has a 4xx status code
 func (o *PostAPITest2BadRequest) IsClientError() bool {
 	return true
 }
 
-// IsServerError returns true when this post Api test2 bad request response has a 5xx status code
+// IsServerError returns true when this post API test2 bad request response has a 5xx status code
 func (o *PostAPITest2BadRequest) IsServerError() bool {
 	return false
 }
 
-// IsCode returns true when this post Api test2 bad request response a status code equal to that given
+// IsCode returns true when this post API test2 bad request response a status code equal to that given
 func (o *PostAPITest2BadRequest) IsCode(code int) bool {
 	return code == 400
 }
 
-// Code gets the status code for the post Api test2 bad request response
+// Code gets the status code for the post API test2 bad request response
 func (o *PostAPITest2BadRequest) Code() int {
 	return 400
 }
 
 func (o *PostAPITest2BadRequest) Error() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[POST /api/test2][%d] postApiTest2BadRequest %s", 400, payload)
+	return fmt.Sprintf("[POST /api/test2][%d] postAPITest2BadRequest %s", 400, payload)
 }
 
 func (o *PostAPITest2BadRequest) String() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[POST /api/test2][%d] postApiTest2BadRequest %s", 400, payload)
+	return fmt.Sprintf("[POST /api/test2][%d] postAPITest2BadRequest %s", 400, payload)
 }
 
 func (o *PostAPITest2BadRequest) GetPayload() *models.ErrorDTO {
@@ -198,44 +199,44 @@ type PostAPITest2Conflict struct {
 	Payload *models.ErrorDTO
 }
 
-// IsSuccess returns true when this post Api test2 conflict response has a 2xx status code
+// IsSuccess returns true when this post API test2 conflict response has a 2xx status code
 func (o *PostAPITest2Conflict) IsSuccess() bool {
 	return false
 }
 
-// IsRedirect returns true when this post Api test2 conflict response has a 3xx status code
+// IsRedirect returns true when this post API test2 conflict response has a 3xx status code
 func (o *PostAPITest2Conflict) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this post Api test2 conflict response has a 4xx status code
+// IsClientError returns true when this post API test2 conflict response has a 4xx status code
 func (o *PostAPITest2Conflict) IsClientError() bool {
 	return true
 }
 
-// IsServerError returns true when this post Api test2 conflict response has a 5xx status code
+// IsServerError returns true when this post API test2 conflict response has a 5xx status code
 func (o *PostAPITest2Conflict) IsServerError() bool {
 	return false
 }
 
-// IsCode returns true when this post Api test2 conflict response a status code equal to that given
+// IsCode returns true when this post API test2 conflict response a status code equal to that given
 func (o *PostAPITest2Conflict) IsCode(code int) bool {
 	return code == 409
 }
 
-// Code gets the status code for the post Api test2 conflict response
+// Code gets the status code for the post API test2 conflict response
 func (o *PostAPITest2Conflict) Code() int {
 	return 409
 }
 
 func (o *PostAPITest2Conflict) Error() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[POST /api/test2][%d] postApiTest2Conflict %s", 409, payload)
+	return fmt.Sprintf("[POST /api/test2][%d] postAPITest2Conflict %s", 409, payload)
 }
 
 func (o *PostAPITest2Conflict) String() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[POST /api/test2][%d] postApiTest2Conflict %s", 409, payload)
+	return fmt.Sprintf("[POST /api/test2][%d] postAPITest2Conflict %s", 409, payload)
 }
 
 func (o *PostAPITest2Conflict) GetPayload() *models.ErrorDTO {
@@ -265,42 +266,42 @@ func NewPostAPITest2InternalServerError() *PostAPITest2InternalServerError {
 type PostAPITest2InternalServerError struct {
 }
 
-// IsSuccess returns true when this post Api test2 internal server error response has a 2xx status code
+// IsSuccess returns true when this post API test2 internal server error response has a 2xx status code
 func (o *PostAPITest2InternalServerError) IsSuccess() bool {
 	return false
 }
 
-// IsRedirect returns true when this post Api test2 internal server error response has a 3xx status code
+// IsRedirect returns true when this post API test2 internal server error response has a 3xx status code
 func (o *PostAPITest2InternalServerError) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this post Api test2 internal server error response has a 4xx status code
+// IsClientError returns true when this post API test2 internal server error response has a 4xx status code
 func (o *PostAPITest2InternalServerError) IsClientError() bool {
 	return false
 }
 
-// IsServerError returns true when this post Api test2 internal server error response has a 5xx status code
+// IsServerError returns true when this post API test2 internal server error response has a 5xx status code
 func (o *PostAPITest2InternalServerError) IsServerError() bool {
 	return true
 }
 
-// IsCode returns true when this post Api test2 internal server error response a status code equal to that given
+// IsCode returns true when this post API test2 internal server error response a status code equal to that given
 func (o *PostAPITest2InternalServerError) IsCode(code int) bool {
 	return code == 500
 }
 
-// Code gets the status code for the post Api test2 internal server error response
+// Code gets the status code for the post API test2 internal server error response
 func (o *PostAPITest2InternalServerError) Code() int {
 	return 500
 }
 
 func (o *PostAPITest2InternalServerError) Error() string {
-	return fmt.Sprintf("[POST /api/test2][%d] postApiTest2InternalServerError", 500)
+	return fmt.Sprintf("[POST /api/test2][%d] postAPITest2InternalServerError", 500)
 }
 
 func (o *PostAPITest2InternalServerError) String() string {
-	return fmt.Sprintf("[POST /api/test2][%d] postApiTest2InternalServerError", 500)
+	return fmt.Sprintf("[POST /api/test2][%d] postAPITest2InternalServerError", 500)
 }
 
 func (o *PostAPITest2InternalServerError) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {

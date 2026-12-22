@@ -15,12 +15,12 @@ import (
 )
 
 const (
-	InstanceDB              string = "DB"
-	InstanceDBErrorDecipher string = "db-error-decipher"
-	InstanceDBExecutor      string = "db-executor"
-	InstanceDBMigrator      string = "DBMigrator"
-	InstanceTM              string = "TransactionManager"
-	InstanceTMOpts          string = "TransactionManagerOpts"
+	InstanceDBPg              string = "db-pg"
+	InstanceDBPgErrorDecipher string = "db-pg-error-decipher"
+	InstanceDBPgExecutor      string = "db-pg-executor"
+	InstanceDBPgMigrator      string = "db-pg-migrator"
+	InstanceTMPg              string = "tm-pg"
+	InstanceTMPgOpts          string = "tm-pg-opts"
 )
 
 // PgContainer database connection and data migrations
@@ -46,18 +46,18 @@ func NewPgContainer(
 func (pc *PgContainer) Init(initCtx context.Context) error {
 	// add providers
 	err := errors.Join(
-		pc.RegisterProvider(InstanceDB, pc.producerDB),
-		pc.RegisterProvider(InstanceDBErrorDecipher, pc.producerDBErrorDecipher),
-		pc.RegisterProvider(InstanceDBExecutor, pc.producerDBExecutor),
-		pc.RegisterProvider(InstanceDBMigrator, pc.producerDBMigrator),
-		pc.RegisterProvider(InstanceTM, pc.producerTM),
-		pc.RegisterProvider(InstanceTMOpts, pc.producerTMOpts),
+		pc.RegisterProvider(InstanceDBPg, pc.producerDB),
+		pc.RegisterProvider(InstanceDBPgErrorDecipher, pc.producerDBErrorDecipher),
+		pc.RegisterProvider(InstanceDBPgExecutor, pc.producerDBExecutor),
+		pc.RegisterProvider(InstanceDBPgMigrator, pc.producerDBMigrator),
+		pc.RegisterProvider(InstanceTMPg, pc.producerTM),
+		pc.RegisterProvider(InstanceTMPgOpts, pc.producerTMOpts),
 	)
 	if err != nil {
 		return errs.NewContainerError(pc.GetName(), "container init: register providers failed", err)
 	}
 	// init db instance
-	dbInst, err := container.GetInstance[db.DB](InstanceDB)
+	dbInst, err := container.GetInstance[db.DB](InstanceDBPg)
 	if err != nil {
 		return errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
 	}
@@ -69,7 +69,7 @@ func (pc *PgContainer) Init(initCtx context.Context) error {
 	// init db metrics
 	metrics.InitDBMetrics(dbInst)
 	// data migration
-	migratorInst, err := container.GetInstance[migration.Migrator](InstanceDBMigrator)
+	migratorInst, err := container.GetInstance[migration.Migrator](InstanceDBPgMigrator)
 	if err != nil {
 		return errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
 	}

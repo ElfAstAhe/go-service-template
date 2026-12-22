@@ -36,6 +36,7 @@ func AuthMiddleware(
 	if utils.IsNil(errHandler) {
 		errHandler = defaultHTTPAuthErrorHandler
 	}
+	log := logger.GetLogger("auth middleware")
 
 	// Фильтруем валидные провайдеры и собираем заголовок WWW-Authenticate один раз при инициализации
 	chain := make([]*auth.HTTPAuthProvider, 0, len(providers))
@@ -57,9 +58,13 @@ func AuthMiddleware(
 		errHandler(w, r, err)
 	}
 
+	log.Infof("supported auth providers: %v", len(chain))
+	for _, prov := range chain {
+		log.Infof("auth provider: %s", prov.Scheme)
+	}
+
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			log := logger.GetLogger("auth middleware")
 			log.Debug("handler started")
 			defer log.Debug("handler finished")
 

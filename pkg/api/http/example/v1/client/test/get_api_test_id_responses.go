@@ -8,9 +8,10 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/api/http/example/v1/models"
 	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/strfmt"
+
+	"github.com/ElfAstAhe/go-service-template/pkg/api/http/example/v1/models"
 )
 
 // GetAPITestIDReader is a Reader for the GetAPITestID structure.
@@ -56,44 +57,44 @@ type GetAPITestIDOK struct {
 	Payload *models.Test
 }
 
-// IsSuccess returns true when this get Api test Id o k response has a 2xx status code
+// IsSuccess returns true when this get API test ID OK response has a 2xx status code
 func (o *GetAPITestIDOK) IsSuccess() bool {
 	return true
 }
 
-// IsRedirect returns true when this get Api test Id o k response has a 3xx status code
+// IsRedirect returns true when this get API test ID OK response has a 3xx status code
 func (o *GetAPITestIDOK) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this get Api test Id o k response has a 4xx status code
+// IsClientError returns true when this get API test ID OK response has a 4xx status code
 func (o *GetAPITestIDOK) IsClientError() bool {
 	return false
 }
 
-// IsServerError returns true when this get Api test Id o k response has a 5xx status code
+// IsServerError returns true when this get API test ID OK response has a 5xx status code
 func (o *GetAPITestIDOK) IsServerError() bool {
 	return false
 }
 
-// IsCode returns true when this get Api test Id o k response a status code equal to that given
+// IsCode returns true when this get API test ID OK response a status code equal to that given
 func (o *GetAPITestIDOK) IsCode(code int) bool {
 	return code == 200
 }
 
-// Code gets the status code for the get Api test Id o k response
+// Code gets the status code for the get API test ID OK response
 func (o *GetAPITestIDOK) Code() int {
 	return 200
 }
 
 func (o *GetAPITestIDOK) Error() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[GET /api/test/{id}][%d] getApiTestIdOK %s", 200, payload)
+	return fmt.Sprintf("[GET /api/test/{id}][%d] getAPITestIDOK %s", 200, payload)
 }
 
 func (o *GetAPITestIDOK) String() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[GET /api/test/{id}][%d] getApiTestIdOK %s", 200, payload)
+	return fmt.Sprintf("[GET /api/test/{id}][%d] getAPITestIDOK %s", 200, payload)
 }
 
 func (o *GetAPITestIDOK) GetPayload() *models.Test {
@@ -124,44 +125,44 @@ type GetAPITestIDNotFound struct {
 	Payload *models.ErrorDTO
 }
 
-// IsSuccess returns true when this get Api test Id not found response has a 2xx status code
+// IsSuccess returns true when this get API test ID not found response has a 2xx status code
 func (o *GetAPITestIDNotFound) IsSuccess() bool {
 	return false
 }
 
-// IsRedirect returns true when this get Api test Id not found response has a 3xx status code
+// IsRedirect returns true when this get API test ID not found response has a 3xx status code
 func (o *GetAPITestIDNotFound) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this get Api test Id not found response has a 4xx status code
+// IsClientError returns true when this get API test ID not found response has a 4xx status code
 func (o *GetAPITestIDNotFound) IsClientError() bool {
 	return true
 }
 
-// IsServerError returns true when this get Api test Id not found response has a 5xx status code
+// IsServerError returns true when this get API test ID not found response has a 5xx status code
 func (o *GetAPITestIDNotFound) IsServerError() bool {
 	return false
 }
 
-// IsCode returns true when this get Api test Id not found response a status code equal to that given
+// IsCode returns true when this get API test ID not found response a status code equal to that given
 func (o *GetAPITestIDNotFound) IsCode(code int) bool {
 	return code == 404
 }
 
-// Code gets the status code for the get Api test Id not found response
+// Code gets the status code for the get API test ID not found response
 func (o *GetAPITestIDNotFound) Code() int {
 	return 404
 }
 
 func (o *GetAPITestIDNotFound) Error() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[GET /api/test/{id}][%d] getApiTestIdNotFound %s", 404, payload)
+	return fmt.Sprintf("[GET /api/test/{id}][%d] getAPITestIDNotFound %s", 404, payload)
 }
 
 func (o *GetAPITestIDNotFound) String() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[GET /api/test/{id}][%d] getApiTestIdNotFound %s", 404, payload)
+	return fmt.Sprintf("[GET /api/test/{id}][%d] getAPITestIDNotFound %s", 404, payload)
 }
 
 func (o *GetAPITestIDNotFound) GetPayload() *models.ErrorDTO {
@@ -191,42 +192,42 @@ func NewGetAPITestIDInternalServerError() *GetAPITestIDInternalServerError {
 type GetAPITestIDInternalServerError struct {
 }
 
-// IsSuccess returns true when this get Api test Id internal server error response has a 2xx status code
+// IsSuccess returns true when this get API test ID internal server error response has a 2xx status code
 func (o *GetAPITestIDInternalServerError) IsSuccess() bool {
 	return false
 }
 
-// IsRedirect returns true when this get Api test Id internal server error response has a 3xx status code
+// IsRedirect returns true when this get API test ID internal server error response has a 3xx status code
 func (o *GetAPITestIDInternalServerError) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this get Api test Id internal server error response has a 4xx status code
+// IsClientError returns true when this get API test ID internal server error response has a 4xx status code
 func (o *GetAPITestIDInternalServerError) IsClientError() bool {
 	return false
 }
 
-// IsServerError returns true when this get Api test Id internal server error response has a 5xx status code
+// IsServerError returns true when this get API test ID internal server error response has a 5xx status code
 func (o *GetAPITestIDInternalServerError) IsServerError() bool {
 	return true
 }
 
-// IsCode returns true when this get Api test Id internal server error response a status code equal to that given
+// IsCode returns true when this get API test ID internal server error response a status code equal to that given
 func (o *GetAPITestIDInternalServerError) IsCode(code int) bool {
 	return code == 500
 }
 
-// Code gets the status code for the get Api test Id internal server error response
+// Code gets the status code for the get API test ID internal server error response
 func (o *GetAPITestIDInternalServerError) Code() int {
 	return 500
 }
 
 func (o *GetAPITestIDInternalServerError) Error() string {
-	return fmt.Sprintf("[GET /api/test/{id}][%d] getApiTestIdInternalServerError", 500)
+	return fmt.Sprintf("[GET /api/test/{id}][%d] getAPITestIDInternalServerError", 500)
 }
 
 func (o *GetAPITestIDInternalServerError) String() string {
-	return fmt.Sprintf("[GET /api/test/{id}][%d] getApiTestIdInternalServerError", 500)
+	return fmt.Sprintf("[GET /api/test/{id}][%d] getAPITestIDInternalServerError", 500)
 }
 
 func (o *GetAPITestIDInternalServerError) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {

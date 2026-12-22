@@ -8,9 +8,10 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/api/http/example/v1/models"
 	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/strfmt"
+
+	"github.com/ElfAstAhe/go-service-template/pkg/api/http/example/v1/models"
 )
 
 // DeleteAPITestIDReader is a Reader for the DeleteAPITestID structure.
@@ -55,42 +56,42 @@ func NewDeleteAPITestIDNoContent() *DeleteAPITestIDNoContent {
 type DeleteAPITestIDNoContent struct {
 }
 
-// IsSuccess returns true when this delete Api test Id no content response has a 2xx status code
+// IsSuccess returns true when this delete API test ID no content response has a 2xx status code
 func (o *DeleteAPITestIDNoContent) IsSuccess() bool {
 	return true
 }
 
-// IsRedirect returns true when this delete Api test Id no content response has a 3xx status code
+// IsRedirect returns true when this delete API test ID no content response has a 3xx status code
 func (o *DeleteAPITestIDNoContent) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this delete Api test Id no content response has a 4xx status code
+// IsClientError returns true when this delete API test ID no content response has a 4xx status code
 func (o *DeleteAPITestIDNoContent) IsClientError() bool {
 	return false
 }
 
-// IsServerError returns true when this delete Api test Id no content response has a 5xx status code
+// IsServerError returns true when this delete API test ID no content response has a 5xx status code
 func (o *DeleteAPITestIDNoContent) IsServerError() bool {
 	return false
 }
 
-// IsCode returns true when this delete Api test Id no content response a status code equal to that given
+// IsCode returns true when this delete API test ID no content response a status code equal to that given
 func (o *DeleteAPITestIDNoContent) IsCode(code int) bool {
 	return code == 204
 }
 
-// Code gets the status code for the delete Api test Id no content response
+// Code gets the status code for the delete API test ID no content response
 func (o *DeleteAPITestIDNoContent) Code() int {
 	return 204
 }
 
 func (o *DeleteAPITestIDNoContent) Error() string {
-	return fmt.Sprintf("[DELETE /api/test/{id}][%d] deleteApiTestIdNoContent", 204)
+	return fmt.Sprintf("[DELETE /api/test/{id}][%d] deleteAPITestIDNoContent", 204)
 }
 
 func (o *DeleteAPITestIDNoContent) String() string {
-	return fmt.Sprintf("[DELETE /api/test/{id}][%d] deleteApiTestIdNoContent", 204)
+	return fmt.Sprintf("[DELETE /api/test/{id}][%d] deleteAPITestIDNoContent", 204)
 }
 
 func (o *DeleteAPITestIDNoContent) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
@@ -110,44 +111,44 @@ type DeleteAPITestIDNotFound struct {
 	Payload *models.ErrorDTO
 }
 
-// IsSuccess returns true when this delete Api test Id not found response has a 2xx status code
+// IsSuccess returns true when this delete API test ID not found response has a 2xx status code
 func (o *DeleteAPITestIDNotFound) IsSuccess() bool {
 	return false
 }
 
-// IsRedirect returns true when this delete Api test Id not found response has a 3xx status code
+// IsRedirect returns true when this delete API test ID not found response has a 3xx status code
 func (o *DeleteAPITestIDNotFound) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this delete Api test Id not found response has a 4xx status code
+// IsClientError returns true when this delete API test ID not found response has a 4xx status code
 func (o *DeleteAPITestIDNotFound) IsClientError() bool {
 	return true
 }
 
-// IsServerError returns true when this delete Api test Id not found response has a 5xx status code
+// IsServerError returns true when this delete API test ID not found response has a 5xx status code
 func (o *DeleteAPITestIDNotFound) IsServerError() bool {
 	return false
 }
 
-// IsCode returns true when this delete Api test Id not found response a status code equal to that given
+// IsCode returns true when this delete API test ID not found response a status code equal to that given
 func (o *DeleteAPITestIDNotFound) IsCode(code int) bool {
 	return code == 404
 }
 
-// Code gets the status code for the delete Api test Id not found response
+// Code gets the status code for the delete API test ID not found response
 func (o *DeleteAPITestIDNotFound) Code() int {
 	return 404
 }
 
 func (o *DeleteAPITestIDNotFound) Error() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[DELETE /api/test/{id}][%d] deleteApiTestIdNotFound %s", 404, payload)
+	return fmt.Sprintf("[DELETE /api/test/{id}][%d] deleteAPITestIDNotFound %s", 404, payload)
 }
 
 func (o *DeleteAPITestIDNotFound) String() string {
 	payload, _ := json.Marshal(o.Payload)
-	return fmt.Sprintf("[DELETE /api/test/{id}][%d] deleteApiTestIdNotFound %s", 404, payload)
+	return fmt.Sprintf("[DELETE /api/test/{id}][%d] deleteAPITestIDNotFound %s", 404, payload)
 }
 
 func (o *DeleteAPITestIDNotFound) GetPayload() *models.ErrorDTO {
@@ -177,42 +178,42 @@ func NewDeleteAPITestIDInternalServerError() *DeleteAPITestIDInternalServerError
 type DeleteAPITestIDInternalServerError struct {
 }
 
-// IsSuccess returns true when this delete Api test Id internal server error response has a 2xx status code
+// IsSuccess returns true when this delete API test ID internal server error response has a 2xx status code
 func (o *DeleteAPITestIDInternalServerError) IsSuccess() bool {
 	return false
 }
 
-// IsRedirect returns true when this delete Api test Id internal server error response has a 3xx status code
+// IsRedirect returns true when this delete API test ID internal server error response has a 3xx status code
 func (o *DeleteAPITestIDInternalServerError) IsRedirect() bool {
 	return false
 }
 
-// IsClientError returns true when this delete Api test Id internal server error response has a 4xx status code
+// IsClientError returns true when this delete API test ID internal server error response has a 4xx status code
 func (o *DeleteAPITestIDInternalServerError) IsClientError() bool {
 	return false
 }
 
-// IsServerError returns true when this delete Api test Id internal server error response has a 5xx status code
+// IsServerError returns true when this delete API test ID internal server error response has a 5xx status code
 func (o *DeleteAPITestIDInternalServerError) IsServerError() bool {
 	return true
 }
 
-// IsCode returns true when this delete Api test Id internal server error response a status code equal to that given
+// IsCode returns true when this delete API test ID internal server error response a status code equal to that given
 func (o *DeleteAPITestIDInternalServerError) IsCode(code int) bool {
 	return code == 500
 }
 
-// Code gets the status code for the delete Api test Id internal server error response
+// Code gets the status code for the delete API test ID internal server error response
 func (o *DeleteAPITestIDInternalServerError) Code() int {
 	return 500
 }
 
 func (o *DeleteAPITestIDInternalServerError) Error() string {
-	return fmt.Sprintf("[DELETE /api/test/{id}][%d] deleteApiTestIdInternalServerError", 500)
+	return fmt.Sprintf("[DELETE /api/test/{id}][%d] deleteAPITestIDInternalServerError", 500)
 }
 
 func (o *DeleteAPITestIDInternalServerError) String() string {
-	return fmt.Sprintf("[DELETE /api/test/{id}][%d] deleteApiTestIdInternalServerError", 500)
+	return fmt.Sprintf("[DELETE /api/test/{id}][%d] deleteAPITestIDInternalServerError", 500)
 }
 
 func (o *DeleteAPITestIDInternalServerError) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {

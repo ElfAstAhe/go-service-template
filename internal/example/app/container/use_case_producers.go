@@ -11,11 +11,11 @@ import (
 )
 
 func (ucc *UseCaseContainer) producerUnitOfWork() (any, error) {
-	tmInst, err := container.GetInstance[db.TransactionManager](InstanceTM)
+	tmInst, err := container.GetInstance[db.TransactionManager](InstanceTMPg)
 	if err != nil {
 		return nil, errs.NewContainerError(ucc.GetName(), "provider: retrieve instance failed", err)
 	}
-	tmOptsInst, err := container.GetInstance[*db.TransactionOptions](InstanceTMOpts)
+	tmOptsInst, err := container.GetInstance[*db.TransactionOptions](InstanceTMPgOpts)
 	if err != nil {
 		return nil, errs.NewContainerError(ucc.GetName(), "provider: retrieve instance failed", err)
 	}

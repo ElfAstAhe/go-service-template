@@ -86,7 +86,7 @@ func (r *Runner[T]) Start(ctx context.Context) error {
 	r.serverMu.Unlock()
 
 	// Шаг 2: Запуск бесконечного цикла прослушивания входящих сетевых TLS/Plain соединений
-	err = r.opts.ServerLauncher(r.server, r.opts.LaunchOptions)
+	err = r.opts.ServerLauncher(srv, r.opts.LaunchOptions)
 	if err != nil && !errors.Is(err, http.ErrServerClosed) {
 		r.running.Store(false)
 		return errs.NewTlCommonError("Runner.Start", fmt.Sprintf("runner %s http server listen failed", r.GetName()), err)

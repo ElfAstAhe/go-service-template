@@ -1,7 +1,10 @@
 package container
 
 import (
+	"fmt"
+
 	"github.com/ElfAstAhe/go-service-template/internal/example/facade"
+	"github.com/ElfAstAhe/go-service-template/internal/example/facade/rbac"
 	"github.com/ElfAstAhe/go-service-template/internal/example/usecase"
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
@@ -57,4 +60,13 @@ func (fc *FacadeContainer) producerTest2Facade() (any, error) {
 	}
 
 	return facade.NewTest2(getUC, getByCodeUC, listUC, saveUC, deleteUC), nil
+}
+
+func (fc *FacadeContainer) producerTest2FacadeRBAC() (any, error) {
+	test2Inst, err := container.GetInstance[facade.Test2Facade](InstanceTest2Facade)
+	if err != nil {
+		return nil, errs.NewContainerError(fc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceTest2Facade), err)
+	}
+
+	return rbac.NewTest2(test2Inst), nil
 }

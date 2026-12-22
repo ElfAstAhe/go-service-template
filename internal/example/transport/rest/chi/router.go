@@ -72,6 +72,18 @@ func (ar *Router) setupRoutes() error {
 			r.Put("/{id}", ar.putAPITest2)
 			r.Delete("/{id}", ar.deleteAPITest2)
 		})
+		// secure
+		r.Route("/sec", func(r chi.Router) {
+			// test2
+			r.Route("/test2", func(r chi.Router) {
+				r.Get("/{id}", ar.getAPISecTest2)
+				r.Get("/search", ar.getAPISecTest2Search)
+				r.Get("/", ar.getAPISecTest2List)
+				r.Post("/", ar.postAPISecTest2)
+				r.Put("/{id}", ar.putAPISecTest2)
+				r.Delete("/{id}", ar.deleteAPISecTest2)
+			})
+		})
 	})
 
 	return nil

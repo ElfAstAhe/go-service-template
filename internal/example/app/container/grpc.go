@@ -10,9 +10,10 @@ import (
 )
 
 const (
-	InstanceTestGRPCService  string = "test-grpc-service"
-	InstanceTest2GRPCService string = "test2-grpc-service"
-	InstanceGRPCRunner       string = "grpcRunner"
+	InstanceTestGRPCService   string = "test-grpc-service"
+	InstanceTest2GRPCService  string = "test2-grpc-service"
+	InstanceGRPCAuthProviders string = "grpc-auth-providers"
+	InstanceGRPCRunner        string = "grpcRunner"
 )
 
 type GRPCContainer struct {
@@ -37,6 +38,7 @@ func (gc *GRPCContainer) Init(initCtx context.Context) error {
 	err := errors.Join(
 		gc.RegisterProvider(InstanceTestGRPCService, gc.producerTestGRPCService),
 		gc.RegisterProvider(InstanceTest2GRPCService, gc.producerTest2GRPCService),
+		gc.RegisterProvider(InstanceGRPCAuthProviders, gc.producerAuthProviders),
 		gc.RegisterProvider(InstanceGRPCRunner, gc.producerGRPCRunner),
 	)
 	if err != nil {

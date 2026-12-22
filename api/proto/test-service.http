@@ -1,0 +1,49 @@
+### 1. Проверка gRPC Health Check (без авторизации)
+GRPC localhost:50051/grpc.health.v1.Health/Check
+
+{
+  "service": ""
+}
+
+### 2. Получение списка (Unary RPC с JWT-токеном)
+#Authorization: Bearer {{jwt_token}}
+GRPC localhost:50051/example.service.TestService/List
+x-request-id: 123e4567-e89b-12d3-a456-426614174000
+{
+    "offset": 0,
+    "limit": 100
+}
+
+
+
+### 2. Получение списка (Unary RPC с JWT-токеном)
+GRPC localhost:50051///example.service.Test2Service/List
+x-request-id: 123e4567-e89b-12d3-a456-426614174000
+#Authorization: Bearer {{jwt_token}}
+{}
+
+### 3. Поиск по ID (передача параметров в JSON)
+GRPC localhost:50051/example.v1.TestService/Find
+Authorization: Bearer {{jwt_token}}
+x-request-id: 123e4567-e89b-12d3-a456-426614174000
+
+{
+  "id": "1"
+}
+
+### 4. Создание / обновление записи (Save)
+GRPC localhost:50051/example.v1.TestService/Save
+Authorization: Bearer {{jwt_token}}
+
+{
+  "item": {
+    "code": "TEST_01",
+    "name": "Test Entity"
+  }
+}
+
+### 5. Вызов защищённого TLS-сервера (если Secure: true)
+GRPCS localhost:50051/example.v1.TestService/List
+Authorization: Bearer {{jwt_token}}
+
+{}

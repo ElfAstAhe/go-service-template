@@ -5,11 +5,12 @@ package client
 import (
 	"maps"
 
-	"github.com/ElfAstAhe/go-service-template/pkg/api/http/example/v1/client/test"
-	"github.com/ElfAstAhe/go-service-template/pkg/api/http/example/v1/client/test2"
 	"github.com/go-openapi/runtime"
 	httptransport "github.com/go-openapi/runtime/client"
 	"github.com/go-openapi/strfmt"
+
+	"github.com/ElfAstAhe/go-service-template/pkg/api/http/example/v1/client/test"
+	"github.com/ElfAstAhe/go-service-template/pkg/api/http/example/v1/client/test2"
 )
 
 // Default go service template HTTP client.

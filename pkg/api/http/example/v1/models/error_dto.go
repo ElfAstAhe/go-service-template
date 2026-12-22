@@ -21,12 +21,12 @@ type ErrorDTO struct {
 	Message string `json:"message,omitempty"`
 }
 
-// Validate validates this error d t o
+// Validate validates this error dto
 func (m *ErrorDTO) Validate(_ strfmt.Registry) error {
 	return nil
 }
 
-// ContextValidate validates this error d t o based on context it is used
+// ContextValidate validates this error dto based on context it is used
 func (m *ErrorDTO) ContextValidate(_ context.Context, _ strfmt.Registry) error {
 	return nil
 }

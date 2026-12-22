@@ -56,28 +56,112 @@ type ClientOption func(*runtime.ClientOperation)
 // ClientService is the interface for Client methods.
 type ClientService interface {
 
-	// DeleteAPITest2ID удаление тестовых данных.
+	// DeleteAPISecTest2ID u de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
+	DeleteAPISecTest2ID(params *DeleteAPISecTest2IDParams, opts ...ClientOption) (*DeleteAPISecTest2IDNoContent, error)
+
+	// DeleteAPISecTest2IDContext u de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
+	DeleteAPISecTest2IDContext(ctx context.Context, params *DeleteAPISecTest2IDParams, opts ...ClientOption) (*DeleteAPISecTest2IDNoContent, error)
+
+	// DeleteAPITest2ID u de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 	DeleteAPITest2ID(params *DeleteAPITest2IDParams, opts ...ClientOption) (*DeleteAPITest2IDNoContent, error)
 
-	// DeleteAPITest2IDContext удаление тестовых данных.
+	// DeleteAPITest2IDContext u de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 	DeleteAPITest2IDContext(ctx context.Context, params *DeleteAPITest2IDParams, opts ...ClientOption) (*DeleteAPITest2IDNoContent, error)
 
-	// GetAPITest2ID получить.
+	// GetAPISecTest2ID pe o el u che i te soft sign.
+	GetAPISecTest2ID(params *GetAPISecTest2IDParams, opts ...ClientOption) (*GetAPISecTest2IDOK, error)
+
+	// GetAPISecTest2IDContext pe o el u che i te soft sign.
+	GetAPISecTest2IDContext(ctx context.Context, params *GetAPISecTest2IDParams, opts ...ClientOption) (*GetAPISecTest2IDOK, error)
+
+	// GetAPITest2ID pe o el u che i te soft sign.
 	GetAPITest2ID(params *GetAPITest2IDParams, opts ...ClientOption) (*GetAPITest2IDOK, error)
 
-	// GetAPITest2IDContext получить.
+	// GetAPITest2IDContext pe o el u che i te soft sign.
 	GetAPITest2IDContext(ctx context.Context, params *GetAPITest2IDParams, opts ...ClientOption) (*GetAPITest2IDOK, error)
 
-	// PostAPITest2 создание новых тестовых данных.
+	// PostAPISecTest2 es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
+	PostAPISecTest2(params *PostAPISecTest2Params, opts ...ClientOption) (*PostAPISecTest2Created, error)
+
+	// PostAPISecTest2Context es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
+	PostAPISecTest2Context(ctx context.Context, params *PostAPISecTest2Params, opts ...ClientOption) (*PostAPISecTest2Created, error)
+
+	// PostAPITest2 es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
 	PostAPITest2(params *PostAPITest2Params, opts ...ClientOption) (*PostAPITest2Created, error)
 
-	// PostAPITest2Context создание новых тестовых данных.
+	// PostAPITest2Context es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
 	PostAPITest2Context(ctx context.Context, params *PostAPITest2Params, opts ...ClientOption) (*PostAPITest2Created, error)
 
 	SetTransport(transport runtime.ContextualTransport)
 }
 
-// DeleteAPITest2ID удалениеs тестовых данных.
+// DeleteAPISecTest2ID us de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
+//
+// Удаляет запись по её ID.
+//
+// This method does not support injected context.
+// However, timeout and opentracing contexts are honored whenever enabled.
+//
+// If you need to pass a specific context, use [Client.DeleteAPISecTest2IDContext] instead.
+func (a *Client) DeleteAPISecTest2ID(params *DeleteAPISecTest2IDParams, opts ...ClientOption) (*DeleteAPISecTest2IDNoContent, error) {
+	var ctx context.Context
+	if params != nil && params.inner.ctx != nil {
+		ctx = params.inner.ctx
+	} else {
+		ctx = context.Background()
+	}
+
+	return a.DeleteAPISecTest2IDContext(ctx, params, opts...)
+}
+
+// DeleteAPISecTest2IDContext us de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
+//
+// Удаляет запись по её ID.
+//
+// Do not use the deprecated [DeleteAPISecTest2IDParams.Context] with this method: it would be ignored.
+func (a *Client) DeleteAPISecTest2IDContext(ctx context.Context, params *DeleteAPISecTest2IDParams, opts ...ClientOption) (*DeleteAPISecTest2IDNoContent, error) {
+	// NOTE: parameters are not validated before sending
+	if params == nil {
+		params = NewDeleteAPISecTest2IDParams()
+	}
+
+	op := &runtime.ClientOperation{
+		ID:                 "DeleteAPISecTest2ID",
+		Method:             "DELETE",
+		PathPattern:        "/api/sec/test2/{id}",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"http"},
+		Params:             params,
+		Reader:             &DeleteAPISecTest2IDReader{formats: a.formats},
+		Client:             params.HTTPClient,
+	}
+
+	for _, opt := range opts {
+		opt(op)
+	}
+
+	result, err := a.transport.SubmitContext(ctx, op)
+	if err != nil {
+		return nil, err
+	}
+
+	// only one success response has to be checked
+	success, ok := result.(*DeleteAPISecTest2IDNoContent)
+	if ok {
+		return success, nil
+	}
+
+	// unexpected success response.
+
+	// no default response is defined.
+	//
+	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
+	msg := fmt.Sprintf("unexpected success response for DeleteAPISecTest2ID: API contract not enforced by server. Client expected to get an error, but got: %T", result)
+	panic(msg)
+}
+
+// DeleteAPITest2ID us de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Удаляет запись по её ID.
 //
@@ -96,7 +180,7 @@ func (a *Client) DeleteAPITest2ID(params *DeleteAPITest2IDParams, opts ...Client
 	return a.DeleteAPITest2IDContext(ctx, params, opts...)
 }
 
-// DeleteAPITest2IDContext удалениеs тестовых данных.
+// DeleteAPITest2IDContext us de a el ie en i ie te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Удаляет запись по её ID.
 //
@@ -143,7 +227,73 @@ func (a *Client) DeleteAPITest2IDContext(ctx context.Context, params *DeleteAPIT
 	panic(msg)
 }
 
-// GetAPITest2ID получитьs.
+// GetAPISecTest2ID pes o el u che i te soft sign.
+//
+// Удаляет запись по её ID (Soft Delete).
+//
+// This method does not support injected context.
+// However, timeout and opentracing contexts are honored whenever enabled.
+//
+// If you need to pass a specific context, use [Client.GetAPISecTest2IDContext] instead.
+func (a *Client) GetAPISecTest2ID(params *GetAPISecTest2IDParams, opts ...ClientOption) (*GetAPISecTest2IDOK, error) {
+	var ctx context.Context
+	if params != nil && params.inner.ctx != nil {
+		ctx = params.inner.ctx
+	} else {
+		ctx = context.Background()
+	}
+
+	return a.GetAPISecTest2IDContext(ctx, params, opts...)
+}
+
+// GetAPISecTest2IDContext pes o el u che i te soft sign.
+//
+// Удаляет запись по её ID (Soft Delete).
+//
+// Do not use the deprecated [GetAPISecTest2IDParams.Context] with this method: it would be ignored.
+func (a *Client) GetAPISecTest2IDContext(ctx context.Context, params *GetAPISecTest2IDParams, opts ...ClientOption) (*GetAPISecTest2IDOK, error) {
+	// NOTE: parameters are not validated before sending
+	if params == nil {
+		params = NewGetAPISecTest2IDParams()
+	}
+
+	op := &runtime.ClientOperation{
+		ID:                 "GetAPISecTest2ID",
+		Method:             "GET",
+		PathPattern:        "/api/sec/test2/{id}",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"http"},
+		Params:             params,
+		Reader:             &GetAPISecTest2IDReader{formats: a.formats},
+		Client:             params.HTTPClient,
+	}
+
+	for _, opt := range opts {
+		opt(op)
+	}
+
+	result, err := a.transport.SubmitContext(ctx, op)
+	if err != nil {
+		return nil, err
+	}
+
+	// only one success response has to be checked
+	success, ok := result.(*GetAPISecTest2IDOK)
+	if ok {
+		return success, nil
+	}
+
+	// unexpected success response.
+
+	// no default response is defined.
+	//
+	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
+	msg := fmt.Sprintf("unexpected success response for GetAPISecTest2ID: API contract not enforced by server. Client expected to get an error, but got: %T", result)
+	panic(msg)
+}
+
+// GetAPITest2ID pes o el u che i te soft sign.
 //
 // Удаляет запись по её ID (Soft Delete).
 //
@@ -162,7 +312,7 @@ func (a *Client) GetAPITest2ID(params *GetAPITest2IDParams, opts ...ClientOption
 	return a.GetAPITest2IDContext(ctx, params, opts...)
 }
 
-// GetAPITest2IDContext получитьs.
+// GetAPITest2IDContext pes o el u che i te soft sign.
 //
 // Удаляет запись по её ID (Soft Delete).
 //
@@ -209,7 +359,73 @@ func (a *Client) GetAPITest2IDContext(ctx context.Context, params *GetAPITest2ID
 	panic(msg)
 }
 
-// PostAPITest2 созданиеs новых тестовых данных.
+// PostAPISecTest2 es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
+//
+// Сохраняет новые тестовые данные 2.
+//
+// This method does not support injected context.
+// However, timeout and opentracing contexts are honored whenever enabled.
+//
+// If you need to pass a specific context, use [Client.PostAPISecTest2Context] instead.
+func (a *Client) PostAPISecTest2(params *PostAPISecTest2Params, opts ...ClientOption) (*PostAPISecTest2Created, error) {
+	var ctx context.Context
+	if params != nil && params.inner.ctx != nil {
+		ctx = params.inner.ctx
+	} else {
+		ctx = context.Background()
+	}
+
+	return a.PostAPISecTest2Context(ctx, params, opts...)
+}
+
+// PostAPISecTest2Context es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
+//
+// Сохраняет новые тестовые данные 2.
+//
+// Do not use the deprecated [PostAPISecTest2Params.Context] with this method: it would be ignored.
+func (a *Client) PostAPISecTest2Context(ctx context.Context, params *PostAPISecTest2Params, opts ...ClientOption) (*PostAPISecTest2Created, error) {
+	// NOTE: parameters are not validated before sending
+	if params == nil {
+		params = NewPostAPISecTest2Params()
+	}
+
+	op := &runtime.ClientOperation{
+		ID:                 "PostAPISecTest2",
+		Method:             "POST",
+		PathPattern:        "/api/sec/test2",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"http"},
+		Params:             params,
+		Reader:             &PostAPISecTest2Reader{formats: a.formats},
+		Client:             params.HTTPClient,
+	}
+
+	for _, opt := range opts {
+		opt(op)
+	}
+
+	result, err := a.transport.SubmitContext(ctx, op)
+	if err != nil {
+		return nil, err
+	}
+
+	// only one success response has to be checked
+	success, ok := result.(*PostAPISecTest2Created)
+	if ok {
+		return success, nil
+	}
+
+	// unexpected success response.
+
+	// no default response is defined.
+	//
+	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
+	msg := fmt.Sprintf("unexpected success response for PostAPISecTest2: API contract not enforced by server. Client expected to get an error, but got: %T", result)
+	panic(msg)
+}
+
+// PostAPITest2 es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Сохраняет новые тестовые данные 2.
 //
@@ -228,7 +444,7 @@ func (a *Client) PostAPITest2(params *PostAPITest2Params, opts ...ClientOption) 
 	return a.PostAPITest2Context(ctx, params, opts...)
 }
 
-// PostAPITest2Context созданиеs новых тестовых данных.
+// PostAPITest2Context es o ze de a en i ie en o ve yeru ha te ie es te o ve yeru ha de a en en yeru ha.
 //
 // Сохраняет новые тестовые данные 2.
 //
