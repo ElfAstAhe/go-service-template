@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"runtime/debug"
 
 	"github.com/ElfAstAhe/go-service-template/pkg/errs"
 	"github.com/ElfAstAhe/go-service-template/pkg/utils"
@@ -22,7 +23,7 @@ type TxManager struct {
 	db DB // Ссылка на глобальный интерфейс подсистемы СУБД
 }
 
-// Гарантируем соответствие контракту TransactionManager на этапе компиляции
+// Гарантируем соответствие контракту TransactionManager на этапе компиляции.
 var _ TransactionManager = (*TxManager)(nil)
 
 // NewTxManager — фабричный конструктор менеджера транзакций.
@@ -34,9 +35,22 @@ func NewTxManager(db DB) *TxManager {
 
 // WithinTransaction оборачивает выполнение прикладной функции fn в ACID-транзакцию СУБД.
 // Автоматически управляет вызовами Begin, Commit и Rollback на основе результатов работы функции или паник рантайма.
+//
+// При вложенном вызове с уже открытой транзакцией в ctx используется семантика REQUIRED:
+// повторный BeginTx не выполняется, а переданные opts вложенного вызова игнорируются.
 func (tm *TxManager) WithinTransaction(ctx context.Context, opts *TransactionOptions, fn func(ctx context.Context) error) (err error) {
-	// 🛡️ Защитный барьер (Propagation): если в контексте уже есть открытая транзакция,
-	// повторно Begin не вызываем, а прозрачно прокидываем управление дальше.
+	if utils.IsNil(tm) || utils.IsNil(tm.db) || utils.IsNil(tm.db.GetDB()) {
+		return errs.NewDalError("TxManager.WithinTransaction", "db is not initialized", nil)
+	}
+	if utils.IsNil(ctx) {
+		return errs.NewDalError("TxManager.WithinTransaction", "context must not be nil", nil)
+	}
+	if utils.IsNil(fn) {
+		return errs.NewDalError("TxManager.WithinTransaction", "transaction callback must not be nil", nil)
+	}
+
+	// Защитный барьер (Propagation): если в контексте уже есть открытая транзакция,
+	// повторно BeginTx не вызываем, а прозрачно прокидываем управление дальше.
 	if tx := TxFromContext(ctx); !utils.IsNil(tx) {
 		return fn(ctx)
 	}
@@ -44,51 +58,49 @@ func (tm *TxManager) WithinTransaction(ctx context.Context, opts *TransactionOpt
 	var sqlOpts *sql.TxOptions
 	if !utils.IsNil(opts) {
 		sqlOpts = &sql.TxOptions{
-			Isolation: mapIsolationLevelSQLIsolation(opts.Isolation), // Маппим абстрактный уровень на стандарт Go
+			Isolation: mapIsolationLevelSQLIsolation(opts.Isolation),
 			ReadOnly:  opts.ReadOnly,
 		}
 	}
 
-	// Инициируем физическое открытие транзакции в пуле соединений СУБД
+	// Инициируем физическое открытие транзакции в пуле соединений СУБД.
 	tx, err := tm.db.GetDB().BeginTx(ctx, sqlOpts)
 	if err != nil {
 		return errs.NewDalError("TxManager.WithinTransaction", "begin transaction failed", err)
 	}
 
-	// Автоматический оркестратор жизненного цикла транзакции
+	// Автоматическое управление завершением жизненного цикла транзакции.
 	defer func() {
 		if r := recover(); r != nil {
-			// Сценарий 1: Бизнес-код UseCase-а упал с паникой. Немедленно откатываем транзакцию СУБД.
+			// Бизнес-код упал с паникой: откатываем транзакцию и сохраняем стектрейс.
 			_ = tx.Rollback()
 
 			var recoveryErr error
 			if e, ok := r.(error); ok {
-				recoveryErr = e
+				recoveryErr = errs.NewDalError("TxManager.WithinTransaction", fmt.Sprintf("recovery\n[%s]", debug.Stack()), e)
 			} else {
-				recoveryErr = fmt.Errorf("recovery [%v]", r)
+				recoveryErr = errs.NewDalError("TxManager.WithinTransaction", fmt.Sprintf("recovery [%v]\n[%s]", r, debug.Stack()), nil)
 			}
 
-			// ИСПРАВЛЕНО: Текст операции теперь строго указывает на текущий метод TxManager.WithinTransaction
 			err = errs.NewDalError("TxManager.WithinTransaction", "panic recovery", recoveryErr)
 		} else if err != nil {
-			// Сценарий 2: Функция завершилась штатно, но вернула ошибку бизнеса/валидации. Делаем Rollback.
-			rbErr := tx.Rollback()
-			if rbErr != nil {
+			// Функция завершилась с ошибкой: откатываем транзакцию.
+			// sql.ErrTxDone игнорируем, так как при отмене ctx драйвер мог уже откатить её сам.
+			if rbErr := tx.Rollback(); rbErr != nil && !errors.Is(rbErr, sql.ErrTxDone) {
 				err = errors.Join(err, errs.NewDalError("TxManager.WithinTransaction", "rollback failed", rbErr))
 			}
 		} else {
-			// Сценарий 3: Всё прошло идеально. Фиксируем транзакцию (Commit).
-			err = tx.Commit()
-			if err != nil {
-				err = errs.NewDalError("TxManager.WithinTransaction", "commit failed", err)
+			// Ошибок и паник не было: фиксируем транзакцию.
+			if commitErr := tx.Commit(); commitErr != nil {
+				err = errs.NewDalError("TxManager.WithinTransaction", "commit failed", commitErr)
 			}
 		}
 	}()
 
-	// Упаковываем указатель на открытую транзакцию в контекст для нижележащих репозиториев
+	// Упаковываем указатель на открытую транзакцию в контекст для нижележащих репозиториев.
 	txCtx := context.WithValue(ctx, txKey, tx)
 
-	// Передаем управление прикладной логике UseCase
+	// Передаём управление прикладной логике UseCase.
 	err = fn(txCtx)
 
 	return err
@@ -96,6 +108,9 @@ func (tm *TxManager) WithinTransaction(ctx context.Context, opts *TransactionOpt
 
 // TxFromContext извлекает нативный объект *sql.Tx из контекста. Возвращает nil, если вызов происходит вне транзакции.
 func TxFromContext(ctx context.Context) *sql.Tx {
+	if utils.IsNil(ctx) {
+		return nil
+	}
 	if tx, ok := ctx.Value(txKey).(*sql.Tx); ok {
 		return tx
 	}

@@ -29,50 +29,50 @@ func (pc *PgContainer) producerDB() (any, error) {
 		postgres.WithMaxOpenConnections(confInst.DB.MaxOpenConns),
 	)
 	if err != nil {
-		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("producer: create %s instance failed", InstanceDB), err)
+		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("producer: create %s instance failed", InstanceDBPg), err)
 	}
 
 	return res, nil
 }
 
 func (pc *PgContainer) producerDBErrorDecipher() (any, error) {
-	dbInst, err := container.GetInstance[db.DB](InstanceDB)
+	dbInst, err := container.GetInstance[db.DB](InstanceDBPg)
 	if err != nil {
 		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
 	}
 	edInst, ok := dbInst.(db.ErrorDecipher)
 	if !ok {
-		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("producer: db is not ErrorDecipher interface, create %s instance failed", InstanceDBErrorDecipher), err)
+		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("producer: db is not ErrorDecipher interface, create %s instance failed", InstanceDBPgErrorDecipher), err)
 	}
 
 	return edInst, nil
 }
 
 func (pc *PgContainer) producerDBExecutor() (any, error) {
-	dbInst, err := container.GetInstance[db.DB](InstanceDB)
+	dbInst, err := container.GetInstance[db.DB](InstanceDBPg)
 	if err != nil {
 		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
 	}
 	execInst, ok := dbInst.(db.Executor)
 	if !ok {
-		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("producer: db is not Executor interface, create %s instance failed", InstanceDBExecutor), err)
+		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("producer: db is not Executor interface, create %s instance failed", InstanceDBPgExecutor), err)
 	}
 
 	return execInst, nil
 }
 
 func (pc *PgContainer) producerDBMigrator() (any, error) {
-	dbInst, err := container.GetInstance[db.DB](InstanceDB)
+	dbInst, err := container.GetInstance[db.DB](InstanceDBPg)
 	if err != nil {
 		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
 	}
 	res, err := goose.NewDBMigrator(dbInst)
 	if err != nil {
-		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("producer: create %s instance failed", InstanceDBMigrator), err)
+		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("producer: create %s instance failed", InstanceDBPgMigrator), err)
 	}
 	err = res.Initialize()
 	if err != nil {
-		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("producer: initialize %s instance failed", InstanceDBMigrator), err)
+		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("producer: initialize %s instance failed", InstanceDBPgMigrator), err)
 	}
 
 	return res, nil
@@ -80,7 +80,7 @@ func (pc *PgContainer) producerDBMigrator() (any, error) {
 
 //goland:noinspection DuplicatedCode
 func (pc *PgContainer) producerTM() (any, error) {
-	dbInst, err := container.GetInstance[db.DB](InstanceDB)
+	dbInst, err := container.GetInstance[db.DB](InstanceDBPg)
 	if err != nil {
 		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
 	}
