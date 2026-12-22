@@ -16,7 +16,7 @@ import (
 func (pc *PgContainer) producerDB() (any, error) {
 	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
 	if err != nil {
-		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceConfig), err)
 	}
 	res, err := postgres.New(
 		postgres.WithDriverName(confInst.DB.Driver),
@@ -38,7 +38,7 @@ func (pc *PgContainer) producerDB() (any, error) {
 func (pc *PgContainer) producerDBErrorDecipher() (any, error) {
 	dbInst, err := container.GetInstance[db.DB](InstanceDBPg)
 	if err != nil {
-		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceDBPg), err)
 	}
 	edInst, ok := dbInst.(db.ErrorDecipher)
 	if !ok {
@@ -51,7 +51,7 @@ func (pc *PgContainer) producerDBErrorDecipher() (any, error) {
 func (pc *PgContainer) producerDBExecutor() (any, error) {
 	dbInst, err := container.GetInstance[db.DB](InstanceDBPg)
 	if err != nil {
-		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceDBPg), err)
 	}
 	execInst, ok := dbInst.(db.Executor)
 	if !ok {
@@ -64,7 +64,7 @@ func (pc *PgContainer) producerDBExecutor() (any, error) {
 func (pc *PgContainer) producerDBMigrator() (any, error) {
 	dbInst, err := container.GetInstance[db.DB](InstanceDBPg)
 	if err != nil {
-		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceDBPg), err)
 	}
 	res, err := goose.NewDBMigrator(dbInst)
 	if err != nil {
@@ -82,7 +82,7 @@ func (pc *PgContainer) producerDBMigrator() (any, error) {
 func (pc *PgContainer) producerTM() (any, error) {
 	dbInst, err := container.GetInstance[db.DB](InstanceDBPg)
 	if err != nil {
-		return nil, errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(pc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceDBPg), err)
 	}
 
 	return db.NewTxManager(dbInst), nil

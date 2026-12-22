@@ -16,12 +16,13 @@ import (
 func (rc *RepositoryContainer) producerTestRepository() (any, error) {
 	errDecipherInst, err := container.GetInstance[db.ErrorDecipher](InstanceDBPgErrorDecipher)
 	if err != nil {
-		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(rc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceDBPgErrorDecipher), err)
 	}
 	execInst, err := container.GetInstance[db.Executor](InstanceDBPgExecutor)
 	if err != nil {
-		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(rc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceDBPgExecutor), err)
 	}
+
 	res, err := postgres.NewTestRepository(execInst, errDecipherInst)
 	if err != nil {
 		return nil, errs.NewContainerError(rc.GetName(), fmt.Sprintf("producer: create [%s] repo instance failed", InstanceTestRepo), err)
@@ -34,16 +35,17 @@ func (rc *RepositoryContainer) producerTestRepository() (any, error) {
 func (rc *RepositoryContainer) producerTest2Repository() (any, error) {
 	dbInst, err := container.GetInstance[db.DB](InstanceDBPg)
 	if err != nil {
-		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(rc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceDBPg), err)
 	}
 	errDecipherInst, err := container.GetInstance[db.ErrorDecipher](InstanceDBPgErrorDecipher)
 	if err != nil {
-		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(rc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceDBPgErrorDecipher), err)
 	}
 	execInst, err := container.GetInstance[db.Executor](InstanceDBPgExecutor)
 	if err != nil {
-		return nil, errs.NewContainerError(rc.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(rc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceDBPgExecutor), err)
 	}
+
 	res, err := repository.NewTest2(dbInst.GetDriver(), execInst, errDecipherInst)
 	if err != nil {
 		return nil, errs.NewContainerError(rc.GetName(), fmt.Sprintf("producer: create [%s] repo instance failed", InstanceTestRepo), err)

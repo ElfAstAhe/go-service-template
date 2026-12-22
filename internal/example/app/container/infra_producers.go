@@ -12,8 +12,9 @@ import (
 func (ic *InfraContainer) producerHealthMonitoring() (any, error) {
 	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
 	if err != nil {
-		return nil, errs.NewContainerError(ic.GetName(), "provider: retrieve instance failed", err)
+		return nil, errs.NewContainerError(ic.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceConfig), err)
 	}
+
 	res, err := health.New(
 		health.WithSystemInfo(),
 		health.WithComponent(health.Component{
