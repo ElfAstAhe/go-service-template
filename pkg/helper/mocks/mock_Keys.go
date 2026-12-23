@@ -44,297 +44,33 @@ func (_m *MockKeys[Priv, Pub]) EXPECT() *MockKeys_Expecter[Priv, Pub] {
 	return &MockKeys_Expecter[Priv, Pub]{mock: &_m.Mock}
 }
 
-// Decrypt provides a mock function for the type MockKeys
-func (_mock *MockKeys[Priv, Pub]) Decrypt(data []byte, privateKey Priv) ([]byte, error) {
-	ret := _mock.Called(data, privateKey)
-
-	if len(ret) == 0 {
-		panic("no return value specified for Decrypt")
-	}
-
-	var r0 []byte
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func([]byte, Priv) ([]byte, error)); ok {
-		return returnFunc(data, privateKey)
-	}
-	if returnFunc, ok := ret.Get(0).(func([]byte, Priv) []byte); ok {
-		r0 = returnFunc(data, privateKey)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]byte)
-		}
-	}
-	if returnFunc, ok := ret.Get(1).(func([]byte, Priv) error); ok {
-		r1 = returnFunc(data, privateKey)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockKeys_Decrypt_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Decrypt'
-type MockKeys_Decrypt_Call[Priv any, Pub any] struct {
-	*mock.Call
-}
-
-// Decrypt is a helper method to define mock.On call
-//   - data []byte
-//   - privateKey Priv
-func (_e *MockKeys_Expecter[Priv, Pub]) Decrypt(data any, privateKey any) *MockKeys_Decrypt_Call[Priv, Pub] {
-	return &MockKeys_Decrypt_Call[Priv, Pub]{Call: _e.mock.On("Decrypt", data, privateKey)}
-}
-
-func (_c *MockKeys_Decrypt_Call[Priv, Pub]) Run(run func(data []byte, privateKey Priv)) *MockKeys_Decrypt_Call[Priv, Pub] {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 []byte
-		if args[0] != nil {
-			arg0 = args[0].([]byte)
-		}
-		var arg1 Priv
-		if args[1] != nil {
-			arg1 = args[1].(Priv)
-		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *MockKeys_Decrypt_Call[Priv, Pub]) Return(plaintext []byte, err error) *MockKeys_Decrypt_Call[Priv, Pub] {
-	_c.Call.Return(plaintext, err)
-	return _c
-}
-
-func (_c *MockKeys_Decrypt_Call[Priv, Pub]) RunAndReturn(run func(data []byte, privateKey Priv) ([]byte, error)) *MockKeys_Decrypt_Call[Priv, Pub] {
-	_c.Call.Return(run)
-	return _c
-}
-
-// DecryptString provides a mock function for the type MockKeys
-func (_mock *MockKeys[Priv, Pub]) DecryptString(data string, privateKey Priv) (string, error) {
-	ret := _mock.Called(data, privateKey)
-
-	if len(ret) == 0 {
-		panic("no return value specified for DecryptString")
-	}
-
-	var r0 string
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string, Priv) (string, error)); ok {
-		return returnFunc(data, privateKey)
-	}
-	if returnFunc, ok := ret.Get(0).(func(string, Priv) string); ok {
-		r0 = returnFunc(data, privateKey)
-	} else {
-		r0 = ret.Get(0).(string)
-	}
-	if returnFunc, ok := ret.Get(1).(func(string, Priv) error); ok {
-		r1 = returnFunc(data, privateKey)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockKeys_DecryptString_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DecryptString'
-type MockKeys_DecryptString_Call[Priv any, Pub any] struct {
-	*mock.Call
-}
-
-// DecryptString is a helper method to define mock.On call
-//   - data string
-//   - privateKey Priv
-func (_e *MockKeys_Expecter[Priv, Pub]) DecryptString(data any, privateKey any) *MockKeys_DecryptString_Call[Priv, Pub] {
-	return &MockKeys_DecryptString_Call[Priv, Pub]{Call: _e.mock.On("DecryptString", data, privateKey)}
-}
-
-func (_c *MockKeys_DecryptString_Call[Priv, Pub]) Run(run func(data string, privateKey Priv)) *MockKeys_DecryptString_Call[Priv, Pub] {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
-		}
-		var arg1 Priv
-		if args[1] != nil {
-			arg1 = args[1].(Priv)
-		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *MockKeys_DecryptString_Call[Priv, Pub]) Return(plaintext string, err error) *MockKeys_DecryptString_Call[Priv, Pub] {
-	_c.Call.Return(plaintext, err)
-	return _c
-}
-
-func (_c *MockKeys_DecryptString_Call[Priv, Pub]) RunAndReturn(run func(data string, privateKey Priv) (string, error)) *MockKeys_DecryptString_Call[Priv, Pub] {
-	_c.Call.Return(run)
-	return _c
-}
-
-// Encrypt provides a mock function for the type MockKeys
-func (_mock *MockKeys[Priv, Pub]) Encrypt(data []byte, publicKey Pub) ([]byte, error) {
-	ret := _mock.Called(data, publicKey)
-
-	if len(ret) == 0 {
-		panic("no return value specified for Encrypt")
-	}
-
-	var r0 []byte
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func([]byte, Pub) ([]byte, error)); ok {
-		return returnFunc(data, publicKey)
-	}
-	if returnFunc, ok := ret.Get(0).(func([]byte, Pub) []byte); ok {
-		r0 = returnFunc(data, publicKey)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]byte)
-		}
-	}
-	if returnFunc, ok := ret.Get(1).(func([]byte, Pub) error); ok {
-		r1 = returnFunc(data, publicKey)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockKeys_Encrypt_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Encrypt'
-type MockKeys_Encrypt_Call[Priv any, Pub any] struct {
-	*mock.Call
-}
-
-// Encrypt is a helper method to define mock.On call
-//   - data []byte
-//   - publicKey Pub
-func (_e *MockKeys_Expecter[Priv, Pub]) Encrypt(data any, publicKey any) *MockKeys_Encrypt_Call[Priv, Pub] {
-	return &MockKeys_Encrypt_Call[Priv, Pub]{Call: _e.mock.On("Encrypt", data, publicKey)}
-}
-
-func (_c *MockKeys_Encrypt_Call[Priv, Pub]) Run(run func(data []byte, publicKey Pub)) *MockKeys_Encrypt_Call[Priv, Pub] {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 []byte
-		if args[0] != nil {
-			arg0 = args[0].([]byte)
-		}
-		var arg1 Pub
-		if args[1] != nil {
-			arg1 = args[1].(Pub)
-		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *MockKeys_Encrypt_Call[Priv, Pub]) Return(ciphertext []byte, err error) *MockKeys_Encrypt_Call[Priv, Pub] {
-	_c.Call.Return(ciphertext, err)
-	return _c
-}
-
-func (_c *MockKeys_Encrypt_Call[Priv, Pub]) RunAndReturn(run func(data []byte, publicKey Pub) ([]byte, error)) *MockKeys_Encrypt_Call[Priv, Pub] {
-	_c.Call.Return(run)
-	return _c
-}
-
-// EncryptString provides a mock function for the type MockKeys
-func (_mock *MockKeys[Priv, Pub]) EncryptString(data string, publicKey Pub) (string, error) {
-	ret := _mock.Called(data, publicKey)
-
-	if len(ret) == 0 {
-		panic("no return value specified for EncryptString")
-	}
-
-	var r0 string
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string, Pub) (string, error)); ok {
-		return returnFunc(data, publicKey)
-	}
-	if returnFunc, ok := ret.Get(0).(func(string, Pub) string); ok {
-		r0 = returnFunc(data, publicKey)
-	} else {
-		r0 = ret.Get(0).(string)
-	}
-	if returnFunc, ok := ret.Get(1).(func(string, Pub) error); ok {
-		r1 = returnFunc(data, publicKey)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockKeys_EncryptString_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'EncryptString'
-type MockKeys_EncryptString_Call[Priv any, Pub any] struct {
-	*mock.Call
-}
-
-// EncryptString is a helper method to define mock.On call
-//   - data string
-//   - publicKey Pub
-func (_e *MockKeys_Expecter[Priv, Pub]) EncryptString(data any, publicKey any) *MockKeys_EncryptString_Call[Priv, Pub] {
-	return &MockKeys_EncryptString_Call[Priv, Pub]{Call: _e.mock.On("EncryptString", data, publicKey)}
-}
-
-func (_c *MockKeys_EncryptString_Call[Priv, Pub]) Run(run func(data string, publicKey Pub)) *MockKeys_EncryptString_Call[Priv, Pub] {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
-		}
-		var arg1 Pub
-		if args[1] != nil {
-			arg1 = args[1].(Pub)
-		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *MockKeys_EncryptString_Call[Priv, Pub]) Return(ciphertext string, err error) *MockKeys_EncryptString_Call[Priv, Pub] {
-	_c.Call.Return(ciphertext, err)
-	return _c
-}
-
-func (_c *MockKeys_EncryptString_Call[Priv, Pub]) RunAndReturn(run func(data string, publicKey Pub) (string, error)) *MockKeys_EncryptString_Call[Priv, Pub] {
-	_c.Call.Return(run)
-	return _c
-}
-
 // Generate provides a mock function for the type MockKeys
-func (_mock *MockKeys[Priv, Pub]) Generate() (string, string, error) {
+func (_mock *MockKeys[Priv, Pub]) Generate() (Priv, Pub, error) {
 	ret := _mock.Called()
 
 	if len(ret) == 0 {
 		panic("no return value specified for Generate")
 	}
 
-	var r0 string
-	var r1 string
+	var r0 Priv
+	var r1 Pub
 	var r2 error
-	if returnFunc, ok := ret.Get(0).(func() (string, string, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func() (Priv, Pub, error)); ok {
 		return returnFunc()
 	}
-	if returnFunc, ok := ret.Get(0).(func() string); ok {
+	if returnFunc, ok := ret.Get(0).(func() Priv); ok {
 		r0 = returnFunc()
 	} else {
-		r0 = ret.Get(0).(string)
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(Priv)
+		}
 	}
-	if returnFunc, ok := ret.Get(1).(func() string); ok {
+	if returnFunc, ok := ret.Get(1).(func() Pub); ok {
 		r1 = returnFunc()
 	} else {
-		r1 = ret.Get(1).(string)
+		if ret.Get(1) != nil {
+			r1 = ret.Get(1).(Pub)
+		}
 	}
 	if returnFunc, ok := ret.Get(2).(func() error); ok {
 		r2 = returnFunc()
@@ -361,60 +97,184 @@ func (_c *MockKeys_Generate_Call[Priv, Pub]) Run(run func()) *MockKeys_Generate_
 	return _c
 }
 
-func (_c *MockKeys_Generate_Call[Priv, Pub]) Return(privateKeyStr string, publicKeyStr string, err error) *MockKeys_Generate_Call[Priv, Pub] {
-	_c.Call.Return(privateKeyStr, publicKeyStr, err)
+func (_c *MockKeys_Generate_Call[Priv, Pub]) Return(privateKey Priv, publicKey Pub, err error) *MockKeys_Generate_Call[Priv, Pub] {
+	_c.Call.Return(privateKey, publicKey, err)
 	return _c
 }
 
-func (_c *MockKeys_Generate_Call[Priv, Pub]) RunAndReturn(run func() (string, string, error)) *MockKeys_Generate_Call[Priv, Pub] {
+func (_c *MockKeys_Generate_Call[Priv, Pub]) RunAndReturn(run func() (Priv, Pub, error)) *MockKeys_Generate_Call[Priv, Pub] {
 	_c.Call.Return(run)
 	return _c
 }
 
-// ParsePrivateKey provides a mock function for the type MockKeys
-func (_mock *MockKeys[Priv, Pub]) ParsePrivateKey(hexString string) (Priv, error) {
-	ret := _mock.Called(hexString)
+// MarshalPrivateKey provides a mock function for the type MockKeys
+func (_mock *MockKeys[Priv, Pub]) MarshalPrivateKey(privateKey Priv) ([]byte, error) {
+	ret := _mock.Called(privateKey)
 
 	if len(ret) == 0 {
-		panic("no return value specified for ParsePrivateKey")
+		panic("no return value specified for MarshalPrivateKey")
+	}
+
+	var r0 []byte
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(Priv) ([]byte, error)); ok {
+		return returnFunc(privateKey)
+	}
+	if returnFunc, ok := ret.Get(0).(func(Priv) []byte); ok {
+		r0 = returnFunc(privateKey)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]byte)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(Priv) error); ok {
+		r1 = returnFunc(privateKey)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockKeys_MarshalPrivateKey_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'MarshalPrivateKey'
+type MockKeys_MarshalPrivateKey_Call[Priv any, Pub any] struct {
+	*mock.Call
+}
+
+// MarshalPrivateKey is a helper method to define mock.On call
+//   - privateKey Priv
+func (_e *MockKeys_Expecter[Priv, Pub]) MarshalPrivateKey(privateKey any) *MockKeys_MarshalPrivateKey_Call[Priv, Pub] {
+	return &MockKeys_MarshalPrivateKey_Call[Priv, Pub]{Call: _e.mock.On("MarshalPrivateKey", privateKey)}
+}
+
+func (_c *MockKeys_MarshalPrivateKey_Call[Priv, Pub]) Run(run func(privateKey Priv)) *MockKeys_MarshalPrivateKey_Call[Priv, Pub] {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 Priv
+		if args[0] != nil {
+			arg0 = args[0].(Priv)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockKeys_MarshalPrivateKey_Call[Priv, Pub]) Return(bytes []byte, err error) *MockKeys_MarshalPrivateKey_Call[Priv, Pub] {
+	_c.Call.Return(bytes, err)
+	return _c
+}
+
+func (_c *MockKeys_MarshalPrivateKey_Call[Priv, Pub]) RunAndReturn(run func(privateKey Priv) ([]byte, error)) *MockKeys_MarshalPrivateKey_Call[Priv, Pub] {
+	_c.Call.Return(run)
+	return _c
+}
+
+// MarshalPublicKey provides a mock function for the type MockKeys
+func (_mock *MockKeys[Priv, Pub]) MarshalPublicKey(publicKey Pub) ([]byte, error) {
+	ret := _mock.Called(publicKey)
+
+	if len(ret) == 0 {
+		panic("no return value specified for MarshalPublicKey")
+	}
+
+	var r0 []byte
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(Pub) ([]byte, error)); ok {
+		return returnFunc(publicKey)
+	}
+	if returnFunc, ok := ret.Get(0).(func(Pub) []byte); ok {
+		r0 = returnFunc(publicKey)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]byte)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(Pub) error); ok {
+		r1 = returnFunc(publicKey)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockKeys_MarshalPublicKey_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'MarshalPublicKey'
+type MockKeys_MarshalPublicKey_Call[Priv any, Pub any] struct {
+	*mock.Call
+}
+
+// MarshalPublicKey is a helper method to define mock.On call
+//   - publicKey Pub
+func (_e *MockKeys_Expecter[Priv, Pub]) MarshalPublicKey(publicKey any) *MockKeys_MarshalPublicKey_Call[Priv, Pub] {
+	return &MockKeys_MarshalPublicKey_Call[Priv, Pub]{Call: _e.mock.On("MarshalPublicKey", publicKey)}
+}
+
+func (_c *MockKeys_MarshalPublicKey_Call[Priv, Pub]) Run(run func(publicKey Pub)) *MockKeys_MarshalPublicKey_Call[Priv, Pub] {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 Pub
+		if args[0] != nil {
+			arg0 = args[0].(Pub)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockKeys_MarshalPublicKey_Call[Priv, Pub]) Return(bytes []byte, err error) *MockKeys_MarshalPublicKey_Call[Priv, Pub] {
+	_c.Call.Return(bytes, err)
+	return _c
+}
+
+func (_c *MockKeys_MarshalPublicKey_Call[Priv, Pub]) RunAndReturn(run func(publicKey Pub) ([]byte, error)) *MockKeys_MarshalPublicKey_Call[Priv, Pub] {
+	_c.Call.Return(run)
+	return _c
+}
+
+// UnmarshalPrivateKey provides a mock function for the type MockKeys
+func (_mock *MockKeys[Priv, Pub]) UnmarshalPrivateKey(raw []byte) (Priv, error) {
+	ret := _mock.Called(raw)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UnmarshalPrivateKey")
 	}
 
 	var r0 Priv
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string) (Priv, error)); ok {
-		return returnFunc(hexString)
+	if returnFunc, ok := ret.Get(0).(func([]byte) (Priv, error)); ok {
+		return returnFunc(raw)
 	}
-	if returnFunc, ok := ret.Get(0).(func(string) Priv); ok {
-		r0 = returnFunc(hexString)
+	if returnFunc, ok := ret.Get(0).(func([]byte) Priv); ok {
+		r0 = returnFunc(raw)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(Priv)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
-		r1 = returnFunc(hexString)
+	if returnFunc, ok := ret.Get(1).(func([]byte) error); ok {
+		r1 = returnFunc(raw)
 	} else {
 		r1 = ret.Error(1)
 	}
 	return r0, r1
 }
 
-// MockKeys_ParsePrivateKey_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ParsePrivateKey'
-type MockKeys_ParsePrivateKey_Call[Priv any, Pub any] struct {
+// MockKeys_UnmarshalPrivateKey_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UnmarshalPrivateKey'
+type MockKeys_UnmarshalPrivateKey_Call[Priv any, Pub any] struct {
 	*mock.Call
 }
 
-// ParsePrivateKey is a helper method to define mock.On call
-//   - hexString string
-func (_e *MockKeys_Expecter[Priv, Pub]) ParsePrivateKey(hexString any) *MockKeys_ParsePrivateKey_Call[Priv, Pub] {
-	return &MockKeys_ParsePrivateKey_Call[Priv, Pub]{Call: _e.mock.On("ParsePrivateKey", hexString)}
+// UnmarshalPrivateKey is a helper method to define mock.On call
+//   - raw []byte
+func (_e *MockKeys_Expecter[Priv, Pub]) UnmarshalPrivateKey(raw any) *MockKeys_UnmarshalPrivateKey_Call[Priv, Pub] {
+	return &MockKeys_UnmarshalPrivateKey_Call[Priv, Pub]{Call: _e.mock.On("UnmarshalPrivateKey", raw)}
 }
 
-func (_c *MockKeys_ParsePrivateKey_Call[Priv, Pub]) Run(run func(hexString string)) *MockKeys_ParsePrivateKey_Call[Priv, Pub] {
+func (_c *MockKeys_UnmarshalPrivateKey_Call[Priv, Pub]) Run(run func(raw []byte)) *MockKeys_UnmarshalPrivateKey_Call[Priv, Pub] {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 string
+		var arg0 []byte
 		if args[0] != nil {
-			arg0 = args[0].(string)
+			arg0 = args[0].([]byte)
 		}
 		run(
 			arg0,
@@ -423,60 +283,60 @@ func (_c *MockKeys_ParsePrivateKey_Call[Priv, Pub]) Run(run func(hexString strin
 	return _c
 }
 
-func (_c *MockKeys_ParsePrivateKey_Call[Priv, Pub]) Return(v Priv, err error) *MockKeys_ParsePrivateKey_Call[Priv, Pub] {
+func (_c *MockKeys_UnmarshalPrivateKey_Call[Priv, Pub]) Return(v Priv, err error) *MockKeys_UnmarshalPrivateKey_Call[Priv, Pub] {
 	_c.Call.Return(v, err)
 	return _c
 }
 
-func (_c *MockKeys_ParsePrivateKey_Call[Priv, Pub]) RunAndReturn(run func(hexString string) (Priv, error)) *MockKeys_ParsePrivateKey_Call[Priv, Pub] {
+func (_c *MockKeys_UnmarshalPrivateKey_Call[Priv, Pub]) RunAndReturn(run func(raw []byte) (Priv, error)) *MockKeys_UnmarshalPrivateKey_Call[Priv, Pub] {
 	_c.Call.Return(run)
 	return _c
 }
 
-// ParsePublicKey provides a mock function for the type MockKeys
-func (_mock *MockKeys[Priv, Pub]) ParsePublicKey(hexString string) (Pub, error) {
-	ret := _mock.Called(hexString)
+// UnmarshalPublicKey provides a mock function for the type MockKeys
+func (_mock *MockKeys[Priv, Pub]) UnmarshalPublicKey(raw []byte) (Pub, error) {
+	ret := _mock.Called(raw)
 
 	if len(ret) == 0 {
-		panic("no return value specified for ParsePublicKey")
+		panic("no return value specified for UnmarshalPublicKey")
 	}
 
 	var r0 Pub
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string) (Pub, error)); ok {
-		return returnFunc(hexString)
+	if returnFunc, ok := ret.Get(0).(func([]byte) (Pub, error)); ok {
+		return returnFunc(raw)
 	}
-	if returnFunc, ok := ret.Get(0).(func(string) Pub); ok {
-		r0 = returnFunc(hexString)
+	if returnFunc, ok := ret.Get(0).(func([]byte) Pub); ok {
+		r0 = returnFunc(raw)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(Pub)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
-		r1 = returnFunc(hexString)
+	if returnFunc, ok := ret.Get(1).(func([]byte) error); ok {
+		r1 = returnFunc(raw)
 	} else {
 		r1 = ret.Error(1)
 	}
 	return r0, r1
 }
 
-// MockKeys_ParsePublicKey_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ParsePublicKey'
-type MockKeys_ParsePublicKey_Call[Priv any, Pub any] struct {
+// MockKeys_UnmarshalPublicKey_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UnmarshalPublicKey'
+type MockKeys_UnmarshalPublicKey_Call[Priv any, Pub any] struct {
 	*mock.Call
 }
 
-// ParsePublicKey is a helper method to define mock.On call
-//   - hexString string
-func (_e *MockKeys_Expecter[Priv, Pub]) ParsePublicKey(hexString any) *MockKeys_ParsePublicKey_Call[Priv, Pub] {
-	return &MockKeys_ParsePublicKey_Call[Priv, Pub]{Call: _e.mock.On("ParsePublicKey", hexString)}
+// UnmarshalPublicKey is a helper method to define mock.On call
+//   - raw []byte
+func (_e *MockKeys_Expecter[Priv, Pub]) UnmarshalPublicKey(raw any) *MockKeys_UnmarshalPublicKey_Call[Priv, Pub] {
+	return &MockKeys_UnmarshalPublicKey_Call[Priv, Pub]{Call: _e.mock.On("UnmarshalPublicKey", raw)}
 }
 
-func (_c *MockKeys_ParsePublicKey_Call[Priv, Pub]) Run(run func(hexString string)) *MockKeys_ParsePublicKey_Call[Priv, Pub] {
+func (_c *MockKeys_UnmarshalPublicKey_Call[Priv, Pub]) Run(run func(raw []byte)) *MockKeys_UnmarshalPublicKey_Call[Priv, Pub] {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 string
+		var arg0 []byte
 		if args[0] != nil {
-			arg0 = args[0].(string)
+			arg0 = args[0].([]byte)
 		}
 		run(
 			arg0,
@@ -485,12 +345,12 @@ func (_c *MockKeys_ParsePublicKey_Call[Priv, Pub]) Run(run func(hexString string
 	return _c
 }
 
-func (_c *MockKeys_ParsePublicKey_Call[Priv, Pub]) Return(v Pub, err error) *MockKeys_ParsePublicKey_Call[Priv, Pub] {
+func (_c *MockKeys_UnmarshalPublicKey_Call[Priv, Pub]) Return(v Pub, err error) *MockKeys_UnmarshalPublicKey_Call[Priv, Pub] {
 	_c.Call.Return(v, err)
 	return _c
 }
 
-func (_c *MockKeys_ParsePublicKey_Call[Priv, Pub]) RunAndReturn(run func(hexString string) (Pub, error)) *MockKeys_ParsePublicKey_Call[Priv, Pub] {
+func (_c *MockKeys_UnmarshalPublicKey_Call[Priv, Pub]) RunAndReturn(run func(raw []byte) (Pub, error)) *MockKeys_UnmarshalPublicKey_Call[Priv, Pub] {
 	_c.Call.Return(run)
 	return _c
 }

@@ -1,20 +1,27 @@
 package utils
 
-// Cipher описывает абстрактный агностичный контракт для сквозного шифрования и дешифрования данных (Crypto Wrapper).
-//
-// Обеспечивает выполнение требований безопасности (Data-at-Rest и Data-in-Transit Encryption):
-//  1. Методы для []byte ориентированы на высокопроизводительную потоковую обработку файлов, сетевых пакетов и payload.
-//  2. Методы для string предназначены для удобной маскировки конфиденциальных персональных данных (PII) в базах данных.
+// Cipher описывает шифрование и дешифрование сырых байтов.
 type Cipher interface {
-	// Encrypt выполняет симметричное шифрование сырого массива байт.
+	// Encrypt шифрует plaintext и возвращает сырой шифротекст.
 	Encrypt(plaintext []byte) (ciphertext []byte, err error)
 
-	// EncryptString шифрует строку и возвращает безопасный текстовый результат (обычно в кодировке Base64 или Hex).
-	EncryptString(plaintext string) (ciphertext string, err error)
-
-	// Decrypt осуществляет дешифрование зашифрованного массива байт, проверяя целостность пакета.
+	// Decrypt проверяет целостность ciphertext (если поддерживается алгоритмом)
+	// и возвращает исходные байты.
 	Decrypt(ciphertext []byte) (plaintext []byte, err error)
+}
 
-	// DecryptString принимает зашифрованную строку (Base64/Hex) и возвращает исходный текстовый plaintext.
-	DecryptString(ciphertext string) (plaintext string, err error)
+// EncodedCipher оборачивает [Cipher], кодируя только шифротекст в печатную строку
+// (Base64, Hex и т.п.). Открытый текст plaintext передаётся как обычная UTF-8 строка.
+type EncodedCipher interface {
+	// Encrypt шифрует UTF-8 байты plaintext и возвращает закодированный шифротекст.
+	Encrypt(plaintext string) (ciphertext string, err error)
+
+	// Decrypt декодирует ciphertext из текстового формата, расшифровывает его
+	// и возвращает исходную UTF-8 строку.
+	Decrypt(ciphertext string) (plaintext string, err error)
+}
+
+// CipherVerifier проверяет соответствие исходных данных plaintext ранее сохранённому дайджесту.
+type CipherVerifier interface {
+	Verify(plaintext, expected []byte) (bool, error)
 }

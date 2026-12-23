@@ -8,7 +8,7 @@ require (
 	github.com/andybalholm/brotli v1.3.0
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-openapi/errors v0.22.9
-	github.com/go-openapi/runtime v0.35.1
+	github.com/go-openapi/runtime v0.36.0
 	github.com/go-openapi/strfmt v0.28.2
 	github.com/go-openapi/swag/conv v0.31.0
 	github.com/go-openapi/swag/jsonutils v0.31.0
@@ -61,7 +61,7 @@ require (
 	github.com/go-openapi/jsonpointer v1.0.4 // indirect
 	github.com/go-openapi/jsonreference v1.0.4 // indirect
 	github.com/go-openapi/loads v0.27.0 // indirect
-	github.com/go-openapi/runtime/server-middleware v0.35.1 // indirect
+	github.com/go-openapi/runtime/server-middleware v0.36.0 // indirect
 	github.com/go-openapi/spec v1.0.4 // indirect
 	github.com/go-openapi/swag/fileutils v0.31.0 // indirect
 	github.com/go-openapi/swag/loading v0.31.0 // indirect
@@ -82,7 +82,7 @@ require (
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/ncruces/go-strftime v1.2.2 // indirect
 	github.com/oklog/ulid/v2 v2.1.2 // indirect
-	github.com/pandatix/go-abnf v0.5.5 // indirect
+	github.com/pandatix/go-abnf v0.6.0 // indirect
 	github.com/pelletier/go-toml/v2 v2.4.3 // indirect
 	github.com/pierrec/lz4/v4 v4.2.0 // indirect
 	github.com/prometheus/client_model v0.6.3 // indirect
@@ -109,7 +109,7 @@ require (
 	golang.org/x/tools v0.54.0 // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20261221170044-6871568f69e5 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261221170044-6871568f69e5 // indirect
-	modernc.org/libc v1.83.3 // indirect
+	modernc.org/libc v1.83.4 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.13.2 // indirect
 )

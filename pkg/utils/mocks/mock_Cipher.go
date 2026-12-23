@@ -106,66 +106,6 @@ func (_c *MockCipher_Decrypt_Call) RunAndReturn(run func(ciphertext []byte) ([]b
 	return _c
 }
 
-// DecryptString provides a mock function for the type MockCipher
-func (_mock *MockCipher) DecryptString(ciphertext string) (string, error) {
-	ret := _mock.Called(ciphertext)
-
-	if len(ret) == 0 {
-		panic("no return value specified for DecryptString")
-	}
-
-	var r0 string
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string) (string, error)); ok {
-		return returnFunc(ciphertext)
-	}
-	if returnFunc, ok := ret.Get(0).(func(string) string); ok {
-		r0 = returnFunc(ciphertext)
-	} else {
-		r0 = ret.Get(0).(string)
-	}
-	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
-		r1 = returnFunc(ciphertext)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockCipher_DecryptString_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DecryptString'
-type MockCipher_DecryptString_Call struct {
-	*mock.Call
-}
-
-// DecryptString is a helper method to define mock.On call
-//   - ciphertext string
-func (_e *MockCipher_Expecter) DecryptString(ciphertext any) *MockCipher_DecryptString_Call {
-	return &MockCipher_DecryptString_Call{Call: _e.mock.On("DecryptString", ciphertext)}
-}
-
-func (_c *MockCipher_DecryptString_Call) Run(run func(ciphertext string)) *MockCipher_DecryptString_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
-		}
-		run(
-			arg0,
-		)
-	})
-	return _c
-}
-
-func (_c *MockCipher_DecryptString_Call) Return(plaintext string, err error) *MockCipher_DecryptString_Call {
-	_c.Call.Return(plaintext, err)
-	return _c
-}
-
-func (_c *MockCipher_DecryptString_Call) RunAndReturn(run func(ciphertext string) (string, error)) *MockCipher_DecryptString_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
 // Encrypt provides a mock function for the type MockCipher
 func (_mock *MockCipher) Encrypt(plaintext []byte) ([]byte, error) {
 	ret := _mock.Called(plaintext)
@@ -224,66 +164,6 @@ func (_c *MockCipher_Encrypt_Call) Return(ciphertext []byte, err error) *MockCip
 }
 
 func (_c *MockCipher_Encrypt_Call) RunAndReturn(run func(plaintext []byte) ([]byte, error)) *MockCipher_Encrypt_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// EncryptString provides a mock function for the type MockCipher
-func (_mock *MockCipher) EncryptString(plaintext string) (string, error) {
-	ret := _mock.Called(plaintext)
-
-	if len(ret) == 0 {
-		panic("no return value specified for EncryptString")
-	}
-
-	var r0 string
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string) (string, error)); ok {
-		return returnFunc(plaintext)
-	}
-	if returnFunc, ok := ret.Get(0).(func(string) string); ok {
-		r0 = returnFunc(plaintext)
-	} else {
-		r0 = ret.Get(0).(string)
-	}
-	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
-		r1 = returnFunc(plaintext)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockCipher_EncryptString_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'EncryptString'
-type MockCipher_EncryptString_Call struct {
-	*mock.Call
-}
-
-// EncryptString is a helper method to define mock.On call
-//   - plaintext string
-func (_e *MockCipher_Expecter) EncryptString(plaintext any) *MockCipher_EncryptString_Call {
-	return &MockCipher_EncryptString_Call{Call: _e.mock.On("EncryptString", plaintext)}
-}
-
-func (_c *MockCipher_EncryptString_Call) Run(run func(plaintext string)) *MockCipher_EncryptString_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
-		}
-		run(
-			arg0,
-		)
-	})
-	return _c
-}
-
-func (_c *MockCipher_EncryptString_Call) Return(ciphertext string, err error) *MockCipher_EncryptString_Call {
-	_c.Call.Return(ciphertext, err)
-	return _c
-}
-
-func (_c *MockCipher_EncryptString_Call) RunAndReturn(run func(plaintext string) (string, error)) *MockCipher_EncryptString_Call {
 	_c.Call.Return(run)
 	return _c
 }
