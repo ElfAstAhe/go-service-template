@@ -3,6 +3,7 @@ package container
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/ElfAstAhe/go-service-template/internal/example/config"
 	"github.com/ElfAstAhe/go-service-template/pkg/container"
@@ -54,12 +55,12 @@ func (pc *PgContainer) Init(initCtx context.Context) error {
 		pc.RegisterProvider(InstanceTMPgOpts, pc.producerTMOpts),
 	)
 	if err != nil {
-		return errs.NewContainerError(pc.GetName(), "container init: register providers failed", err)
+		return errs.NewContainerError(pc.GetName(), "container init: register producers failed", err)
 	}
 	// init db instance
 	dbInst, err := container.GetInstance[db.DB](InstanceDBPg)
 	if err != nil {
-		return errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
+		return errs.NewContainerError(pc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceDBPg), err)
 	}
 	// check db connection
 	err = dbInst.Ping(initCtx)
@@ -71,7 +72,7 @@ func (pc *PgContainer) Init(initCtx context.Context) error {
 	// data migration
 	migratorInst, err := container.GetInstance[migration.Migrator](InstanceDBPgMigrator)
 	if err != nil {
-		return errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
+		return errs.NewContainerError(pc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceDBPgMigrator), err)
 	}
 	// migrate up
 	err = migratorInst.Up(initCtx)
@@ -80,12 +81,12 @@ func (pc *PgContainer) Init(initCtx context.Context) error {
 	}
 	confInst, err := container.GetInstance[*config.Config](InstanceConfig)
 	if err != nil {
-		return errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
+		return errs.NewContainerError(pc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceConfig), err)
 	}
 	// db metrics
 	healthInst, err := container.GetInstance[*health.Health](InstanceHealthMonitoring)
 	if err != nil {
-		return errs.NewContainerError(pc.GetName(), "provider: retrieve instance failed", err)
+		return errs.NewContainerError(pc.GetName(), fmt.Sprintf("provider: retrieve instance [%s] failed", InstanceHealthMonitoring), err)
 	}
 	err = healthInst.Register(health.Config{
 		Name:      dbInst.GetDriver(),

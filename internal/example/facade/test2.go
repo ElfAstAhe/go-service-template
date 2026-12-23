@@ -21,22 +21,22 @@ type Test2Facade interface {
 }
 
 type Test2 struct {
-	getUC     usecase.Test2GetUseCase
-	getByCode usecase.Test2GetByCodeUseCase
-	listUC    usecase.Test2ListUseCase
-	saveUC    usecase.Test2SaveUseCase
-	deleteUC  usecase.Test2DeleteUseCase
+	getUC     usecase.Test2Get
+	getByCode usecase.Test2GetByCode
+	listUC    usecase.Test2List
+	saveUC    usecase.Test2Save
+	deleteUC  usecase.Test2Delete
 }
 
 var _ Test2Facade = (*Test2)(nil)
 
 // NewTest2 фабричный метод создания экземпляра Test2
 func NewTest2(
-	getUC usecase.Test2GetUseCase,
-	getByCodeUC usecase.Test2GetByCodeUseCase,
-	listUC usecase.Test2ListUseCase,
-	saveUC usecase.Test2SaveUseCase,
-	deleteUC usecase.Test2DeleteUseCase,
+	getUC usecase.Test2Get,
+	getByCodeUC usecase.Test2GetByCode,
+	listUC usecase.Test2List,
+	saveUC usecase.Test2Save,
+	deleteUC usecase.Test2Delete,
 ) *Test2 {
 	return &Test2{
 		getUC:     getUC,

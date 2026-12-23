@@ -11,6 +11,7 @@ import (
 	mocks2 "github.com/ElfAstAhe/go-service-template/pkg/domain/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
 )
 
 func TestTestSaveUseCase_CreateAndChange(t *testing.T) {
@@ -100,7 +101,8 @@ func TestTestSaveUseCase_CreateAndChange(t *testing.T) {
 			mUW := new(mocks2.MockUnitOfWork)
 			tt.prepareMocks(mRepo, mUW)
 
-			uc := NewTestSave(mUW, mRepo)
+			uc, err := NewTestSave(mUW, mRepo)
+			require.NoError(t, err)
 
 			// act
 			actual, err := uc.Save(ctx, tt.input)

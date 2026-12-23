@@ -9,6 +9,7 @@ import (
 	"github.com/ElfAstAhe/go-service-template/pkg/db/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
 )
 
 func TestUnitOfWork_Execute_WithMocks(t *testing.T) {
@@ -16,7 +17,8 @@ func TestUnitOfWork_Execute_WithMocks(t *testing.T) {
 		// Arrange
 		mockTM := mocks.NewMockTransactionManager(t)
 		ctx := context.Background()
-		uow := NewUnitOfWork(mockTM, nil)
+		uow, err := NewUnitOfWork(mockTM, nil)
+		require.NoError(t, err)
 
 		// Настраиваем существующий мок через Mockery контракт
 		mockTM.On("WithinTransaction", ctx, uow.defaultTMO, mock.AnythingOfType("func(context.Context) error")).
@@ -35,7 +37,7 @@ func TestUnitOfWork_Execute_WithMocks(t *testing.T) {
 		}
 
 		// Act
-		err := uow.Execute(ctx, dummyLogic)
+		err = uow.Execute(ctx, dummyLogic)
 
 		// Assert
 		assert.NoError(t, err)
@@ -46,7 +48,8 @@ func TestUnitOfWork_Execute_WithMocks(t *testing.T) {
 		// Arrange
 		mockTM := mocks.NewMockTransactionManager(t)
 		ctx := context.Background()
-		uow := NewUnitOfWork(mockTM, nil)
+		uow, err := NewUnitOfWork(mockTM, nil)
+		require.NoError(t, err)
 		expectedErr := errors.New("ошибка бизнес-логики")
 
 		mockTM.On("WithinTransaction", ctx, uow.defaultTMO, mock.AnythingOfType("func(context.Context) error")).
@@ -58,7 +61,7 @@ func TestUnitOfWork_Execute_WithMocks(t *testing.T) {
 		}
 
 		// Act
-		err := uow.Execute(ctx, dummyLogic)
+		err = uow.Execute(ctx, dummyLogic)
 
 		// Assert
 		assert.ErrorIs(t, err, expectedErr)
@@ -72,14 +75,15 @@ func TestUnitOfWork_Execute_WithMocks(t *testing.T) {
 			ReadOnly: true,
 		}
 
-		uow := NewUnitOfWork(mockTM, customOpts)
+		uow, err := NewUnitOfWork(mockTM, customOpts)
+		require.NoError(t, err)
 
 		mockTM.On("WithinTransaction", ctx, customOpts, mock.AnythingOfType("func(context.Context) error")).
 			Return(nil).
 			Once()
 
 		// Act
-		err := uow.Execute(ctx, func(c context.Context) error { return nil })
+		err = uow.Execute(ctx, func(c context.Context) error { return nil })
 
 		// Assert
 		assert.NoError(t, err)

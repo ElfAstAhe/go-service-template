@@ -10,6 +10,7 @@ import (
 	dommocks "github.com/ElfAstAhe/go-service-template/internal/example/domain/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
 )
 
 func TestTestGetByCodeUseCase_Get(t *testing.T) {
@@ -51,7 +52,8 @@ func TestTestGetByCodeUseCase_Get(t *testing.T) {
 			// prepare
 			mRepo := new(dommocks.MockTestRepository)
 			tt.prepareMocks(mRepo)
-			uc := NewTestGetByCode(mRepo)
+			uc, err := NewTestGetByCode(mRepo)
+			require.NoError(t, err)
 
 			// act
 			actual, err := uc.Get(ctx, tt.input)
