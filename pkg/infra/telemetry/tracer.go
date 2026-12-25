@@ -8,7 +8,6 @@ import (
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
-	"go.opentelemetry.io/otel/trace/noop"
 )
 
 // Tracer оборачивает именованный [trace.Tracer] OpenTelemetry для встраивания в компоненты.
@@ -31,7 +30,7 @@ func (t *Tracer) Start(ctx context.Context, name string, opts ...trace.SpanStart
 		ctx = context.Background()
 	}
 	if utils.IsNil(t) || utils.IsNil(t.tracer) {
-		return noop.NewTracerProvider().Tracer("").Start(ctx, name, opts...)
+		return nopTracerProvider.Tracer("").Start(ctx, name, opts...)
 	}
 
 	return t.tracer.Start(ctx, name, opts...)

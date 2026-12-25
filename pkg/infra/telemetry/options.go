@@ -30,8 +30,6 @@ type Options struct {
 	Enabled     bool
 	ServiceName string
 	Exporter    string
-	Endpoint    string
-	Insecure    bool
 	SampleRate  float64
 	Timeout     time.Duration
 }
